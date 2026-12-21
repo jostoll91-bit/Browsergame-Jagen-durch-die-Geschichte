@@ -11,7 +11,7 @@ Das Projekt ist fertig, wenn alle Punkte erfüllt sind. Eine Veröffentlichung g
 | Nr. | Kriterium | Woran wir es messen |
 |---|---|---|
 | Z1 | Ein komplettes Spiel von der Steinzeit bis „Heute“ ist ohne Testmodus spielbar. | Ein vollständiger Durchlauf von dir, ohne Abbruch durch Fehler oder Sackgassen. |
-| Z2 | Ein Durchlauf bis zum Meisterjäger dauert 60–90 Spieltage, jede Epoche 10–20 Spieltage. | Simulation (Bot-Jäger, viele Durchläufe, siehe [balancing.md](balancing.md)) und dein eigener Durchlauf liegen in diesem Bereich. |
+| Z2 | Ein langes Spiel bis zum Meisterjäger dauert 60–90 Spieltage, jede Epoche 10–20 Spieltage; ein schnelles Spiel etwa die Hälfte. | Simulation (Bot-Jäger, viele Durchläufe, siehe [balancing.md](balancing.md)) und dein eigener Durchlauf liegen in diesem Bereich. |
 | Z3 | Keine Technologie ist nutzlos. | In der Simulation oder beim Testen wird jede Technologie mindestens einmal sinnvoll gekauft. |
 | Z4 | Neue Spieler kommen ohne Hilfe zum ersten Erfolg. | Geführter erster Tag; eine Person, die das Spiel nicht kennt, erlegt und verkauft am ersten Tag ein Stück Wild. |
 | Z5 | Spielbar mit Maus und auf Tablet/Handy. | Alle Aktionen gehen per Touch; nichts überlappt bei 390 px Breite. |

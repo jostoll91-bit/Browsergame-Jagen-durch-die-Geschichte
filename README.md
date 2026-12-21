@@ -15,7 +15,8 @@ Alle fünf Epochen sind spielbar: Steinzeit, Mittelalter, Frühe Neuzeit, 19. Ja
 - Transport wählbar: zu Fuß, Schlitten, Handkarren, Packpferd, Pferdekarren, Pferdewagen, Geländewagen, Quad
 - Forschung je Epoche, Schlüsseltechnologien, Meilensteine und Bestzeiten in Spieltagen, Ziel „Meisterjäger“
 - Geführter erster Tag für neue Spieler, Bedienung auch auf Handy und Tablet, Übersichtskarte
-- Lokale Bestenliste (nur im Browser, mit der Sicherungsdatei übertragbar)
+- Zwei Spielarten: Schnelles Spiel (halbe Anforderungen) und Langes Spiel
+- Lokale Bestenliste (nur im Browser, mit der Sicherungsdatei übertragbar), getrennt nach Spielart
 - Ton: Umgebung, Waffen, Tierlaute und Hund, komplett im Browser erzeugt
 - 3 Spielplätze, Sicherungsdatei (Spielstand und Bestzeiten) zum Umziehen auf ein anderes Gerät
 - Testmodus: direkt in jeder Epoche starten (Reiter „Ziele“)

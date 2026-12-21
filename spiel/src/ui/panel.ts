@@ -1,9 +1,6 @@
 // Seitenleiste (Lager, Revier, Forschung, Ziele) und Kopfzeile.
-import { EP, GOODS, GOOD_IDS, LAST_EPOCH, MS, SEASONS, SP, TECH, TRANSPORT, TROPHIES } from '../core/data';
-import {
-  E, G, cap, curN, dayEnd, dayStart, has, hhmm, kirrungAvailable, load, maxContracts, maxStands, maxTraps, onStand, price, season,
-  smokeDur, smokeSlots, spoilFresh, standKind, sunset, transport, transports,
-} from '../core/game';
+import { EP, GOODS, GOOD_IDS, LAST_EPOCH, MODI, MS, SEASONS, SP, TECH, TRANSPORT, TROPHIES } from '../core/data';
+import { cap, curN, dayEnd, dayStart, E, G, has, hhmm, kirrungAvailable, load, maxContracts, maxStands, maxTraps, onStand, pachtKosten, planAnzahl, price, season, smokeDur, smokeSlots, spoilFresh, sprungKosten, standKind, sunset, techKosten, transport, transports } from '../core/game';
 import { arrowsPerCraft, bests, canResearch } from '../core/progress';
 import { canJump } from '../core/day';
 import { callReady, callsNow, contractBonus, contractValue, have } from '../core/revier';
@@ -29,7 +26,7 @@ export function openPanel(open?: boolean) {
 
 export function updateHud() {
   const s = G.s, ammo = E().ammo;
-  $('hEp').textContent = E().n + (s.test ? ' · Testmodus' : '');
+  $('hEp').textContent = E().n + (s.test ? ' · Testmodus' : s.modus === 'kurz' ? ' · Schnell' : '');
   $('hDay').textContent = 'Tag ' + s.day; $('hSeason').textContent = SEASONS[season()];
   $('hTime').textContent = hhmm(s.tm) + (s.tm > sunset() ? ' · Nacht' : '');
   ($('hClock').firstElementChild as HTMLElement).style.width = Math.round(Math.max(0, Math.min(1, (s.tm - dayStart()) / (dayEnd() - dayStart()))) * 100) + '%';
@@ -124,21 +121,21 @@ function forschung() {
     const done = s.tech[t.id], missing = t.req && !s.tech[t.req] ? list.find(x => x.id === t.req)?.n : '';
     h += `<div class="tech${done ? ' done' : ''}"><h4>${t.n}${t.key ? '<span class="key">Schlüssel</span>' : ''}</h4>
       <p>${t.d}${missing ? ` <i>Benötigt: ${missing}.</i>` : ''}</p>
-      <div class="tf"><span class="cost">${t.m} ${curN()} · ${t.w} Wissen</span>${done ? '<b>Erforscht</b>' : btn('tech:' + t.id, 'Erforschen', canResearch(t.id))}</div></div>`;
+      <div class="tf"><span class="cost">${techKosten(t).m} ${curN()} · ${techKosten(t).w} Wissen</span>${done ? '<b>Erforscht</b>' : btn('tech:' + t.id, 'Erforschen', canResearch(t.id))}</div></div>`;
   }
   const nx = E().next;
   if (nx) {
     h += `<div class="ep"><h3>Epochensprung: ${nx.n}</h3><p>${list.filter(t => t.key).map(t => `<span class="${s.tech[t.id] ? 'ok' : ''}">${s.tech[t.id] ? '✓' : '○'} ${t.n}</span>`).join('<br>')}
-      <br><span class="${s.mu >= nx.cost ? 'ok' : ''}">${s.mu >= nx.cost ? '✓' : '○'} ${nx.cost} ${curN()}</span></p>
+      <br><span class="${s.mu >= sprungKosten() ? 'ok' : ''}">${s.mu >= sprungKosten() ? '✓' : '○'} ${sprungKosten()} ${curN()}</span></p>
       <button class="btn" data-a="epoch" ${canJump() ? '' : 'disabled'}>Weiter: ${nx.n}</button></div>`;
   } else {
     const z = meisterZiel(), mark = (ok: boolean, t: string) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${t}</span>`;
     h += `<div class="ep"><h3>Ziel: Meisterjäger</h3>
       <p><b>Trophäen</b> – je ein Stück in dieser Epoche:<br>${TROPHIES.map(k => mark(!!s.trophies[k], SP[k].trophy!)).join('<br>')}</p>`;
     if (z) {
-      h += `<p><b>Abschussplan</b>:<br>${z.plan.map((p, i) => mark((s.plan[i] || 0) >= p.anzahl, `${p.n}: ${Math.min(s.plan[i] || 0, p.anzahl)}/${p.anzahl}`)).join('<br>')}</p>
-        <p><b>Eigenes Revier</b>:<br>${mark(!!s.pacht, s.pacht ? 'gepachtet' : `Pacht ${z.pacht} ${curN()}`)}</p>
-        ${s.pacht ? '' : `<button class="btn" data-a="pacht" ${s.mu >= z.pacht ? '' : 'disabled'}>Revier pachten</button>`}`;
+      h += `<p><b>Abschussplan</b>:<br>${z.plan.map((p, i) => mark((s.plan[i] || 0) >= planAnzahl(p.anzahl), `${p.n}: ${Math.min(s.plan[i] || 0, planAnzahl(p.anzahl))}/${planAnzahl(p.anzahl)}`)).join('<br>')}</p>
+        <p><b>Eigenes Revier</b>:<br>${mark(!!s.pacht, s.pacht ? 'gepachtet' : `Pacht ${pachtKosten(z.pacht)} ${curN()}`)}</p>
+        ${s.pacht ? '' : `<button class="btn" data-a="pacht" ${s.mu >= pachtKosten(z.pacht) ? '' : 'disabled'}>Revier pachten</button>`}`;
     }
     h += '</div>';
   }
@@ -158,8 +155,7 @@ function ziele() {
   h += `<h3>Bestenliste</h3><p class="mute">Nur auf diesem Gerät gespeichert – mit der Sicherungsdatei kannst du sie mitnehmen. Testmodus-Spiele zählen nicht.</p>
     <div class="tf"><label for="nameEdit" class="mute">Dein Name</label><input id="nameEdit" class="txt" maxlength="24" value="${s.name.replace(/"/g, '')}">${btn('rename', 'Ändern')}</div>
     ${s.test ? '<p class="mute"><b>Dieses Spiel läuft im Testmodus und erscheint nicht in der Liste.</b></p>' : `<p class="mute">Dein Durchlauf: ${EP[s.ep].n}, Tag ${s.day}.</p>`}
-    ${board('Am schnellsten bis „Heute“', ranking(runs, 'heute'), 'heute')}
-    ${board('Am schnellsten zum Meisterjäger', ranking(runs, 'meister'), 'meister')}`;
+    ${(['kurz', 'lang'] as const).map(m => `<h4 class="modus">${MODI[m].n}</h4>${board('Am schnellsten bis „Heute“', ranking(runs, 'heute', 10, m), 'heute')}${board('Am schnellsten zum Meisterjäger', ranking(runs, 'meister', 10, m), 'meister')}`).join('')}`;
   h += `<h3>Spielstände</h3><p class="mute">Gespeichert wird automatisch am Ende jedes Tages – in den aktiven Platz.</p>`;
   const act = G.store ? activeSlot(G.store) : 1;
   for (let n = 1; n <= SLOTS; n++) {

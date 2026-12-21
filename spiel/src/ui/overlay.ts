@@ -1,5 +1,5 @@
 // Dialoge über dem Spielfeld: Anleitung, Tagesende, Epochenwechsel, Meisterjäger.
-import { EP, TRANSPORT } from '../core/data';
+import { EP, MODI, TRANSPORT } from '../core/data';
 import { E, G, curN, maxStands, transport } from '../core/game';
 import { callsNow } from '../core/revier';
 import type { GameEvent } from '../core/types';
@@ -64,6 +64,10 @@ export function showWelcome(replacing: boolean) {
     ${replacing ? '<p class="warn">Der aktive Spielplatz wird überschrieben.</p>' : ''}
     <p><label for="nameInput"><b>Dein Name</b> für die Bestenliste</label><br>
     <input id="nameInput" class="txt" maxlength="24" autocomplete="nickname" value="${G.s.name && G.s.name !== 'Jäger' ? G.s.name.replace(/"/g, '') : ''}" placeholder="Jäger"></p>
+    <fieldset class="modi"><legend><b>Spielart</b></legend>
+      ${(['kurz', 'lang'] as const).map(m => `<label class="modus"><input type="radio" name="modus" value="${m}" ${m === 'kurz' ? 'checked' : ''}>
+        <span><b>${MODI[m].n}</b><br><span class="mute">${MODI[m].d}</span></span></label>`).join('')}
+    </fieldset>
     <p>Spielst du zum ersten Mal? Dann begleitet dich ein <b>geführter erster Tag</b> Schritt für Schritt.</p>
     <div class="tf"><button class="btn" data-a="newgo:1">Mit geführtem ersten Tag</button><button class="btn" data-a="newgo:0">Ohne Anleitung</button>
     ${replacing ? '<button class="btn" data-a="close">Abbrechen</button>' : ''}</div>`);

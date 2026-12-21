@@ -1,0 +1,5 @@
+{
+  "_hinweis": "Spielarten: faktor wirkt auf Epochensprung, Forschungskosten (Geld und Wissen), Abschussplan und Revierpacht.",
+  "kurz": { "n": "Schnelles Spiel", "faktor": 0.5, "d": "Halbe Anforderungen für Epochensprung, Forschung und Meisterjäger – ein Durchlauf in wenigen Abenden." },
+  "lang": { "n": "Langes Spiel", "faktor": 1, "d": "Volle Anforderungen – für alle, die sich Zeit lassen und jede Epoche auskosten wollen." }
+}

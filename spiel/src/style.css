@@ -68,6 +68,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
 .contract .tf{margin-top:6px}
 .txt{font:inherit;font-size:16px;min-height:40px;padding:4px 10px;border:2px solid var(--line);border-radius:6px;background:light-dark(#fffaf0,#1c150f);color:var(--ink);max-width:220px}
 .board{margin:4px 0 10px;padding-left:24px}
+h4.modus{margin:12px 0 2px;font-size:16px;border-bottom:2px solid var(--line)}
+fieldset.modi{border:0;padding:0;margin:8px 0;display:grid;gap:6px}
+label.modus{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border:2px solid var(--line);border-radius:8px;cursor:pointer}
+label.modus input{margin-top:4px;width:18px;height:18px;flex:none}
+label.modus:has(input:checked){border-color:var(--acc)}
 .board li{padding:4px 0;border-bottom:1px solid var(--line)}
 .board li span:first-child{display:inline-block;min-width:8em}
 .board li b{margin:0 10px}

@@ -1,7 +1,7 @@
 // Zeit: Verarbeitung über Spielminuten, Tagesende, Epochensprung, neues Spiel, Simulationsschritt.
 import { EP, GOODS, LAST_EPOCH, MINUTES_PER_SEC, SP, TRANSPORT } from './data';
 import {
-  E, G, R, curN, cutMul, dayEnd, dayStart, emit, has, isProtected, log, newWind, price, season, smokeDur,
+  E, G, R, curN, cutMul, sprungKosten, dayEnd, dayStart, emit, has, isProtected, log, newWind, price, season, smokeDur,
   spoilCarcass, spoilFresh, bloodLife, transport,
 } from './game';
 import { ACKER, CAMP, GRAS, T, WALD, WIESE, buildMap, cover, dw, ix, okFor } from './map';
@@ -12,7 +12,7 @@ import { ensureDog, keysDone, milestone } from './progress';
 import { kirrungHour, morningContracts } from './revier';
 import { recordRun } from './runs';
 import { newState, saveState } from './state';
-import type { Carried, GoodId, QueueItem, SpeciesId } from './types';
+import type { Carried, GoodId, ModusId, QueueItem, SpeciesId } from './types';
 
 function yieldOf(q: QueueItem) {
   const s = G.s, y = SP[q.sp].ertrag, bad = q.age > spoilCarcass(), got: string[] = [];
@@ -132,12 +132,12 @@ export function endDay() {
   emit({ type: 'dayEnd', day: d0, next: s.day, k: sum.k, s: sum.s, v: sum.v, injury, upkeep, note, newContract });
 }
 
-export const canJump = () => !!E().next && keysDone() && G.s.mu >= E().next!.cost;
+export const canJump = () => !!E().next && keysDone() && G.s.mu >= sprungKosten();
 
 export function epochJump() {
   const s = G.s, nx = E().next;
   if (!nx || !canJump() || s.ep >= LAST_EPOCH) return;
-  s.mu -= nx.cost;
+  s.mu -= sprungKosten();
   milestone(nx.ms);
   toEpoch(s.ep + 1);
 }
@@ -159,8 +159,8 @@ export function toEpoch(ep: number) {
 
 
 /** Neues Spiel; im Testmodus direkt in einer späteren Epoche mit Startkapital (ohne Bestzeiten). */
-export function newGame(testEpoch = 0, tutorial = false, name = 'Jäger') {
-  G.s = newState(); G.s.help = 0; G.s.tut = tutorial && testEpoch < 2 ? 0 : -1; G.s.name = name;
+export function newGame(testEpoch = 0, tutorial = false, name = 'Jäger', modus: ModusId = 'lang') {
+  G.s = newState(); G.s.help = 0; G.s.tut = tutorial && testEpoch < 2 ? 0 : -1; G.s.name = name; G.s.modus = modus;
   buildMap(1); newWind();
   if (testEpoch >= 2) { G.s.test = 1; [G.s.mu, G.s.wi] = EP[testEpoch].testStart || [0, 0]; toEpoch(testEpoch); }
   else { spawnDay(); if (G.store) saveState(G.store, G.s); emit({ type: 'center' }); log('Ein neuer Jäger zieht ins Lager.'); }

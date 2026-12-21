@@ -1,5 +1,5 @@
 // Gemeinsamer Spielkontext: aktueller Spielstand, Zufall, Ereignisse und abgeleitete Regeln.
-import { EP, GOODS, SEASON_LEN, SP, TECH, TRANSPORT } from './data';
+import { EP, GOODS, MODI, SEASON_LEN, SP, TECH, TRANSPORT } from './data';
 import type { GameEvent, GameState, GoodId, Shot, SpeciesId, StandKind, Tech, TransportId } from './types';
 import type { Store } from './state';
 
@@ -20,6 +20,15 @@ export function on(l: Listener) { G.listeners.push(l); }
 export const log = (text: string, kind: '' | 'w' | 'g' = '') => emit({ type: 'log', text, kind });
 /** Geräusch für die Tonausgabe (optional mit Ort und Tierart). */
 export const sfx = (id: string, o: { sp?: SpeciesId; x?: number; y?: number } = {}) => emit({ type: 'sfx', id, ...o });
+
+// ---- Spielart: Anforderungen skalieren ----
+export const modusFaktor = () => MODI[G.s.modus || 'lang'].faktor;
+/** Geldbeträge auf glatte Werte runden (ab 20 auf Fünfer). */
+const rund = (v: number) => (v >= 20 ? Math.round(v / 5) * 5 : Math.max(1, Math.round(v)));
+export const techKosten = (t: Tech) => ({ m: rund(t.m * modusFaktor()), w: Math.max(1, Math.round(t.w * modusFaktor())) });
+export const sprungKosten = () => (E().next ? rund(E().next!.cost * modusFaktor()) : 0);
+export const pachtKosten = (p: number) => rund(p * modusFaktor());
+export const planAnzahl = (n: number) => Math.max(1, Math.ceil(n * modusFaktor()));
 
 // ---- Epoche, Zeit ----
 export const E = () => EP[G.s.ep];

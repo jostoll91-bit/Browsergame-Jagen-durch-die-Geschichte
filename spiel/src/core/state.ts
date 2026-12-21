@@ -19,7 +19,7 @@ export function newState(): GameState {
     inv: { fleisch: [], rauch: 0, fell: 0, leder: 0, pelz: 0, edel: 0, balg: 0, wolfsfell: 0, baerfell: 0, geweih: 0, federn: 0 },
     tech: {}, ms: {}, killed: {}, herds: {}, wind: { a: 0, s: 0.5 }, trapClock: 0, earned: 0,
     today: { k: 0, s: 0, v: 0 }, help: 1, done: 0, warn: 0, test: 0, tut: 0,
-    runId: newRunId(), name: 'Jäger', plan: [], pacht: 0,
+    runId: newRunId(), name: 'Jäger', plan: [], pacht: 0, modus: 'lang',
   };
 }
 
@@ -37,6 +37,7 @@ export function migrate(raw: unknown): GameState | null {
   if (s.v === 4) { s.v = 5; s.tut = -1; } // Version 5: geführter erster Tag – wer schon spielt, bekommt ihn nicht mehr
   if (s.v === 5) { s.v = 6; } // Version 6: Durchlauf-Kennung und Name für die Bestenliste (werden unten ergänzt)
   if (s.v === 6) { s.v = 7; } // Version 7: Abschussplan und Revierpacht für den Meisterjäger (werden unten ergänzt)
+  if (s.v === 7) { s.v = 8; s.modus = 'lang'; } // Version 8: Spielart; bisherige Spiele sind lange Spiele
   for (const k in fresh) if (s[k] === undefined) s[k] = fresh[k];
   for (const k in fresh.inv) if (s.inv[k] === undefined) s.inv[k] = fresh.inv[k];
   return s as GameState;

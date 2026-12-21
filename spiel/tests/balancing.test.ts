@@ -43,3 +43,42 @@ describe('Simulation (Bot-Jäger)', () => {
     expect(ein).toBeGreaterThan(0);
   });
 });
+
+import { TECH } from '../src/core/data';
+import { sprungKosten, techKosten } from '../src/core/game';
+import { canJump } from '../src/core/day';
+import { bests, milestone, research } from '../src/core/progress';
+import { ranking, type Run } from '../src/core/runs';
+
+describe('Spielarten', () => {
+  it('schnelles Spiel halbiert Epochensprung und Forschung', () => {
+    setup({ ep: 2, modus: 'lang' });
+    const lang = sprungKosten(), t = TECH[2].find(x => x.id === 'langbogen')!;
+    G.s.modus = 'kurz';
+    expect(sprungKosten()).toBe(lang / 2);
+    expect(techKosten(t).m).toBeLessThanOrEqual(t.m / 2 + 3);
+    G.s.mu = techKosten(t).m; G.s.wi = techKosten(t).w;
+    research('langbogen');
+    expect(G.s.tech.langbogen).toBe(1);
+    expect(G.s.mu).toBe(0);
+  });
+  it('Epochensprung im schnellen Spiel schon mit halbem Geld', () => {
+    setup({ ep: 1, modus: 'kurz', mu: EP[1].next!.cost / 2 });
+    Object.assign(G.s.tech, { spitze: 1, schleuder: 1, spuren: 1 });
+    expect(canJump()).toBe(true);
+    G.s.modus = 'lang';
+    expect(canJump()).toBe(false);
+  });
+  it('Bestzeiten und Bestenliste getrennt nach Spielart', () => {
+    setup({ modus: 'kurz', day: 7 });
+    milestone('erste');
+    expect(bests().erste).toBe(7);
+    G.s.modus = 'lang';
+    expect(bests().erste).toBeUndefined();
+    const r = (id: string, modus?: 'kurz' | 'lang'): Run => ({ id, name: id, started: 0, updated: 0, ep: 5, day: 30, heute: 30, meister: null, modus });
+    expect(ranking([r('a', 'kurz'), r('b'), r('c', 'lang')], 'heute', 10, 'lang').map(x => x.id)).toEqual(['b', 'c']);
+  });
+  it('alte Spielstände sind lange Spiele', () => {
+    expect(migrate({ v: 7, inv: { fleisch: [] }, tech: {}, an: [] })!.modus).toBe('lang');
+  });
+});

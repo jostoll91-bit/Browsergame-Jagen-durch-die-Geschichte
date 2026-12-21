@@ -16,10 +16,13 @@ skal.forEach((f, i) => {
 if (skal.length) console.log('Skalierung:', skal.join(' / '));
 // Spielerstärke: MENSCH="Sichtweite,Reaktionszeit" (Standard 13 Felder, 1 s)
 if (process.env.MENSCH) { const [a, b] = process.env.MENSCH.split(',').map(Number); MENSCH.sicht = a; MENSCH.reaktion = b; console.log('Spieler:', MENSCH); }
+// Spielart: MODUS=kurz für das schnelle Spiel (Standard: lang)
+const modus = process.env.MODUS === 'kurz' ? 'kurz' : 'lang';
+console.log('Spielart:', modus);
 const runs: RunReport[] = [];
 const t0 = Date.now();
 for (let i = 0; i < n; i++) {
-  const r = runBot(1000 + i, strat, max);
+  const r = runBot(1000 + i, strat, max, 0.1, modus);
   runs.push(r);
   console.log(`Durchlauf ${i + 1}: ${r.epochen.map(e => `E${e.ep} ${e.tage ?? '–'}`).join(' · ')} | Heute an Tag ${r.heute ?? '–'}, Meister ${r.meister ?? '–'} (${((Date.now() - t0) / 1000).toFixed(0)} s)`);
 }

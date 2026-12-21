@@ -120,7 +120,11 @@ export function action(k: string, v?: string, w?: string) {
     case 'tech': research(v!); break;
     case 'epoch': epochJump(); break;
     case 'new': showWelcome(true); break;
-    case 'newgo': { const n = cleanName((document.getElementById('nameInput') as HTMLInputElement | null)?.value || ''); closeOverlay(); newGame(0, v === '1', n); recordRun(); afterLoad(); break; }
+    case 'newgo': {
+      const n = cleanName((document.getElementById('nameInput') as HTMLInputElement | null)?.value || '');
+      const m = (document.querySelector('input[name="modus"]:checked') as HTMLInputElement | null)?.value === 'lang' ? 'lang' : 'kurz';
+      closeOverlay(); newGame(0, v === '1', n, m); recordRun(); afterLoad(); break;
+    }
     case 'sound': setSound(!sound.on); unlockAudio(); log(sound.on ? 'Ton an.' : 'Ton aus.'); break;
     case 'windton': setWind(!sound.wind); log(sound.wind ? 'Windgeräusch an.' : 'Windgeräusch aus.'); break;
     case 'rename': { s.name = cleanName((document.getElementById('nameEdit') as HTMLInputElement | null)?.value || ''); recordRun(); log(`Name geändert: ${s.name}.`); break; }

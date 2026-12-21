@@ -1,11 +1,21 @@
 // Fortschritt und Wirtschaft: Meilensteine, Handel, Verarbeitung starten, Forschung.
 import { MS, TECH } from './data';
-import { E, G, has, log, price, sfx, smokeSlots } from './game';
+import { E, G, has, log, price, sfx, smokeSlots, techKosten } from './game';
 import { loadBests, saveBests } from './state';
 import type { GoodId } from './types';
 import { recordRun } from './runs';
 
-export function bests(): Record<string, number> { return G.store ? loadBests(G.store) : {}; }
+/** Bestzeiten getrennt nach Spielart: lange Spiele unter der Meilenstein-Kennung, schnelle mit Vorsilbe „kurz:“. */
+const bestKey = (id: string) => (G.s.modus === 'kurz' ? 'kurz:' + id : id);
+export function bests(): Record<string, number> {
+  if (!G.store) return {};
+  const all = loadBests(G.store), out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(all)) {
+    if (G.s.modus === 'kurz') { if (k.startsWith('kurz:')) out[k.slice(5)] = v; }
+    else if (!k.includes(':')) out[k] = v;
+  }
+  return out;
+}
 
 export function milestone(id: string) {
   const s = G.s;
@@ -16,8 +26,8 @@ export function milestone(id: string) {
   sfx('success');
   if (id.startsWith('epoche') || id === 'meister') recordRun();
   if (!s.test && G.store) {
-    const b = bests();
-    if (!b[id] || s.day < b[id]) { b[id] = s.day; saveBests(G.store, b); }
+    const b = loadBests(G.store), k = bestKey(id);
+    if (!b[k] || s.day < b[k]) { b[k] = s.day; saveBests(G.store, b); }
   }
 }
 
@@ -63,12 +73,15 @@ export function buyAmmo() {
 
 export function canResearch(id: string) {
   const s = G.s, t = TECH[s.ep].find(x => x.id === id);
-  return !!t && !s.tech[id] && s.mu >= t.m && s.wi >= t.w && (!t.req || !!s.tech[t.req]);
+  if (!t) return false;
+  const k = techKosten(t);
+  return !s.tech[id] && s.mu >= k.m && s.wi >= k.w && (!t.req || !!s.tech[t.req]);
 }
 export function research(id: string) {
   const s = G.s, t = TECH[s.ep].find(x => x.id === id);
   if (!t || !canResearch(id)) return;
-  s.mu -= t.m; s.wi -= t.w; s.tech[id] = 1;
+  const k = techKosten(t);
+  s.mu -= k.m; s.wi -= k.w; s.tech[id] = 1;
   log(`Erforscht: ${t.n}.`, 'g');
   if (id === 'hund') {
     ensureDog();

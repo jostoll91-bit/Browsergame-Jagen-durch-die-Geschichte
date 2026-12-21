@@ -5,7 +5,8 @@
 // nutzt Hund und Lockrufe, kauft Munition. Ansitze und Kirrung nutzt er nicht.
 import { GOOD_IDS, SP, TECH } from '../src/core/data';
 import {
-  E, G, callsAvailable, cap, dayEnd, dist, has, kirrungAvailable, load, maxTraps, price, smokeSlots,
+  E, G, callsAvailable, cap, dayEnd, dist, has, kirrungAvailable, load, maxTraps, pachtKosten, planAnzahl, price, smokeSlots,
+  sprungKosten, techKosten,
 } from '../src/core/game';
 import { CAMP, H, W, findPath, land, nearHof, dw, T, ix, WALD } from '../src/core/map';
 import { canJump, endDay, epochJump, newGame, tick } from '../src/core/day';
@@ -14,7 +15,7 @@ import { bestCall, call, callReady, deliver, have } from '../src/core/revier';
 import { goTo, placeTrap } from '../src/core/hunter';
 import { dogCommand } from '../src/core/dog';
 import { meisterZiel, pachten } from '../src/core/meister';
-import type { Animal, GoodId } from '../src/core/types';
+import type { Animal, GoodId, ModusId } from '../src/core/types';
 
 export type Strategie = 'normal' | 'schnell';
 
@@ -40,9 +41,9 @@ const BOT_NUTZT_NICHT = new Set(['ansitzleiter', 'kirrung']);
 /** Wie menschlich der Bot spielt: Sichtweite (Felder, etwa ein Bildschirm) und Reaktionszeit (Spielsekunden). */
 export const MENSCH = { sicht: 13, reaktion: 1.0 };
 
-export function runBot(seed: number, strategie: Strategie = 'normal', maxTage = 200, dt = 0.1): RunReport {
+export function runBot(seed: number, strategie: Strategie = 'normal', maxTage = 200, dt = 0.1, modus: ModusId = 'lang'): RunReport {
   G.rng = seeded(seed); G.store = null; G.listeners = [];
-  newGame(0, false, 'Bot');
+  newGame(0, false, 'Bot', modus);
   const s = () => G.s;
   const reports: EpochReport[] = [];
   const neueEpoche = (ep: number) => reports.push({ ep, start: s().day, ende: null, tage: null, einnahmen: {}, auftraege: 0, forschung: [], strecke: {}, angriffe: 0, schuesse: 0, verdorben: 0 });
@@ -88,16 +89,16 @@ export function runBot(seed: number, strategie: Strategie = 'normal', maxTage = 
     }
     // Letzte Epoche: Revier pachten, sobald es geht
     const z = meisterZiel();
-    if (z && !st.pacht) { if (st.mu >= z.pacht) { pachten(); cur().forschung.push({ id: 'pacht', tag: st.day, key: true }); } }
+    if (z && !st.pacht) { if (st.mu >= pachtKosten(z.pacht)) { pachten(); cur().forschung.push({ id: 'pacht', tag: st.day, key: true }); } }
     const list = TECH[st.ep];
     const keys = list.filter(t => t.key && !st.tech[t.id]).sort((a, b) => a.m - b.m);
     for (const t of keys) if (canResearch(t.id)) { research(t.id); cur().forschung.push({ id: t.id, tag: st.day, key: true }); }
     if (strategie === 'schnell') return;
     // Nebenforschung: nur, wenn danach noch ein Polster bleibt; Schlüsseltechniken haben Vorrang
     const offen = keys.filter(t => !st.tech[t.id]);
-    const polster = offen.reduce((n, t) => n + t.m, 0) * 0.5 + (E().next?.cost || 0) * 0.15 + (z && !st.pacht ? z.pacht * 0.5 : 0);
+    const polster = offen.reduce((n, t) => n + techKosten(t).m, 0) * 0.5 + sprungKosten() * 0.15 + (z && !st.pacht ? pachtKosten(z.pacht) * 0.5 : 0);
     const neben = list.filter(t => !t.key && !st.tech[t.id] && !BOT_NUTZT_NICHT.has(t.id) && !(t.id === 'kirrung' && !kirrungAvailable())).sort((a, b) => a.m - b.m);
-    for (const t of neben) if (canResearch(t.id) && st.mu - t.m >= polster) { research(t.id); cur().forschung.push({ id: t.id, tag: st.day, key: false }); }
+    for (const t of neben) if (canResearch(t.id) && st.mu - techKosten(t).m >= polster) { research(t.id); cur().forschung.push({ id: t.id, tag: st.day, key: false }); }
   }
 
   // ---- Fallenplätze: nahe am Wasser (später auch Wald), nicht am Hof, mit Abstand ----
@@ -124,7 +125,7 @@ export function runBot(seed: number, strategie: Strategie = 'normal', maxTage = 
     for (const k of Object.keys(y) as GoodId[]) v += (y[k] || 0) * Math.max(price(k), k === 'fleisch' ? price('rauch') * 0.6 : 0);
     if (a.m && SP[a.sp].trophy) v += price('geweih') + (s().trophies[a.sp] ? 0 : 40);
     const z = meisterZiel();
-    if (z) z.plan.forEach((p, i) => { if (p.sp.includes(a.sp) && (s().plan[i] || 0) < p.anzahl) v += 25; });
+    if (z) z.plan.forEach((p, i) => { if (p.sp.includes(a.sp) && (s().plan[i] || 0) < planAnzahl(p.anzahl)) v += 25; });
     return v;
   }
   function unterWind(a: Animal) {

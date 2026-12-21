@@ -61,6 +61,19 @@ Die Zeile „Schnell“ wurde vor Einführung des neuen Meisterziels gemessen, d
 - Für Bestzeit-Jäger bleibt Luft, sie kommen etwa ab Tag 45 ans Ziel.
 - Jede Epoche dauert 9–17 Tage.
 
+## Spielarten
+
+Beim Start wählt man zwischen **Schnellem Spiel** und **Langem Spiel** (`spiel/src/data/modi.json`). Das schnelle Spiel halbiert Epochensprung, Forschungskosten (Geld und Wissen), Abschussplan und Revierpacht. Bestzeiten und Bestenliste werden getrennt geführt. Ältere Spielstände gelten als lange Spiele.
+
+| Spielart | Spielertyp | Steinzeit | Mittelalter | Frühe Neuzeit | 19. Jh. | Meisterjäger | Spielzeit bei 1× |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Schnell | gut | 6 | 7 | 6 | 6 | Tag 30 | ca. 1,2 h |
+| Schnell | schwächer | 6 | 8 | 7 | 9 | Tag 36 | ca. 1,5 h |
+| Lang | gut | 10 | 13 | 12 | 13 | Tag 58 | ca. 2,3 h |
+| Lang | schwächer | 12 | 16 | 15 | 17 | Tag 72 | ca. 3,0 h |
+
+Nachmessen: `MODUS=kurz npm run sim -- 8 normal`.
+
 ## Spielzeit
 
 Ein Spieltag dauert bei Tempo 1× etwa **2,5 Minuten** echte Zeit (Sommer 14, Winter 11 Spielstunden). Bis zum Meisterjäger sind das reine Spielzeit:

@@ -197,7 +197,8 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 | Mittelalter-Ausbau | Aufträge mit Geldbonus (in allen Epochen), Ansitzleiter, Lockrufe – umgesetzt |
 | Epochen 3–5 | Umgesetzt: laute Feuerwaffen, Kühlung, wählbarer Transport, geschützte Arten, Nachtjagd, Kirrung |
 | Spielende | Letzte Epoche erreichen (Bestzeit) und Meisterjäger werden (Trophäen, Abschussplan, Revierpacht); danach offenes Weiterspielen |
-| Spieldauer | 60–90 Spieltage bis zum Meisterjäger, jede Epoche 10–20; gemessen mit dem Bot-Jäger |
+| Spieldauer | Langes Spiel: 60–90 Spieltage bis zum Meisterjäger, jede Epoche 10–20 (ca. 2,5–3 h bei Tempo 1×); gemessen mit dem Bot-Jäger |
+| Spielarten | Schnelles Spiel (halbe Anforderungen, ca. 30–36 Spieltage) und Langes Spiel; Wahl beim Start, Bestzeiten getrennt |
 | Projektziel | Version 1.0 mit messbaren Kriterien Z1–Z10, siehe [projektplan.md](projektplan.md) |
 | Bestenliste | Nur lokal im Browser, ohne Server; Name beim Spielstart, Ranglisten nach Spieltagen bis „Heute“ und bis Meisterjäger; Testmodus zählt nicht; als Datei exportier- und importierbar |
 | Ton | Wird im Browser erzeugt (Web Audio), keine Audiodateien; abschaltbar, Lautstärke einstellbar |

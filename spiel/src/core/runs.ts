@@ -2,12 +2,14 @@
 // Liegt nur im Browser (kein Server) und wandert mit der Sicherungsdatei.
 import { G } from './game';
 import type { Store } from './state';
+import type { ModusId } from './types';
 
 export interface Run {
   id: string; name: string; started: number; updated: number;
   ep: number; day: number;
   heute: number | null;   // Spieltag, an dem „Heute“ erreicht wurde
   meister: number | null; // Spieltag des Meisterjägers
+  modus?: ModusId;        // fehlt bei älteren Einträgen = langes Spiel
 }
 
 export const RUNS_KEY = 'jagen_bestenliste';
@@ -31,14 +33,14 @@ export function recordRun(now = Date.now()) {
   const runs = loadRuns(store);
   let r = runs.find(x => x.id === s.runId);
   if (!r) { r = { id: s.runId, name: s.name, started: now, updated: now, ep: 1, day: 1, heute: null, meister: null }; runs.push(r); }
-  r.name = s.name; r.updated = now; r.ep = s.ep; r.day = s.day;
+  r.name = s.name; r.updated = now; r.modus = s.modus; r.ep = s.ep; r.day = s.day;
   r.heute = s.ms.epoche4 || null; r.meister = s.ms.meister || null;
   saveRuns(store, runs);
 }
 
 /** Rangliste: fertige Durchläufe nach Spieltagen, die wenigsten zuerst. */
-export function ranking(runs: Run[], key: 'heute' | 'meister', n = 10) {
-  return runs.filter(r => r[key]).sort((a, b) => a[key]! - b[key]! || a.updated - b.updated).slice(0, n);
+export function ranking(runs: Run[], key: 'heute' | 'meister', n = 10, modus: ModusId = 'lang') {
+  return runs.filter(r => r[key] && (r.modus || 'lang') === modus).sort((a, b) => a[key]! - b[key]! || a.updated - b.updated).slice(0, n);
 }
 
 /** Beim Import: Durchläufe zusammenführen, bei gleicher Kennung gilt der neuere Stand. */
