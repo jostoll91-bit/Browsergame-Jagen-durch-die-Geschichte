@@ -1,12 +1,14 @@
 {
-  "fleisch":   { "n": "Frisches Fleisch",           "p": [2, 3] },
-  "rauch":     { "n": "Räucherfleisch",             "p": [5, 7] },
-  "fell":      { "n": "Fell (Hirsch, Reh, Schwein)", "p": [5, 6] },
-  "leder":     { "n": "Leder",                      "p": [0, 16], "ep": 2 },
-  "pelz":      { "n": "Pelz (Biber, Fuchs)",        "p": [9, 10] },
-  "edel":      { "n": "Marderfell",                 "p": [0, 18], "ep": 2 },
-  "wolfsfell": { "n": "Wolfsfell",                  "p": [0, 14], "ep": 2 },
-  "baerfell":  { "n": "Bärenfell",                  "p": [0, 35], "ep": 2 },
-  "geweih":    { "n": "Geweih & Gehörn",            "p": [7, 8] },
-  "federn":    { "n": "Federn",                     "p": [1, 1] }
+  "_hinweis": "p = Preis je Epoche (1 Steinzeit … 5 Heute); 0 = in dieser Epoche nicht handelbar. ep = ab welcher Epoche die Ware angezeigt wird.",
+  "fleisch":   { "n": "Frisches Fleisch",                 "p": [2, 3, 4, 5, 8] },
+  "rauch":     { "n": "Räucherfleisch",                   "p": [5, 7, 9, 11, 14] },
+  "fell":      { "n": "Fell (Hirsch, Reh, Schwein …)",    "p": [5, 6, 7, 6, 4] },
+  "leder":     { "n": "Leder",                            "p": [0, 16, 18, 20, 15], "ep": 2 },
+  "pelz":      { "n": "Pelz (Biber, Fuchs, Waschbär …)",  "p": [9, 10, 12, 12, 6] },
+  "edel":      { "n": "Marderfell",                       "p": [0, 18, 22, 24, 10], "ep": 2 },
+  "balg":      { "n": "Hasenbalg",                        "p": [0, 0, 2, 2, 1], "ep": 3 },
+  "wolfsfell": { "n": "Wolfsfell",                        "p": [0, 14, 16, 0, 0], "ep": 2 },
+  "baerfell":  { "n": "Bärenfell",                        "p": [0, 35, 0, 0, 0], "ep": 2 },
+  "geweih":    { "n": "Geweih & Gehörn",                  "p": [7, 8, 12, 16, 25] },
+  "federn":    { "n": "Federn",                           "p": [1, 1, 1, 1, 1] }
 }

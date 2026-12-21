@@ -4,10 +4,11 @@ import type { SpeciesId } from './types';
 
 export const W = 40, H = 40;
 export const CAMP = { x: 16.5, y: 16.5 };
-export const GRAS = 0, WIESE = 1, WALD = 2, WASSER = 3, SAND = 4, FURT = 5, WEG = 6, ACKER = 7, BRUECKE = 8;
+export const GRAS = 0, WIESE = 1, WALD = 2, WASSER = 3, SAND = 4, FURT = 5, WEG = 6, ACKER = 7, BRUECKE = 8, GLEIS = 9, STRASSE = 10;
+export const isRoad = (t: number) => t === WEG || t === STRASSE || t === BRUECKE;
 
-export interface Tree { x: number; y: number; c?: boolean; b?: boolean; s: number; gone?: boolean }
-export interface House { x: number; y: number; w: number; d: number; c: number }
+export interface Tree { x: number; y: number; c?: boolean; b?: boolean; s: number; gone?: boolean; fichte?: boolean }
+export interface House { x: number; y: number; w: number; d: number; c: number; ep: number }
 
 export const TB = new Uint8Array(W * H);        // Grundgelände (Steinzeit)
 export const T = new Uint8Array(W * H);         // aktuelles Gelände
@@ -64,25 +65,46 @@ function generate() {
 }
 generate();
 
-/** Verwandelt die Heimatkarte für eine Epoche. */
+// Dorfhäuser: ab welcher Epoche sie stehen (das Dorf wächst zum Ort)
+const VILLAGE: [number, number, number, number][] = [
+  [13.5, 35.5, 0, 2], [19.5, 34.5, 1, 2], [19.5, 37.5, 0, 2], [13.2, 38.4, 1, 2], [21.6, 36.2, 1, 2],
+  [12.6, 32.6, 0, 3], [21.5, 32.5, 1, 3], [23.5, 38.5, 0, 3],
+  [10.5, 35.6, 1, 4], [24.6, 34.4, 0, 4], [11.4, 38.6, 0, 4], [25.5, 37.0, 1, 4],
+];
+
+/** Verwandelt die Heimatkarte für eine Epoche: Felder, Wege, Brücken, Bahn, Dorf und Wald. */
 export function buildMap(ep: number) {
   T.set(TB); blocked.fill(0); houses.length = 0;
+  const set = (x: number, y: number, t: number, overWater = false) => {
+    if (x < 0 || y < 0 || x >= W || y >= H) return;
+    const i = ix(x, y);
+    if (isWater(T[i])) { if (overWater) T[i] = BRUECKE; return; }
+    T[i] = t;
+  };
   if (ep >= 2) {
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-      const i = ix(x, y);
-      if (Math.hypot(x + 0.5 - 11, y + 0.5 - 12) < 4.3 && !isWater(T[i])) T[i] = ACKER;
-    }
-    for (let y = 18; y < H; y++) { const x = roadX(y); if (!isWater(T[ix(x, y)])) T[ix(x, y)] = WEG; }
-    for (let x = 18; x < W; x++) { const i = ix(x, 17); T[i] = isWater(T[i]) ? BRUECKE : WEG; }
-    for (const [hx, hy, c] of [[13.5, 35.5, 0], [19.5, 34.5, 1], [19.5, 37.5, 0], [13.2, 38.4, 1], [21.6, 36.2, 1]]) {
-      houses.push({ x: hx - 0.5, y: hy - 0.5, w: 1, d: 1, c });
+    const fields: [number, number, number][] = [[11, 12, 4.3]];
+    if (ep >= 3) fields.push([21, 25, 3.2]);
+    if (ep >= 4) { fields[0][2] = 5.2; fields.push([6, 21, 3]); }
+    for (const [fx, fy, r] of fields) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
+      if (Math.hypot(x + 0.5 - fx, y + 0.5 - fy) < r && !isWater(T[ix(x, y)])) T[ix(x, y)] = ACKER;
+    const road = ep >= 5 ? STRASSE : WEG;
+    for (let y = 18; y < H; y++) set(roadX(y), y, road);
+    for (let x = 18; x < W; x++) set(x, 17, road, true);
+    if (ep >= 3) for (let y = 0; y < 15; y++) set(16, y, road);
+    if (ep >= 4) for (let x = 0; x < W; x++) set(x, 4, GLEIS, true);
+    for (const [hx, hy, c, from] of VILLAGE) {
+      if (ep < from) continue;
+      houses.push({ x: hx - 0.5, y: hy - 0.5, w: 1, d: 1, c, ep });
       const i = ix(hx | 0, hy | 0);
-      if (T[i] !== WEG) { blocked[i] = 1; T[i] = GRAS; }
+      if (!isRoad(T[i])) { blocked[i] = 1; T[i] = GRAS; }
     }
   }
   for (const t of trees) {
     const i = ix(t.x | 0, t.y | 0), tt = T[i], dc = Math.hypot(t.x - CAMP.x, t.y - CAMP.y);
-    t.gone = ep >= 2 && (tt === ACKER || tt === WEG || tt === BRUECKE || !!blocked[i] || dc < 5 || (TB[i] === WALD && dc < 8 && i % 3 === 0));
+    const cleared = tt === ACKER || isRoad(tt) || tt === GLEIS || !!blocked[i];
+    t.gone = ep >= 2 && (cleared || dc < 5 || (TB[i] === WALD && dc < 8 && i % 3 === 0) || (ep >= 3 && TB[i] === WALD && i % 5 === 1));
+    // 19. Jahrhundert: Fichtenforst im Nordwesten
+    t.fichte = ep >= 4 && !t.b && t.x < 13 && t.y < 15;
   }
   cover.fill(0);
   for (const t of trees) if (!t.gone) cover[ix(t.x | 0, t.y | 0)] = 1;
@@ -99,12 +121,13 @@ export function okFor(sp: SpeciesId, x: number, y: number) {
   const i = ix(x | 0, y | 0), t = T[i];
   if (blocked[i]) return false;
   switch (SP[sp].hab) {
-    case 'biber': return dw(x, y) <= 2 && t !== WEG && t !== BRUECKE;
-    case 'gans': return t === WASSER || (dw(x, y) <= 4 && t !== WALD && t !== WEG);
+    case 'biber': return dw(x, y) <= 2 && !isRoad(t);
+    case 'ufer': return t !== WASSER && dw(x, y) <= 4 && !isRoad(t) && !nearHof(x, y, 5);
+    case 'gans': return t === WASSER || (dw(x, y) <= 4 && t !== WALD && !isRoad(t));
     case 'feld': return (t === ACKER || t === WIESE || t === GRAS) && !nearHof(x, y, 3.5);
     case 'wald': return t === WALD;
-    case 'wolf': return t !== WASSER && t !== WEG && !nearHof(x, y, 10);
-    case 'baer': return (t === WALD || dw(x, y) <= 2) && t !== WASSER && t !== WEG && !nearHof(x, y, 11);
+    case 'wolf': return t !== WASSER && !isRoad(t) && !nearHof(x, y, 10);
+    case 'baer': return (t === WALD || dw(x, y) <= 2) && t !== WASSER && !isRoad(t) && !nearHof(x, y, 11);
     default: return t !== WASSER && t !== BRUECKE && !nearHof(x, y, 4);
   }
 }
@@ -133,7 +156,7 @@ export function findPath(sx0: number, sy0: number, tx0: number, ty0: number): [n
   const s = ix(sx, sy), t = ix(tx, ty);
   g[s] = 0; f[s] = Math.hypot(tx - sx, ty - sy);
   const open = [s];
-  const cost: Record<number, number> = { [WALD]: 1.4, [FURT]: 2, [WEG]: 0.8, [BRUECKE]: 0.8 };
+  const cost: Record<number, number> = { [WALD]: 1.4, [FURT]: 2, [WEG]: 0.8, [STRASSE]: 0.75, [BRUECKE]: 0.8 };
   while (open.length) {
     let bi = 0;
     for (let i = 1; i < open.length; i++) if (f[open[i]] < f[open[bi]]) bi = i;

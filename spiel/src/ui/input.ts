@@ -1,22 +1,23 @@
 // Maus, Touch und Tastatur → Spielaktionen.
 import { SP } from '../core/data';
-import { E, G, dist, range } from '../core/game';
+import { E, G, dist, has, isProtected, range, scentMul, standKind } from '../core/game';
 import { findPath, H, W } from '../core/map';
 import { goTo, hitChance, placeTrap, shoot } from '../core/hunter';
 import { dogCommand } from '../core/dog';
-import { buyArrows, craftArrows, research, sell, startSmoking, startTanning } from '../core/progress';
+import { buyAmmo, craftArrows, research, sell, startSmoking, startTanning } from '../core/progress';
+import { bestCall, buildKirrung, buildStand, call, deliver, removeStand } from '../core/revier';
 import { endDay, epochJump, newGame } from '../core/day';
-import type { Animal, Carcass, GoodId, Trap } from '../core/types';
+import type { Animal, Carcass, GoodId, Spot, Trap, TransportId } from '../core/types';
 import { cam, centerOn, clampCam, toScreen, toTile, view, zoomAt } from '../render/camera';
 import { hover } from '../render/renderer';
 import { closeOverlay, overlayOpen, showHelp, ui } from './overlay';
-import { panelState, renderPanel, updateHud } from './panel';
+import { panelState, renderPanel, updateHud, type Tab } from './panel';
 
 const $ = (id: string) => document.getElementById(id)!;
 export const keys: Record<string, boolean> = {};
 export const camState = { lastPan: 0 };
 
-type Pick = { k: 'an'; o: Animal } | { k: 'carc'; o: Carcass } | { k: 'trap'; o: Trap; i: number } | null;
+type Pick = { k: 'an'; o: Animal } | { k: 'carc'; o: Carcass } | { k: 'trap'; o: Trap; i: number } | { k: 'stand'; o: Spot; i: number } | null;
 
 function pick(px: number, py: number): Pick {
   const s = G.s, z = view.zoom;
@@ -34,6 +35,11 @@ function pick(px: number, py: number): Pick {
     const [sx, sy] = toScreen(t.x, t.y), d = Math.hypot(px - sx, py - (sy - 6 * z));
     if (d < Math.max(16, 14 * z) && d < bd) { bd = d; best = { k: 'trap', o: t, i }; }
   });
+  if (best) return best;
+  s.stands.forEach((p, i) => {
+    const [sx, sy] = toScreen(p.x, p.y), d = Math.hypot(px - sx, py - (sy - 24 * z));
+    if (d < Math.max(22, 22 * z) && d < bd) { bd = d; best = { k: 'stand', o: p, i }; }
+  });
   return best;
 }
 
@@ -49,6 +55,7 @@ function click(px: number, py: number) {
   }
   if (p?.k === 'carc') { goTo(p.o.x, p.o.y, { t: 'carc', id: p.o.id }); return; }
   if (p?.k === 'trap') { goTo(p.o.x, p.o.y, { t: 'trap', i: p.i }); return; }
+  if (p?.k === 'stand') { goTo(p.o.x, p.o.y, { t: 'stand', i: p.i }); return; }
   const [x, y] = toTile(px, py);
   if (x >= 0 && y >= 0 && x < W && y < H) goTo(x, y);
 }
@@ -57,10 +64,19 @@ function tooltip(p: Pick): string {
   if (!p) return '';
   if (p.k === 'an') {
     const a = p.o, sp = SP[a.sp], d = dist(a, G.s.h);
-    const tag = sp.pred ? (a.sp === 'baer' ? ' – gefährlich, Abstand halten!' : ' – abends und im Winter gefährlich') : '';
-    return `${sp.n}${a.m ? (a.sp === 'reh' ? ' (Bock)' : ' (Hirsch)') : ''}${a.wound ? ' – verletzt' : ''}${tag} · ${d <= range() ? 'Treffer ca. ' + Math.round(hitChance(a) * 100) + ' %' : 'außer Reichweite – Klick zum Anschleichen'}`;
+    const tag = isProtected(a.sp) ? ' – streng geschützt, nicht schießen!'
+      : sp.pred ? (a.sp === 'baer' ? ' – gefährlich, Abstand halten!' : E().wolvesBold ? ' – abends und im Winter gefährlich' : '') : '';
+    const male = a.m ? ` (${sp.trophy})` : '';
+    let wind = '';
+    if (has('fernglas')) {
+      const h = G.s.h, w = G.s.wind, dx = a.x - h.x, dy = a.y - h.y, dd = Math.hypot(dx, dy) || 1;
+      const downwind = (dx * Math.cos(w.a) + dy * Math.sin(w.a)) / dd > 0.55, sc = sp.scent * (0.4 + 0.6 * w.s) * scentMul();
+      wind = downwind ? (dd < sc ? ' · wittert dich!' : ' · unter Wind – nicht näher') : ' · Wind gut';
+    }
+    return `${sp.n}${male}${a.wound ? ' – verletzt' : ''}${a.lure ? ' – angelockt' : ''}${tag} · ${d <= range() ? 'Treffer ca. ' + Math.round(hitChance(a) * 100) + ' %' : 'außer Reichweite – Klick zum Anschleichen'}${wind}`;
   }
   if (p.k === 'carc') return `${SP[p.o.sp].n} aufnehmen (Last ${SP[p.o.sp].w})`;
+  if (p.k === 'stand') return `${standKind() === 'hochsitz' ? 'Hochsitz' : 'Ansitzleiter'} – Klick zum Hinaufsteigen`;
   return p.o.c ? `${E().trapN}: ${SP[p.o.c.sp].n} gefangen` : `Leere ${E().trapN} – Klick baut sie ab`;
 }
 
@@ -68,7 +84,15 @@ function tooltip(p: Pick): string {
 export function action(k: string, v?: string) {
   const s = G.s;
   switch (k) {
-    case 'tab': panelState.tab = v as typeof panelState.tab; break;
+    case 'tab': panelState.tab = v as Tab; break;
+    case 'tr': s.tr = v as TransportId; break;
+    case 'deliver': deliver(+v!); break;
+    case 'call': if (!ui.paused) call(v!); break;
+    case 'lure': { const c = bestCall(); if (c && !ui.paused) call(c); break; }
+    case 'stand': if (!ui.paused) buildStand(); break;
+    case 'gostand': { const p = s.stands[+v!]; if (p) goTo(p.x, p.y, { t: 'stand', i: +v! }); break; }
+    case 'rmstand': removeStand(+v!); break;
+    case 'kirrung': buildKirrung(); break;
     case 'close': closeOverlay(); break;
     case 'pirsch': s.pirsch = s.pirsch ? 0 : 1; break;
     case 'trap': if (!ui.paused) placeTrap(); break;
@@ -82,11 +106,11 @@ export function action(k: string, v?: string) {
     case 'smoke': startSmoking(); break;
     case 'tan': startTanning(); break;
     case 'craft': craftArrows(); break;
-    case 'buy': buyArrows(); break;
+    case 'buy': buyAmmo(); break;
     case 'tech': research(v!); break;
     case 'epoch': epochJump(); break;
-    case 'new': closeOverlay(); newGame(false); break;
-    case 'test': closeOverlay(); newGame(true); break;
+    case 'new': closeOverlay(); newGame(0); break;
+    case 'test': closeOverlay(); newGame(+v!); break;
   }
   updateHud(); renderPanel();
 }
@@ -130,7 +154,7 @@ export function bindInput(cv: HTMLCanvasElement) {
     const k = e.key.toLowerCase();
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = true; e.preventDefault(); return; }
     if (k === 'escape' && overlayOpen()) { closeOverlay(); return; }
-    const map: Record<string, string> = { ' ': 'center', p: 'pirsch', t: 'trap', h: 'dog', f: 'speed', n: 'end' };
+    const map: Record<string, string> = { ' ': 'center', p: 'pirsch', t: 'trap', h: 'dog', f: 'speed', n: 'end', b: 'stand', l: 'lure' };
     if (map[k]) { if (k === ' ') e.preventDefault(); action(map[k]); }
   });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });

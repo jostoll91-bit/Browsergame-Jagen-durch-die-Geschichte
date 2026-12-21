@@ -1,11 +1,11 @@
 // Zeichnet ein Bild: Gelände, Spuren, Objekte (nach Tiefe sortiert), Licht und Wetter.
-import { G, bloodLife, dayEnd, dayStart, has, range, scentMul, season } from '../core/game';
-import { ACKER, BRUECKE, CAMP, FURT, H, W, WASSER, WEG, T, houses, ix, shade, trees } from '../core/map';
+import { G, bloodLife, dayStart, has, range, scentMul, season, sunset } from '../core/game';
+import { ACKER, BRUECKE, CAMP, FURT, GLEIS, H, STRASSE, W, WASSER, WEG, T, houses, ix, shade, trees } from '../core/map';
 import type { Animal } from '../core/types';
 import { TH, TW, cam, iso, onScreen, view } from './camera';
 import {
-  PAL, drawAnimal, drawCamp, drawCarcass, drawDog, drawHofHouses, drawHunter, drawTrap, drawTree, drawVillageHouse, drawYard,
-  el, ln, poly, setContext,
+  PAL, drawAnimal, drawCamp, drawCarcass, drawDog, drawHofHouses, drawHunter, drawKirrung, drawStand, drawTrap, drawTree,
+  drawVillageHouse, drawYard, el, ln, poly, setContext,
 } from './sprites';
 
 let c!: CanvasRenderingContext2D;
@@ -36,7 +36,8 @@ function terrain(now: number) {
   const sea = season(), P = PAL[sea];
   for (let i = 0; i < W; i++) { const [a, b] = iso(i, H), [x, y] = iso(i + 1, H); c.fillStyle = '#4e3a28'; poly(a, b, x, y, x, y + 16, a, b + 16); }
   for (let j = 0; j < H; j++) { const [a, b] = iso(W, j), [x, y] = iso(W, j + 1); c.fillStyle = '#634a33'; poly(a, b, x, y, x, y + 16, a, b + 16); }
-  const col = [P.g, P.m, P.f, P.w, P.s, P.fu, P.we, P.ac, P.w];
+  const ep = G.s.ep, field = sea === 1 && ep >= 5 ? '#d9b83a' : P.ac;
+  const col = [P.g, P.m, P.f, P.w, P.s, P.fu, P.we, field, P.w, sea === 3 ? '#d8d6d0' : '#9a958a', sea === 3 ? '#c9cbcd' : '#6f7175'];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const i = ix(x, y), t = T[i], [a, b] = iso(x, y);
     if (!onScreen(a, b + TH / 2, 64)) continue;
@@ -50,6 +51,13 @@ function terrain(now: number) {
       c.strokeStyle = sea === 1 ? 'rgba(120,90,30,.35)' : 'rgba(60,40,20,.3)'; c.lineWidth = 1;
       for (let k = 1; k < 4; k++) ln(a - TW / 2 + k * 8, b + TH / 2 - k * 4, a + k * 8, b + TH - k * 4);
     } else if (t === WEG) { c.strokeStyle = 'rgba(80,60,30,.25)'; c.lineWidth = 1; ln(a - 10, b + 12, a + 10, b + 20); ln(a - 6, b + 10, a + 14, b + 18); }
+    else if (t === STRASSE) { c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.2; c.setLineDash([4, 4]); ln(a - 8, b + 12, a + 8, b + 20); c.setLineDash([]); }
+    else if (t === GLEIS) {
+      c.strokeStyle = '#5a3b22'; c.lineWidth = 2.5;
+      for (let k = 0; k < 4; k++) { const [p0, q0] = iso(x + 0.125 + k * 0.25, y + 0.22), [p1, q1] = iso(x + 0.125 + k * 0.25, y + 0.78); ln(p0, q0, p1, q1); }
+      c.strokeStyle = '#4a4a50'; c.lineWidth = 1.6;
+      for (const o of [0.38, 0.62]) { const [p0, q0] = iso(x, y + o), [p1, q1] = iso(x + 1, y + o); ln(p0, q0, p1, q1); }
+    }
     if (t === BRUECKE) {
       c.fillStyle = '#8a6440'; c.beginPath(); c.moveTo(a - TW / 2 + 8, b + TH / 2 - 4); c.lineTo(a + 8, b + 4); c.lineTo(a + TW / 2 - 8, b + TH / 2 + 4); c.lineTo(a - 8, b + TH - 4); c.closePath(); c.fill();
       c.strokeStyle = '#6b4a2b'; c.lineWidth = 1;
@@ -59,9 +67,10 @@ function terrain(now: number) {
 }
 
 function light() {
-  const m = G.s.tm, st = dayStart(), en = dayEnd();
+  const m = G.s.tm, st = dayStart(), en = sunset();
   let rgb = '', al = 0;
   if (m < st + 70) { rgb = '255,150,80'; al = 0.2 * (1 - (m - st) / 70); }
+  else if (m > en) { rgb = '15,20,55'; al = 0.55; }
   else if (m > en - 150) { const t = (m - (en - 150)) / 150; if (t < 0.55) { rgb = '255,130,60'; al = 0.2 * t / 0.55; } else { rgb = '35,40,95'; al = 0.18 + 0.25 * (t - 0.55) / 0.45; } }
   if (rgb) { c.fillStyle = `rgba(${rgb},${al})`; c.fillRect(0, 0, view.w, view.h); }
 }
@@ -90,6 +99,8 @@ export function render(now: number) {
     for (const hs of houses) objs.push([hs.x + hs.w + hs.y + hs.d, () => drawVillageHouse(hs)]);
   } else objs.push([CAMP.x + CAMP.y, () => drawCamp(now)]);
   for (const t of s.traps) objs.push([t.x + t.y, () => drawTrap(t, now)]);
+  for (const p of s.stands) objs.push([p.x + p.y - 0.05, () => drawStand(p)]);
+  for (const p of s.kirrungen) objs.push([p.x + p.y - 0.1, () => drawKirrung(p)]);
   for (const o of s.carc) objs.push([o.x + o.y, () => drawCarcass(o, now)]);
   for (const a of s.an) objs.push([a.x + a.y + (a.fly ? 6 : 0), () => drawAnimal(a, now, hover.animal === a)]);
   objs.push([h.x + h.y, () => drawHunter(now)]);
@@ -98,13 +109,23 @@ export function render(now: number) {
   for (const [, draw] of objs) draw();
 
   const sh = G.shot;
-  if (sh) {
+  if (sh?.gun) {
+    const [x0, y0] = iso(sh.x0, sh.y0), [x1, y1] = iso(sh.x1, sh.y1), t = sh.t;
+    c.strokeStyle = `rgba(255,240,200,${0.8 * (1 - t)})`; c.lineWidth = 1; ln(x0 + 14 * h.fx, y0 - 20, x1, y1 - 12);
+    c.fillStyle = `rgba(255,200,80,${1 - t * 2})`; el(x0 + 20 * h.fx, y0 - 21, 6 * (1 - t) + 1, 4 * (1 - t) + 1);
+    c.fillStyle = `rgba(230,230,225,${0.6 * (1 - t)})`; el(x0 + 24 * h.fx, y0 - 24 - t * 10, 6 + t * 14, 4 + t * 8);
+  } else if (sh) {
     const t = sh.t, [a, b] = iso(sh.x0 + (sh.x1 - sh.x0) * t, sh.y0 + (sh.y1 - sh.y0) * t), [x1, y1] = iso(sh.x1, sh.y1), [x0, y0] = iso(sh.x0, sh.y0);
     const lift = Math.sin(Math.PI * t) * (sh.arrow ? 12 : 26) + 16, ang = Math.atan2(y1 - y0, x1 - x0), L = sh.arrow ? 8 : 12;
     c.strokeStyle = sh.arrow ? '#3a2616' : '#6b4b2b'; c.lineWidth = sh.arrow ? 1.2 : 1.8;
     ln(a - Math.cos(ang) * L, b - lift - Math.sin(ang) * L, a + Math.cos(ang) * L, b - lift + Math.sin(ang) * L);
   }
-  c.setTransform(dpr, 0, 0, dpr, 0, 0);
-  light();
+  // Wärmebild: Tiere leuchten in der Nacht
+  if (s.tm > sunset() && has('waermebild')) {
+    c.setTransform(dpr, 0, 0, dpr, 0, 0); light();
+    c.setTransform(dpr * zoom, 0, 0, dpr * zoom, dpr * (view.w / 2 - cam.x * zoom), dpr * (view.h / 2 - cam.y * zoom));
+    for (const a of s.an) { const [x, y] = iso(a.x, a.y); c.fillStyle = 'rgba(255,220,140,.75)'; el(x, y - 8, 8, 5); }
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  } else { c.setTransform(dpr, 0, 0, dpr, 0, 0); light(); }
   if (sea === 3) { c.fillStyle = 'rgba(255,255,255,.8)'; for (const f of flakes) el(f.x * view.w, f.y * view.h, 1.6, 1.6); }
 }

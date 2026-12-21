@@ -1,10 +1,15 @@
 // Jäger: Laufen, Schießen/Werfen, Beute aufnehmen, Fallen, Abladen am Hof.
-import { SP } from './data';
-import { E, G, R, abs, bleedMul, cap, dist, has, hitBonus, killChance, load, log, maxTraps, range, reload, season, transport } from './game';
-import { BRUECKE, FURT, T, WALD, WEG, dw, findPath, ix, nearHof } from './map';
-import { alarm, die, packFlee } from './animals';
+import { SP, TRANSPORT } from './data';
+import {
+  E, G, R, abs, birdShot, bleedMul, cap, curN, dist, has, hitBonus, isProtected, killChance, load, log, loudRadius, maxTraps,
+  range, reload, season, transport,
+} from './game';
+import { FURT, T, WALD, dw, findPath, isRoad, ix, nearHof } from './map';
+import { alarm, die, packFlee, removeAnimal, scareAround } from './animals';
 import { milestone } from './progress';
 import type { Animal, Carried, Goal } from './types';
+
+export const PROTECTED_FINE = 250;
 
 export function goTo(x: number, y: number, goal?: Goal) {
   const h = G.s.h, p = findPath(h.x, h.y, x, y);
@@ -12,25 +17,29 @@ export function goTo(x: number, y: number, goal?: Goal) {
   h.path = p; h.goal = goal || null; h.hunt = 0;
 }
 
+const birdFree = (a: Animal) => !!SP[a.sp].bird && birdShot();
+
 export function hitChance(a: Animal) {
   const d = Math.min(dist(a, G.s.h), range());
   const p = 0.88 - 0.45 * d / range() + hitBonus()
-    - (a.st === 'flee' || a.st === 'charge' ? 0.3 : 0) - (a.fly ? 0.35 : 0) + (a.st === 'bayed' ? 0.15 : 0);
+    - (a.st === 'flee' || a.st === 'charge' ? 0.3 : 0) - (a.fly && !birdFree(a) ? 0.35 : 0) + (a.st === 'bayed' ? 0.15 : 0);
   return Math.max(0.05, Math.min(0.95, p));
 }
 
 export function shoot(a: Animal) {
-  const s = G.s, h = s.h;
-  if (E().arrows) {
-    if (s.arrows <= 0) { log('Keine Pfeile mehr! Schnitze welche aus Federn oder kaufe sie.', 'w'); h.hunt = 0; return; }
+  const s = G.s, h = s.h, ammo = E().ammo;
+  if (ammo) {
+    if (s.arrows <= 0) { log(`Keine ${ammo.n} mehr! ${ammo.craft ? 'Schnitze welche aus Federn oder kaufe sie.' : 'Kauf Nachschub im Lager.'}`, 'w'); h.hunt = 0; return; }
     s.arrows--;
   }
   h.cd = reload(); h.fx = (a.x - h.x) - (a.y - h.y) > 0 ? 1 : -1;
-  const hit = R() < hitChance(a), kill = hit && (!!SP[a.sp].small || R() < killChance());
+  const hit = R() < hitChance(a), kill = hit && (!!SP[a.sp].small || birdFree(a) || R() < killChance());
+  const gun = E().loud > 0;
   G.shot = {
     x0: h.x, y0: h.y, x1: a.x + (hit ? 0 : (R() - 0.5) * 1.6), y1: a.y + (hit ? 0 : (R() - 0.5) * 1.6),
-    t: 0, id: a.id, hit, kill, arrow: E().arrows,
+    t: 0, id: a.id, hit, kill, arrow: !!ammo?.recover, gun,
   };
+  if (gun) scareAround(h.x, h.y, loudRadius(), a.id);
 }
 
 export function resolveShot() {
@@ -41,6 +50,12 @@ export function resolveShot() {
   const a = s.an.find(b => b.id === sh.id);
   if (!a) return;
   const sp = SP[a.sp];
+  if (sh.hit && isProtected(a.sp)) {
+    removeAnimal(a);
+    s.mu = Math.max(0, s.mu - PROTECTED_FINE);
+    log(`${sp.n} ist streng geschützt! Die Behörde verhängt ${PROTECTED_FINE} ${curN()} Strafe und behält das Tier.`, 'w');
+    return;
+  }
   if (sh.arrow && sh.hit) a.arrow = 1;
   if (sp.pred) {
     if (sh.hit) {
@@ -55,15 +70,16 @@ export function resolveShot() {
   if (sh.kill) { die(a, false); log(`Sauberer Treffer: ${sp.n} erlegt.`, 'g'); }
   else if (sh.hit) {
     if (!a.wound) { a.wound = 1; a.dieAt = abs() + (40 + R() * 50) * bleedMul(); }
+    a.lure = undefined;
     if (a.st !== 'bayed') alarm(a);
     log(s.dog && !s.dog.hurt ? 'Getroffen, aber nicht tödlich – schnall den Hund (H)!' : 'Getroffen, aber nicht tödlich – folge der Blutspur!', 'w');
-  } else { if (a.st !== 'bayed') alarm(a); log('Daneben!'); }
+  } else { a.lure = undefined; if (a.st !== 'bayed') alarm(a); log('Daneben!'); }
 }
 
 export function pickUp(o: Carried, fromTrap = false) {
   const s = G.s, w = SP[o.sp].w;
   if (load() + w > cap()) {
-    log(cap() >= 10 ? 'Zu schwer – bring erst deine Last zum Hof.' : 'Zu schwer zum Tragen – erforsche den Schlitten.', 'w');
+    log(cap() >= 10 ? 'Zu schwer – bring erst deine Last zum Hof oder nimm ein größeres Transportmittel.' : 'Zu schwer zum Tragen – erforsche den Schlitten.', 'w');
     return false;
   }
   s.carry.push({ sp: o.sp, age: o.age, m: o.m, arrow: o.arrow });
@@ -79,18 +95,19 @@ export function placeTrap() {
   if (s.traps.some(t => dist(t, h) < 1.5)) { log('Hier steht schon eine Falle.'); return; }
   s.traps.push({ x: h.x, y: h.y, c: null });
   log(dw(h.x, h.y) <= 4 ? `${tn} gestellt – gute Stelle nahe am Wasser.`
-    : `${tn} gestellt.${s.ep >= 2 && has('kastenfalle') ? ' Im Wald gehen Marder hinein.' : ' Nahe am Wasser fängt sie besser.'}`);
+    : `${tn} gestellt.${has('kastenfalle') ? ' Im Wald gehen Marder hinein.' : ' Nahe am Wasser fängt sie besser.'}`);
 }
 
-/** Tempo des Jägers in Feldern pro Sekunde, abhängig von Gelände, Pirsch, Last und Transportmittel. */
+/** Tempo des Jägers in Feldern pro Sekunde: Gelände, Pirsch, Last und Transportmittel. */
 export function hunterSpeed() {
-  const s = G.s, h = s.h, t = T[ix(h.x | 0, h.y | 0)], l = load(), tr = transport();
-  let v = 2.4 * (t === WALD ? 0.75 : t === FURT ? 0.5 : (t === WEG || t === BRUECKE) ? 1.25 : 1) * (s.pirsch ? 0.45 : 1);
-  if (tr === 'pferd') v *= 1.15;
-  else if (tr === 'karren' && l > 0) v *= t === WALD ? 0.45 : (t === WEG || t === BRUECKE) ? 1.05 : 0.85;
-  else if (tr === 'schlitten' && l > 0) v *= season() === 3 ? 1.05 : 0.78;
-  else v *= 1 - 0.35 * l / cap();
-  if (season() === 3 && tr !== 'schlitten' && tr !== 'pferd') v *= 0.85;
+  const s = G.s, h = s.h, t = T[ix(h.x | 0, h.y | 0)], l = load(), tr = TRANSPORT[transport()];
+  let v = 2.4 * (t === WALD ? 0.75 : t === FURT ? 0.5 : isRoad(t) ? 1.25 : 1);
+  if (s.pirsch) return v * 0.45; // beim Pirschen bleibt das Fahrzeug zurück
+  if (tr.lastBremst) return v * (1 - 0.35 * l / cap()) * (season() === 3 ? 0.85 : 1);
+  if (!tr.nurBeladen || l > 0) {
+    v *= isRoad(t) ? tr.weg : t === WALD ? tr.wald : tr.sonst;
+    if (season() === 3 && tr.winter) v *= tr.winter;
+  } else if (season() === 3) v *= 0.85;
   return v;
 }
 
@@ -103,7 +120,7 @@ export function updateHunter(dt: number) {
     else {
       const d = dist(a, h);
       if (d <= range()) { h.path = []; if (h.cd <= 0 && !G.shot) { shoot(a); h.hunt = 0; } }
-      else if (d > 16) { h.hunt = 0; h.path = []; log('Das Tier ist zu weit weg.'); }
+      else if (d > 18) { h.hunt = 0; h.path = []; log('Das Tier ist zu weit weg.'); }
       else {
         h.rep = (h.rep || 0) - dt;
         if (!h.path.length || h.rep <= 0) { h.path = findPath(h.x, h.y, a.x, a.y) || []; h.rep = 0.7; }
@@ -123,6 +140,9 @@ export function updateHunter(dt: number) {
     if (g.t === 'carc') {
       const c = s.carc.find(o => o.id === g.id);
       if (c && dist(c, h) < 1.3 && pickUp(c)) s.carc.splice(s.carc.indexOf(c), 1);
+    } else if (g.t === 'stand') {
+      const p = s.stands[g.i];
+      if (p && dist(p, h) < 1.3) { h.x = p.x; h.y = p.y; log('Du sitzt auf dem Ansitz. Klick auf Wild zum Schießen, auf den Boden zum Absteigen.'); }
     } else {
       const t = s.traps[g.i];
       if (t && dist(t, h) < 1.3) {

@@ -23,12 +23,14 @@ Browserspiel „Jagen durch die Geschichte“: isometrisches Jagd- und Wirtschaf
 ## Aktueller Code
 
 - `spiel/`: die Fassung, an der weiterentwickelt wird. Vite + TypeScript, ohne Engine.
-  - `src/data/*.json`: alle Balancing-Werte (Tiere, Waren, Epochen, Technologien, Meilensteine).
+  - `src/data/*.json`: alle Balancing-Werte (Tiere, Waren, Epochen, Technologien, Transport, Lockrufe, Meilensteine). Epochen 1–5 sind vollständig.
   - `src/core/`: Spiellogik ohne DOM und ohne Canvas. Zugriff auf den Zustand über `G` (`core/game.ts`), Meldungen an die Oberfläche nur über `emit`/`log`.
   - `src/render/`: Darstellung mit Canvas 2D (Platzhaltergrafik). Soll später durch Phaser ersetzbar sein, daher keine Spiellogik hier.
   - `src/ui/`: Kopfzeile, Seitenleiste, Dialoge, Eingabe.
   - `tests/`: Vitest. Neue Spielmechaniken bekommen einen Test.
-  - Spielstand-Version `SAVE_V` in `core/data.ts` (aktuell 3); `core/state.ts` migriert ältere Stände, auch die des Prototyps.
+  - `src/core/revier.ts`: Aufträge, Ansitze, Lockrufe, Kirrungen.
+  - Spielstand-Version `SAVE_V` in `core/data.ts` (aktuell 4); `core/state.ts` migriert ältere Stände, auch die des Prototyps.
+  - Technik-Effekte wirken nur in ihrer Epoche; was in späteren Epochen selbstverständlich ist, steht in `epochen.json` unter `base` bzw. in den Grundwerten.
 - `prototyp/index.html`: eingefrorener Prototyp, nur noch zum Vergleich. Nicht mehr ändern.
 - `.github/workflows/pages.yml`: testet, baut und veröffentlicht auf GitHub Pages.
 

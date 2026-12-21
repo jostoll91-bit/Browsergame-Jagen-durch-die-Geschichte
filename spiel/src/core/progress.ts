@@ -1,6 +1,6 @@
 // Fortschritt und Wirtschaft: Meilensteine, Handel, Verarbeitung starten, Forschung.
 import { MS, TECH } from './data';
-import { G, has, log, price, smokeSlots } from './game';
+import { E, G, has, log, price, smokeSlots } from './game';
 import { loadBests, saveBests } from './state';
 import type { GoodId } from './types';
 
@@ -46,15 +46,15 @@ export function startTanning() {
 export const arrowsPerCraft = () => (has('pfeilmacher') ? 10 : 5);
 export function craftArrows() {
   const s = G.s;
-  if (s.inv.federn < 2 || s.craft.length >= 2) return;
+  if (!E().ammo?.craft || s.inv.federn < 2 || s.craft.length >= 2) return;
   s.inv.federn -= 2; s.craft.push({ n: arrowsPerCraft(), p: 0 });
 }
-export const ARROW_PACK = { n: 10, cost: 12 };
-export function buyArrows() {
-  const s = G.s;
-  if (s.mu < ARROW_PACK.cost) return;
-  s.mu -= ARROW_PACK.cost; s.arrows += ARROW_PACK.n;
-  log(`${ARROW_PACK.n} Pfeile beim Pfeilmacher im Dorf gekauft.`);
+/** Munition kaufen: Pfeile, Pulver oder Patronen – je nach Epoche. */
+export function buyAmmo() {
+  const s = G.s, a = E().ammo;
+  if (!a || s.mu < a.cost) return;
+  s.mu -= a.cost; s.arrows += a.pack;
+  log(`${a.pack} ${a.n} gekauft.`);
 }
 
 export function canResearch(id: string) {
@@ -67,9 +67,15 @@ export function research(id: string) {
   s.mu -= t.m; s.wi -= t.w; s.tech[id] = 1;
   log(`Erforscht: ${t.n}.`, 'g');
   if (id === 'hund') {
-    s.dog = { x: s.h.x - 0.8, y: s.h.y + 0.6, st: 'follow', fx: 1, hurt: 0 };
+    ensureDog();
     milestone('hund');
     log('Ein junger Jagdhund folgt dir jetzt. Mit H schickst du ihn auf die Wundfährte.');
   }
 }
 export const keysDone = () => TECH[G.s.ep].filter(t => t.key).every(t => G.s.tech[t.id]);
+
+/** Legt den Hund an, falls er dem Spieler zusteht (Forschung oder Grundausstattung der Epoche). */
+export function ensureDog() {
+  const s = G.s;
+  if (!s.dog && has('hund')) s.dog = { x: s.h.x - 0.8, y: s.h.y + 0.6, st: 'follow', fx: 1, hurt: 0 };
+}

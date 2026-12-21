@@ -4,19 +4,17 @@ Ein isometrisches Jagd- und Wirtschaftsspiel für den Browser im Look von Anno 1
 
 ## Aktueller Stand
 
-Spielbarer Prototyp mit zwei Epochen, Steinzeit und Mittelalter (eine HTML-Datei, Platzhaltergrafik):
+Alle fünf Epochen sind spielbar (Platzhaltergrafik): Steinzeit, Mittelalter, Frühe Neuzeit, 19. Jahrhundert, Heute.
 
-- Heimatkarte mit Wald, Wiesen, Fluss und See, Lager mit Zelt, Feuer und Räuchergestell
-- Rothirsch, Wildschwein, Biber, Graugans mit Rudelverhalten
-- Wind und Witterung, Sichern, Pirschen, Deckung
-- Speerwurf mit Reichweite und Trefferchance, Nachsuche auf der Blutspur
-- Schlingen, Tragen und Schlitten
-- Zerlegen, Räuchern, Verderb, Tauschplatz (Muscheln)
-- 8 Technologien, 3 Schlüsseltechnologien, Epochensprung
-- Tagesablauf, Jahreszeiten, Meilensteine und Bestzeiten in Spieltagen
-- Mittelalter: Bogen und Pfeile, Jagdhund, Wölfe und Bären als Gefahr, Reh, Fuchs, Marder, Taube, Hof mit Weg, Brücke und Feldern, Gerberei, Handkarren, Packpferd
-- Testmodus: direkt im Mittelalter starten (Reiter „Ziele“)
-- Speichern im Browser (localStorage, versioniert)
+- Feste Heimatkarte, die sich je Epoche verwandelt: Lager → Hof → Forsthaus → Eisenbahn und Ort → Asphalt und Maisfelder
+- 17 Tierarten, darunter Wolf und Bär als Gefahr, heute Wolf und Biber als geschützte Arten
+- Wind und Witterung, Sichern, Pirschen, Deckung, Nachsuche mit Hund
+- Speer, Bogen, Armbrust, Radschloss, Hinterlader, Repetierer mit Zielfernrohr; Feuerwaffen sind laut
+- Fallen, Ansitzleiter und Hochsitz, Lockrufe, Kirrung
+- Aufträge mit Geldbonus, Zerlegen, Räuchern, Gerben, Kühlung, Handel
+- Transport wählbar: zu Fuß, Schlitten, Handkarren, Packpferd, Pferdekarren, Pferdewagen, Geländewagen, Quad
+- Forschung je Epoche, Schlüsseltechnologien, Meilensteine und Bestzeiten in Spieltagen, Ziel „Meisterjäger“
+- Testmodus: direkt in jeder Epoche starten (Reiter „Ziele“)
 
 ## Starten
 
@@ -37,7 +35,7 @@ npm test        # Tests der Spiellogik
 npm run build   # Typprüfung und fertige Seite in spiel/dist
 ``` Es wird kein Build und kein Server benötigt.
 
-Steuerung: Klick auf Boden = gehen, Klick auf Tier = anschleichen und werfen, Ziehen/Pfeiltasten = Karte verschieben, Mausrad = Zoom, `P` Pirschen, `T` Falle, `H` Hund, `F` Tempo, `N` Tag beenden, Leertaste = zum Jäger.
+Steuerung: Klick auf Boden = gehen, Klick auf Tier = anschleichen und schießen, Ziehen/Pfeiltasten = Karte verschieben, Mausrad = Zoom, `P` Pirschen, `T` Falle, `B` Ansitz bauen, `L` Locken, `H` Hund, `F` Tempo, `N` Tag beenden, Leertaste = zum Jäger.
 
 ## Dokumentation
 

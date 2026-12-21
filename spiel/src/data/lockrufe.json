@@ -1,0 +1,6 @@
+[
+  { "id": "fiepen",     "n": "Fiepen",       "d": "Lockt Rehböcke – am besten in der Blattzeit im Sommer.", "sp": ["reh"],                               "seasons": [1],          "ep": 2 },
+  { "id": "roehren",    "n": "Röhren",       "d": "Lockt Hirsche – am besten in der Brunft im Herbst.",     "sp": ["hirsch", "dam"],                     "seasons": [2],          "ep": 2 },
+  { "id": "mauspfeife", "n": "Mauspfeife",   "d": "Lockt Füchse und anderes Raubwild – das ganze Jahr.",   "sp": ["fuchs", "marderhund", "waschbaer"],  "seasons": [0, 1, 2, 3], "ep": 2 },
+  { "id": "gaense",     "n": "Gänselocker",  "d": "Lockt Gänse – im Frühjahr und Herbst, wenn sie ziehen.", "sp": ["gans", "nilgans"],                    "seasons": [0, 2],       "ep": 3 }
+]

@@ -1,6 +1,6 @@
 // Tiere: Erscheinen, Wahrnehmung (Wind, Sicht), Flucht, Rudel, Raubtiere.
-import { SP } from './data';
-import { E, G, R, abs, curN, dayEnd, dist, has, log, scentMul, season, transport } from './game';
+import { SP, TRANSPORT, TROPHIES } from './data';
+import { E, G, R, abs, curN, dist, emit, has, isProtected, log, onStand, scentMul, season, standKind, sunset, transport } from './game';
 import { CAMP, H, W, WASSER, cover, ix, land, nearHof, okFor, passFor, tile } from './map';
 import { milestone } from './progress';
 import { endDay } from './day';
@@ -24,7 +24,7 @@ export function spawnDay() {
         s.an.push({
           id: s.nid++, sp, x: ax, y: ay, herd: hid, st: SP[sp].pred ? 'roam' : 'graze', tx: ax, ty: ay,
           wait: R() * 3, fx: R() < 0.5 ? 1 : -1, t: 0, dt: R() * 0.25,
-          m: (sp === 'hirsch' || sp === 'reh') && k === 0 ? 1 : 0, hp: SP[sp].hp || 1,
+          m: SP[sp].trophy && k === 0 ? 1 : 0, hp: SP[sp].hp || 1,
         });
       }
       have += n;
@@ -38,9 +38,13 @@ export function spawnDay() {
 export function detect(a: Animal): 'scent' | 'see' | null {
   const sp = SP[a.sp], h = G.s.h, dx = a.x - h.x, dy = a.y - h.y, d = Math.hypot(dx, dy);
   if (d < 1.3) return 'see';
-  const w = G.s.wind, wx = Math.cos(w.a), wy = Math.sin(w.a), sc = sp.scent * (0.4 + 0.6 * w.s) * scentMul();
+  const stand = onStand() ? standKind() : null;
+  const w = G.s.wind, wx = Math.cos(w.a), wy = Math.sin(w.a);
+  const sc = sp.scent * (0.4 + 0.6 * w.s) * scentMul() * (stand === 'hochsitz' ? 0.6 : 1);
   if (d < sc && (dx * wx + dy * wy) / d > 0.55) return 'scent';
-  let si = sp.sight * (cover[ix(h.x | 0, h.y | 0)] ? 0.55 : 1) * (h.moving ? (G.s.pirsch ? 0.6 : 1) : 0.45) * (transport() === 'pferd' ? 1.25 : 1);
+  const noise = h.moving && !G.s.pirsch ? TRANSPORT[transport()].laerm : 1;
+  let si = sp.sight * (cover[ix(h.x | 0, h.y | 0)] ? 0.55 : 1) * (h.moving ? (G.s.pirsch ? 0.6 : 1) : 0.45) * noise;
+  if (stand) si *= stand === 'hochsitz' ? 0.2 : 0.35;
   if (a.sp === 'hirsch' && season() === 2) si *= 0.7; // Brunft
   return d < si ? 'see' : null;
 }
@@ -84,16 +88,45 @@ export function die(a: Animal, trail: boolean) {
     if (a.sp === 'hirsch') milestone('hirsch');
     if ((['hirsch', 'schwein', 'biber', 'gans'] as SpeciesId[]).every(k => s.killed[k])) milestone('alle');
   } else {
-    if (a.sp === 'reh') milestone('reh');
-    if (a.sp === 'wolf') milestone('wolf');
-    if (a.sp === 'baer') milestone('baer');
+    const ms: Partial<Record<SpeciesId, string>> = { reh: 'reh', wolf: 'wolf', baer: 'baer', dam: 'dam', fasan: 'fasan', mufflon: 'mufflon', waschbaer: 'waschbaer' };
+    const id = ms[a.sp];
+    if (id) milestone(id);
   }
+  if (!trail && onStand()) milestone('ansitz');
+  if (a.lured) milestone('locken');
+  if (s.ep === 5) {
+    if (s.tm > sunset()) milestone('nacht');
+    if (a.m && TROPHIES.includes(a.sp)) {
+      s.trophies[a.sp] = 1;
+      if (TROPHIES.every(k => s.trophies[k]) && !s.ms.meister) { milestone('meister'); emit({ type: 'master', day: s.day }); }
+    }
+  }
+}
+
+/** Ein Schuss aus einer Feuerwaffe: Wild im Umkreis flieht (außer dem Ziel, das wird gesondert behandelt). */
+export function scareAround(x: number, y: number, r: number, exceptId: number) {
+  if (r <= 0) return;
+  let n = 0;
+  for (const b of G.s.an) {
+    if (b.id === exceptId || b.st === 'bayed' || b.st === 'charge') continue;
+    if (Math.hypot(b.x - x, b.y - y) < r) { if (b.st !== 'flee') n++; flee(b); b.lure = undefined; }
+  }
+  if (n >= 3) log(`Der Knall hat ${n} Tiere in der Umgebung aufgescheucht.`);
 }
 
 function moveGraze(a: Animal, dt: number) {
   const sp = SP[a.sp];
   a.wait -= dt;
   if (a.wait > 0) return;
+  if (a.lure) {
+    if (abs() > a.lure.until) a.lure = undefined;
+    else {
+      const ld = Math.hypot(a.lure.x - a.x, a.lure.y - a.y);
+      if (ld < 2.5) { a.wait = 1; return; }
+      const ang = Math.atan2(a.lure.y - a.y, a.lure.x - a.x);
+      a.tx = a.x + Math.cos(ang) * Math.min(2, ld - 2); a.ty = a.y + Math.sin(ang) * Math.min(2, ld - 2);
+    }
+  }
   const dx = a.tx - a.x, dy = a.ty - a.y, d = Math.hypot(dx, dy);
   if (d < 0.1) {
     const hd = G.s.herds[a.herd] || (G.s.herds[a.herd] = { x: a.x, y: a.y });
@@ -172,7 +205,7 @@ export function updateAnimal(a: Animal, dt: number) {
     if (a.bd > 0.45) { a.bd = 0; if (!a.fly) s.blood.push({ x: a.x + (R() - 0.5) * 0.2, y: a.y + (R() - 0.5) * 0.2, age: 0 }); }
   }
   if (!a.fly) for (const t of s.traps) {
-    if (!t.c && Math.abs(t.x - a.x) < 0.45 && Math.abs(t.y - a.y) < 0.45 &&
+    if (!t.c && !isProtected(a.sp) && Math.abs(t.x - a.x) < 0.45 && Math.abs(t.y - a.y) < 0.45 &&
       ((sp.small && (!sp.box || has('kastenfalle'))) || (a.sp === 'schwein' && R() < 0.005))) {
       t.c = { sp: a.sp, age: 0, m: a.m }; removeAnimal(a);
       log(sp.n + ' hat sich in einer ' + E().trapN + ' gefangen.', 'g');
@@ -182,7 +215,7 @@ export function updateAnimal(a: Animal, dt: number) {
 }
 
 /** Wölfe werden am späten Nachmittag und im Winter mutig. */
-export const wolvesBold = () => season() === 3 || G.s.tm > dayEnd() - 240;
+export const wolvesBold = () => E().wolvesBold && (season() === 3 || G.s.tm > sunset() - 240);
 
 function updatePredator(a: Animal, dt: number) {
   const s = G.s, sp = SP[a.sp], h = s.h, d = dist(a, h), safe = nearHof(h.x, h.y, 4);

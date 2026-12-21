@@ -1,0 +1,80 @@
+{
+  "_hinweis": "Tempo-Faktoren je Gelände (weg gilt auch für Straße und Brücke). nurBeladen: Faktoren wirken nur mit Last. laerm: wie viel leichter dich Wild bemerkt, solange du fährst. futter: Kosten pro Tag (Futter oder Treibstoff). cap: Traglast.",
+  "tragen": {
+    "n": "zu Fuß",
+    "weg": 1,
+    "wald": 1,
+    "sonst": 1,
+    "nurBeladen": true,
+    "lastBremst": true,
+    "laerm": 1,
+    "futter": 0,
+    "cap": 4
+  },
+  "schlitten": {
+    "n": "Schlitten",
+    "weg": 0.85,
+    "wald": 0.7,
+    "sonst": 0.78,
+    "nurBeladen": true,
+    "winter": 1.35,
+    "laerm": 1,
+    "futter": 0,
+    "cap": 10
+  },
+  "karren": {
+    "n": "Handkarren",
+    "weg": 1.05,
+    "wald": 0.45,
+    "sonst": 0.85,
+    "nurBeladen": true,
+    "laerm": 1,
+    "futter": 0,
+    "cap": 14
+  },
+  "pferd": {
+    "n": "Packpferd",
+    "weg": 1.15,
+    "wald": 1.1,
+    "sonst": 1.15,
+    "laerm": 1.25,
+    "futter": 3,
+    "cap": 20
+  },
+  "pferdekarren": {
+    "n": "Pferdekarren",
+    "weg": 1.35,
+    "wald": 0.55,
+    "sonst": 1,
+    "laerm": 1.3,
+    "futter": 4,
+    "cap": 30
+  },
+  "pferdewagen": {
+    "n": "Pferdewagen",
+    "weg": 1.55,
+    "wald": 0.45,
+    "sonst": 0.95,
+    "laerm": 1.35,
+    "futter": 5,
+    "cap": 40
+  },
+  "quad": {
+    "n": "Quad",
+    "weg": 1.7,
+    "wald": 1.25,
+    "sonst": 1.5,
+    "laerm": 2,
+    "futter": 4,
+    "cap": 30
+  },
+  "gelaende": {
+    "n": "Geländewagen",
+    "weg": 2.1,
+    "wald": 0.5,
+    "sonst": 1.15,
+    "laerm": 1.8,
+    "futter": 6,
+    "cap": 50
+  }
+}

@@ -10,11 +10,12 @@ Grundsatz: in kleinen, spielbaren Schritten vorgehen. Jede Phase endet mit etwas
 | 1 | Prototyp testen, Balancing-Notizen sammeln | Liste mit Änderungen (Issues) | Steinzeit getestet, Reichweiten angepasst |
 | 1b | Mittelalter im Prototyp: Bogen, Pfeile, Hund, Wölfe, Bären, neue Tiere, Hof/Weg/Brücke, Gerberei, Handkarren, Packpferd | spielbare zweite Epoche | erledigt, wird getestet |
 | 2 | Neues Projekt `spiel/`: Vite + TypeScript (ohne Engine), Spieldaten als JSON, Logik getrennt und getestet, automatische Veröffentlichung | Steinzeit und Mittelalter laufen im neuen Projekt | erledigt |
-| 2b | Mittelalter ausbauen: Aufträge vom Grundherrn (Geldbonus), Ansitzleiter, Lockrufe | tieferes Mittelalter | als Nächstes |
-| 3 | Steinzeit vollständig: Gerberei, Jahreszeiten-Feinschliff, Meilensteine, Speicherstand-Versionen | spielbare erste Epoche | offen |
+| 2b | Aufträge (alle Epochen, mit Geldbonus), Ansitzleiter/Hochsitz, Lockrufe | tieferes Mittelalter | erledigt |
+| 3 | Feinschliff: Jahreszeiten, Meilensteine, Bedienung auf dem Handy | runderes Spiel | offen |
 | 4 | Grafikstil: Stil-Leitfaden (Palette, Kachelgröße, Licht, Detailgrad), erste eigene Sprites | einheitlicher Look für Steinzeit | offen |
-| 5 | Epoche 3 Schwarzpulver (laut, Vorderlader, Damwild, Fasan, Hase) | dritte Epoche | offen |
-| 6 | Epochen 4–5: 19. Jahrhundert, Heute; Optiken, Pferdewagen, Quad/ATV | komplettes Spiel | offen |
+| 5 | Epoche 3 Frühe Neuzeit: laute Feuerwaffen, Munition, Eiskeller, Damwild, Hase, Fasan | dritte Epoche | erledigt |
+| 6 | Epochen 4–5: Eisenbahn, Hochsitz, Mufflon; Heute mit Neozoen, Schutz, Nachtjagd, Kirrung, Meisterjäger | komplettes Spiel | erledigt, wird getestet |
+| 6b | Balancing über alle Epochen nach Tests (Issues) | rundes Spiel | als Nächstes |
 | 7 | Darstellung auf Phaser umstellen, sobald echte Sprites da sind | Grafik-Engine | offen |
 
 ## Phase 1 – Testen

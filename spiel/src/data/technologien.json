@@ -1,7 +1,7 @@
 {
-  "_hinweis": "Zahlenfelder wirken als Bonus: range, hit, kill, traps, smoke werden addiert; cut, smokeMul, scent, blood, bleed multipliziert; cap und reload als Maximum.",
+  "_hinweis": "Zahlenfelder wirken als Bonus innerhalb der Epoche: range, hit, kill, traps, smoke, stands, contracts, night werden addiert; cut, smokeMul, scent, blood, bleed, reloadMul, spoilMul, loudMul, contractMul, priceMul multipliziert. tr schaltet ein Transportmittel frei, stand eine Ansitz-Art, calls die Lockrufe, kirrung die Kirrung. req = Voraussetzung. key = Schlüsseltechnologie für den Epochensprung.",
   "1": [
-    { "id": "schlitten", "n": "Schlitten", "d": "Traglast 4 → 10, ein Hirsch passt drauf. Im Winter gleitet er.", "m": 15, "w": 2, "cap": 10 },
+    { "id": "schlitten", "n": "Schlitten", "d": "Traglast 4 → 10, ein Hirsch passt drauf. Im Winter gleitet er.", "m": 15, "w": 2, "tr": "schlitten" },
     { "id": "spitze", "n": "Feuersteinspitze", "d": "+10 % Trefferchance, Treffer sind öfter sofort tödlich.", "m": 20, "w": 4, "key": true, "hit": 0.1, "kill": 0.2 },
     { "id": "klinge", "n": "Feuersteinklinge", "d": "Zerlegen 40 % schneller.", "m": 20, "w": 3, "cut": 0.6 },
     { "id": "schlingen", "n": "Mehr Schlingen", "d": "4 statt 2 Schlingen gleichzeitig.", "m": 20, "w": 5, "traps": 2 },
@@ -13,14 +13,45 @@
   "2": [
     { "id": "langbogen", "n": "Langbogen", "d": "Reichweite 5 → 6 Felder, +5 % Treffer.", "m": 60, "w": 10, "key": true, "range": 1, "hit": 0.05 },
     { "id": "breitkopf", "n": "Breitkopfspitzen", "d": "Treffer sind öfter sofort tödlich (+20 %).", "m": 45, "w": 8, "kill": 0.2 },
-    { "id": "armbrust", "n": "Armbrust", "d": "+0,5 Reichweite, sehr durchschlagskräftig (+25 % tödlich), aber langsames Nachladen.", "m": 110, "w": 16, "req": "langbogen", "range": 0.5, "kill": 0.25, "reload": 2.6 },
+    { "id": "armbrust", "n": "Armbrust", "d": "+0,5 Reichweite, sehr durchschlagskräftig (+25 % tödlich), aber langsames Nachladen.", "m": 110, "w": 16, "req": "langbogen", "range": 0.5, "kill": 0.25, "reloadMul": 2.4 },
     { "id": "hund", "n": "Jagdhund", "d": "Begleitet dich, warnt vor Wölfen und Bären, wirft sich bei einem Angriff dazwischen und sucht verletztes Wild (H).", "m": 80, "w": 12, "key": true },
     { "id": "schweisshund", "n": "Schweißhund-Ausbildung", "d": "Der Hund stellt verletztes Wild und hält es fest, bis du da bist.", "m": 60, "w": 14, "req": "hund" },
+    { "id": "ansitzleiter", "n": "Ansitzleiter", "d": "Bis zu 2 Leitern am Waldrand aufstellen (B). Oben sieht dich Wild kaum, und du schießt ein Stück weiter.", "m": 40, "w": 6, "stand": "leiter", "stands": 2 },
+    { "id": "lockrufe", "n": "Lockrufe", "d": "Fiepen, Röhren und Mauspfeife (L). In der richtigen Jahreszeit kommt das Wild zu dir.", "m": 50, "w": 10, "calls": true },
     { "id": "kastenfalle", "n": "Kastenfallen", "d": "+2 Fallen; fangen auch Fuchs und Marder.", "m": 45, "w": 8, "traps": 2 },
     { "id": "pfeilmacher", "n": "Pfeilmacherei", "d": "Aus 2 Federn werden 10 statt 5 Pfeile.", "m": 30, "w": 5 },
     { "id": "raeucherkammer", "n": "Räucherkammer", "d": "Dritter Räucherplatz, Räuchern 30 % schneller.", "m": 40, "w": 6, "smoke": 1, "smokeMul": 0.7 },
     { "id": "gerberei", "n": "Gerberei", "d": "Gerbgrube am Hof: bis zu 3 Felle werden in 2 Tagen zu Leder.", "m": 70, "w": 10, "key": true },
-    { "id": "handkarren", "n": "Handkarren", "d": "Traglast 14, flott auf Wegen, mühsam im Wald.", "m": 50, "w": 6, "cap": 14 },
-    { "id": "packpferd", "n": "Packpferd", "d": "Traglast 20, überall schneller. Futter 3 Pfennige pro Tag; Wild bemerkt dich etwas leichter.", "m": 120, "w": 12, "cap": 20 }
+    { "id": "handkarren", "n": "Handkarren", "d": "Traglast 14, flott auf Wegen, mühsam im Wald.", "m": 50, "w": 6, "tr": "karren" },
+    { "id": "packpferd", "n": "Packpferd", "d": "Traglast 20, überall schneller. Futter 3 Pfennige pro Tag; Wild bemerkt dich etwas leichter.", "m": 120, "w": 12, "tr": "pferd" }
+  ],
+  "3": [
+    { "id": "steinschloss", "n": "Steinschloss", "d": "Lädt fast doppelt so schnell nach (4 → 2,2 Sekunden).", "m": 120, "w": 15, "key": true, "reloadMul": 0.55 },
+    { "id": "gezogen", "n": "Gezogener Lauf", "d": "Reichweite 6,5 → 7,5 Felder, +5 % Treffer.", "m": 150, "w": 18, "range": 1, "hit": 0.05 },
+    { "id": "vogelflinte", "n": "Vogelflinte", "d": "Schrot für Fasan, Gans und Taube: auch im Flug kein Abzug, immer tödlich.", "m": 90, "w": 10, "birdShot": true },
+    { "id": "eiskeller", "n": "Eiskeller", "d": "Frisches Fleisch hält 2,5-mal so lange.", "m": 140, "w": 15, "key": true, "spoilMul": 2.5 },
+    { "id": "schweisshund", "n": "Schweißhund-Ausbildung", "d": "Der Hund stellt verletztes Wild und hält es fest, bis du da bist.", "m": 60, "w": 10 },
+    { "id": "raeucherei", "n": "Räucherei", "d": "Räuchern 30 % schneller.", "m": 80, "w": 8, "smokeMul": 0.7 },
+    { "id": "pferdekarren", "n": "Pferdekarren", "d": "Traglast 30, schnell auf Wegen, schwerfällig im Wald. Futter 4 Taler pro Tag.", "m": 160, "w": 12, "tr": "pferdekarren" },
+    { "id": "forstordnung", "n": "Forstordnung", "d": "Der Hof vergibt mehr Aufträge (+1) und zahlt 50 % mehr Bonus.", "m": 180, "w": 20, "key": true, "contracts": 1, "contractMul": 1.5 }
+  ],
+  "4": [
+    { "id": "hinterlader", "n": "Hinterlader", "d": "Doppelt so schnell nachgeladen, Reichweite 8 → 9 Felder.", "m": 300, "w": 25, "key": true, "reloadMul": 0.5, "range": 1 },
+    { "id": "hochsitz", "n": "Hochsitz", "d": "Ansitze werden zu Hochsitzen: Wild sieht und wittert dich kaum, Reichweite +1,5. Ein Hochsitz mehr.", "m": 200, "w": 20, "key": true, "stand": "hochsitz", "stands": 1 },
+    { "id": "drilling", "n": "Drilling", "d": "Zwei Schrotläufe und ein Kugellauf: +5 % Treffer, +10 % tödlich.", "m": 220, "w": 20, "hit": 0.05, "kill": 0.1 },
+    { "id": "rauchlos", "n": "Rauchschwaches Pulver", "d": "Schüsse sind leiser: Wild flieht nur noch im Umkreis von 5 statt 8 Feldern.", "m": 180, "w": 15, "loudMul": 0.6 },
+    { "id": "fernglas", "n": "Fernglas", "d": "Du erkennst schon aus der Ferne, ob dich ein Tier wittern würde (Hinweis beim Darüberfahren).", "m": 120, "w": 12 },
+    { "id": "wildkammer", "n": "Wildkammer", "d": "Frisches Fleisch hält doppelt so lange.", "m": 200, "w": 15, "spoilMul": 2 },
+    { "id": "pferdewagen", "n": "Pferdewagen", "d": "Traglast 40, sehr schnell auf Wegen, im Wald kaum zu gebrauchen. Futter 5 Mark pro Tag.", "m": 280, "w": 15, "tr": "pferdewagen" },
+    { "id": "jagdgenossenschaft", "n": "Jagdgenossenschaft", "d": "Mehr Aufträge (+1), 40 % mehr Bonus.", "m": 260, "w": 25, "key": true, "contracts": 1, "contractMul": 1.4 }
+  ],
+  "5": [
+    { "id": "zielfernrohr", "n": "Zielfernrohr", "d": "Reichweite 9 → 12 Felder, +5 % Treffer.", "m": 400, "w": 30, "range": 3, "hit": 0.05 },
+    { "id": "schalldaempfer", "n": "Schalldämpfer", "d": "Wild flieht nur noch im Umkreis von 2 statt 7 Feldern.", "m": 350, "w": 20, "loudMul": 0.3 },
+    { "id": "waermebild", "n": "Wärmebildkamera", "d": "Du kannst 2 Stunden länger in die Nacht jagen.", "m": 500, "w": 35, "night": 120 },
+    { "id": "kirrung", "n": "Kirrung", "d": "Bis zu 2 Futterstellen anlegen: Wildschweine aus der Umgebung ziehen nach und nach dorthin.", "m": 150, "w": 15, "kirrung": true },
+    { "id": "kuehlzelle", "n": "Kühlzelle", "d": "Frisches Fleisch hält viermal so lange.", "m": 450, "w": 25, "spoilMul": 4 },
+    { "id": "direktvermarktung", "n": "Direktvermarktung", "d": "Fleisch und Räucherwaren bringen 30 % mehr.", "m": 400, "w": 25, "priceMul": 1.3 },
+    { "id": "quad", "n": "Quad", "d": "Traglast 30, auch im Wald flott – aber laut. Treibstoff 4 Euro pro Tag.", "m": 600, "w": 20, "tr": "quad" }
   ]
 }

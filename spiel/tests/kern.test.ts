@@ -126,7 +126,7 @@ describe('Tage und Epochen', () => {
   });
   it('Testmodus startet im Mittelalter', () => {
     setup();
-    newGame(true);
+    newGame(2);
     expect(G.s.ep).toBe(2);
     expect(G.s.test).toBe(1);
   });

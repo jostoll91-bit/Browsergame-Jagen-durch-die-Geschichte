@@ -11,10 +11,11 @@ export const PROTO_BEST_KEY = 'jagd_best_v1';
 
 export function newState(): GameState {
   return {
-    v: SAVE_V, ep: 1, day: 1, tm: 360, speed: 1, mu: 10, wi: 0, nid: 1, arrows: 0, dog: null,
+    v: SAVE_V, ep: 1, day: 1, tm: 360, speed: 1, mu: 10, wi: 0, nid: 1, arrows: 0, dog: null, tr: '',
     h: { x: CAMP.x + 1.2, y: CAMP.y + 0.9, path: [], fx: 1, cd: 0, hunt: 0, goal: null, moving: 0 },
-    pirsch: 0, carry: [], an: [], carc: [], blood: [], traps: [], queue: [], smoke: [], tan: [], craft: [],
-    inv: { fleisch: [], rauch: 0, fell: 0, leder: 0, pelz: 0, edel: 0, wolfsfell: 0, baerfell: 0, geweih: 0, federn: 0 },
+    pirsch: 0, carry: [], an: [], carc: [], blood: [], traps: [], stands: [], kirrungen: [], queue: [], smoke: [], tan: [], craft: [],
+    contracts: [], contractsDone: 0, callUntil: 0, trophies: {},
+    inv: { fleisch: [], rauch: 0, fell: 0, leder: 0, pelz: 0, edel: 0, balg: 0, wolfsfell: 0, baerfell: 0, geweih: 0, federn: 0 },
     tech: {}, ms: {}, killed: {}, herds: {}, wind: { a: 0, s: 0.5 }, trapClock: 0, earned: 0,
     today: { k: 0, s: 0, v: 0 }, help: 1, done: 0, warn: 0, test: 0,
   };
@@ -29,9 +30,8 @@ export function migrate(raw: unknown): GameState | null {
   if (s.v === 1) { // Prototyp Steinzeit
     s.ep = 1; if (s.done) s.done = 0; s.v = 2;
   }
-  if (s.v === 2) { // Prototyp Mittelalter → Version 3: gleiche Struktur, fehlende Felder ergänzen
-    s.v = 3;
-  }
+  if (s.v === 2) s.v = 3; // Prototyp Mittelalter: gleiche Struktur, fehlende Felder werden unten ergänzt
+  if (s.v === 3) s.v = 4; // Version 4: Aufträge, Ansitze, Kirrungen, Transportwahl, Epochen 3–5
   for (const k in fresh) if (s[k] === undefined) s[k] = fresh[k];
   for (const k in fresh.inv) if (s.inv[k] === undefined) s.inv[k] = fresh.inv[k];
   return s as GameState;

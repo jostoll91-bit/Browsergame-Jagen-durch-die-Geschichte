@@ -1,5 +1,7 @@
-// Dialoge über dem Spielfeld: Anleitung, Tagesende, Epochenwechsel.
-import { E, G, curN } from '../core/game';
+// Dialoge über dem Spielfeld: Anleitung, Tagesende, Epochenwechsel, Meisterjäger.
+import { EP, TRANSPORT } from '../core/data';
+import { E, G, curN, maxStands, transport } from '../core/game';
+import { callsNow } from '../core/revier';
 import type { GameEvent } from '../core/types';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -13,40 +15,44 @@ export function closeOverlay() { $('ov').hidden = true; ui.paused = false; }
 export const overlayOpen = () => !$('ov').hidden;
 
 export function showHelp() {
-  const s = G.s, med = s.ep >= 2;
+  const s = G.s, ep = s.ep, gun = E().loud > 0;
   showOverlay(`<h2>So jagst du</h2><ul>
   <li><b>Klick auf den Boden:</b> hingehen. Ziehen oder Pfeiltasten verschieben die Karte, Mausrad zoomt.</li>
-  <li><b>Klick auf ein Tier:</b> Der Jäger schleicht heran und ${med ? 'schießt' : 'wirft'}, sobald es im Kreis (Reichweite) ist.</li>
+  <li><b>Klick auf ein Tier:</b> Der Jäger schleicht heran und ${ep === 1 ? 'wirft' : 'schießt'}, sobald es im Kreis (Reichweite) ist.</li>
   <li><b>Wind:</b> Der Pfeil oben zeigt, wohin er weht. Deine Witterung treibt als helle Fäden mit – erreicht sie ein Tier, flieht es.</li>
   <li><b>Sichert ein Tier (!):</b> stehen bleiben. Pirschen (P) ist langsam, aber unauffälliger. Wald und Büsche geben Deckung.</li>
-  <li><b>Angeschossenes Wild</b> flieht und blutet. Folge der roten Spur – oder schick den Hund (H).</li>
+  ${gun ? '<li><b>Ein Schuss ist laut:</b> Wild in der Umgebung flieht. Wähle dein Ziel mit Bedacht.</li>' : ''}
+  <li><b>Angeschossenes Wild</b> flieht und blutet. Folge der roten Spur${s.dog ? ' – oder schick den Hund (H)' : ''}.</li>
   <li><b>Beute anklicken</b> zum Aufnehmen, am Hof wird sie zerlegt. Frisches Fleisch verdirbt: räuchern oder verkaufen.</li>
-  <li><b>Fallen (T)</b> fangen Biber und Gänse, am besten nahe am Wasser.</li>
-  ${med ? '<li class="warn">Wölfe (rot markiert) sind abends und im Winter gefährlich, Bären immer aus der Nähe. Am Hof bist du sicher.</li>' : ''}
-  <li><b>Ziel:</b> die Schlüsseltechnologien und genug ${curN()} für den Epochensprung – in möglichst wenigen Spieltagen.</li></ul>
+  <li><b>Fallen (T)</b> fangen Kleinwild, am besten nahe am Wasser.</li>
+  ${maxStands() ? '<li><b>Ansitz (B):</b> baut eine Leiter oder einen Hochsitz. Klick darauf, um hinaufzusteigen.</li>' : ''}
+  ${callsNow().length ? '<li><b>Lockrufe (L):</b> in der richtigen Jahreszeit kommt Wild zu dir. Still halten!</li>' : ''}
+  ${ep >= 2 ? '<li><b>Reiter „Revier“:</b> Aufträge mit Bonus, Lockrufe und Ansitze.</li>' : ''}
+  ${E().wolvesBold ? '<li class="warn">Wölfe (rot markiert) sind abends und im Winter gefährlich' + (ep === 2 ? ', Bären immer aus der Nähe' : '') + '. Am Hof bist du sicher.</li>' : ''}
+  <li><b>Ziel:</b> ${E().next ? `die Schlüsseltechnologien und genug ${curN()} für den Epochensprung – in möglichst wenigen Spieltagen.` : 'Meisterjäger werden – vier Trophäen in der heutigen Zeit.'}</li></ul>
   <button class="btn" data-a="close">Los geht's</button>`);
   s.help = 0;
 }
 
 export function showEvent(e: GameEvent) {
   if (e.type === 'dayEnd') {
+    const tr = TRANSPORT[transport()];
     showOverlay(`<h2>Tag ${e.day} ist vorbei</h2>${e.injury ? `<p class="warn">${e.injury}</p>` : ''}
-      <ul><li>Erlegt: ${e.k}</li><li>Verkauft: ${e.s} ${curN()}</li><li>Verdorben: ${e.v} Fleisch</li>
-      ${e.upkeep ? `<li>Futter fürs Packpferd: ${e.upkeep} ${curN()}</li>` : ''}</ul>
+      <ul><li>Erlegt: ${e.k}</li><li>Eingenommen: ${e.s} ${curN()}</li><li>Verdorben: ${e.v} Fleisch</li>
+      ${e.upkeep ? `<li>${G.s.ep >= 5 ? 'Treibstoff' : 'Futter'} für ${tr.n}: ${e.upkeep} ${curN()}</li>` : ''}</ul>
+      ${e.newContract ? `<p><b>Neuer Auftrag:</b> ${e.newContract}</p>` : ''}
       <p>Über Nacht wurde weiter verarbeitet.${e.note ? '<br><b>' + e.note + '</b>' : ''}</p>
       <button class="btn" data-a="close">Tag ${e.next} beginnen</button>`);
-  } else if (e.type === 'epochStart' && e.ep === 2) {
-    showOverlay(`<h2>Das Mittelalter beginnt</h2><p>Aus deinem Lager ist ein Hof geworden. Ein Weg führt ins Dorf, eine Brücke über den Fluss, um den Hof liegen Felder.</p><ul>
-      <li><b>Bogen statt Speer:</b> Reichweite ${E().range} Felder, schnelleres Nachladen. Jeder Schuss kostet einen Pfeil. Pfeile schnitzt du aus Federn oder kaufst sie.</li>
-      <li><b>Neue Tiere:</b> Reh, Fuchs, Baummarder und Ringeltauben. Muscheln sind jetzt Pfennige.</li>
-      <li class="warn">Gefahr: Wölfe werden am Abend und im Winter mutig und schleichen sich an. Am Hof bist du sicher. Einem Bären kommst du besser nicht zu nahe.</li>
-      <li><b>Liegengelassene Beute</b> lockt Wölfe an.</li>
-      <li><b>Neue Forschung:</b> Jagdhund, Langbogen, Gerberei, Handkarren, Packpferd und mehr.</li></ul>
+  } else if (e.type === 'epochStart') {
+    const intro = EP[e.ep].intro;
+    if (!intro) return;
+    showOverlay(`<h2>${intro.title}</h2><p>${intro.text}</p><ul>
+      ${intro.items.map(i => i.startsWith('!') ? `<li class="warn">${i.slice(1)}</li>` : `<li>${i}</li>`).join('')}</ul>
       <button class="btn" data-a="close">Auf zur Jagd</button>`);
-  } else if (e.type === 'epochEnd') {
-    showOverlay(`<h2>Schwarzpulverzeit erreicht!</h2><p class="big">Tag ${e.day}</p>
-      ${G.s.test ? '<p>Testmodus: keine Bestzeit gespeichert.</p>' : `<p>Deine Bestzeit: Tag ${e.best}.</p>`}
-      <p>Als Nächstes kommen Vorderlader, Damwild, Fasan und Hase – und jeder Schuss ist laut. Bis dahin kannst du weiterjagen.</p>
+  } else if (e.type === 'master') {
+    showOverlay(`<h2>Meisterjäger!</h2><p class="big">Tag ${e.day}</p>
+      <p>Rothirsch, Damhirsch, Rehbock und Muffelwidder – du hast alle vier Trophäen der heutigen Zeit erlegt. Von der Steinzeit bis heute: Waidmannsheil!</p>
+      ${G.s.test ? '<p>Testmodus: keine Bestzeit gespeichert.</p>' : ''}
       <button class="btn" data-a="close">Weiterjagen</button> <button class="btn" data-a="new">Neues Spiel</button>`);
   }
 }

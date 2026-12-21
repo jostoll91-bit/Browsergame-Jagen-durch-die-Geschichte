@@ -1,16 +1,96 @@
 {
+  "_hinweis": "Grundwerte je Epoche. tr = Transportmittel ohne Forschung. base = Technik-Kennungen aus früheren Epochen, die hier selbstverständlich sind. stand = Ansitz-Art ohne Forschung (null = keiner). loud = Felder, in denen ein Schuss Wild verscheucht. spoil = Faktor, wie lange Fleisch hält.",
   "1": {
     "n": "Steinzeit", "cur": "Muscheln", "weapon": "Speer",
-    "range": 3.5, "reload": 1.4, "hit": 0, "kill": 0.5,
-    "traps": 2, "trapN": "Schlinge", "cap": 4, "smoke": 1, "smokeH": 16, "cut": 1, "arrows": false,
+    "range": 3.5, "reload": 1.4, "hit": 0, "kill": 0.5, "loud": 0,
+    "traps": 2, "trapN": "Schlinge", "tr": "tragen", "smoke": 1, "smokeH": 16, "cut": 1, "spoil": 1,
+    "ammo": null, "stand": null, "stands": 0, "contracts": 1, "giver": "Die Ältesten der Sippe",
+    "base": [], "protected": [], "wolvesBold": false,
     "fauna": { "hirsch": 5, "schwein": 5, "biber": 3, "gans": 7 },
     "next": { "n": "Bogenzeit", "cost": 150, "ms": "epoche" }
   },
   "2": {
     "n": "Mittelalter", "cur": "Pfennige", "weapon": "Bogen",
-    "range": 5, "reload": 1.1, "hit": 0.03, "kill": 0.5,
-    "traps": 3, "trapN": "Falle", "cap": 10, "smoke": 2, "smokeH": 12, "cut": 0.6, "arrows": true,
+    "range": 5, "reload": 1.1, "hit": 0.03, "kill": 0.5, "loud": 0,
+    "traps": 3, "trapN": "Falle", "tr": "schlitten", "smoke": 2, "smokeH": 12, "cut": 0.6, "spoil": 1,
+    "ammo": { "n": "Pfeile", "start": 20, "pack": 10, "cost": 12, "craft": true, "recover": true },
+    "stand": null, "stands": 0, "contracts": 2, "giver": "Der Grundherr",
+    "base": [], "protected": [], "wolvesBold": true,
     "fauna": { "hirsch": 4, "reh": 5, "schwein": 4, "biber": 2, "fuchs": 2, "marder": 2, "gans": 6, "taube": 8, "wolf": 3, "baer": 1 },
-    "next": { "n": "Schwarzpulverzeit", "cost": 400, "ms": "epoche2" }
+    "next": { "n": "Frühe Neuzeit", "cost": 400, "ms": "epoche2" },
+    "intro": {
+      "title": "Das Mittelalter beginnt",
+      "text": "Aus deinem Lager ist ein Hof geworden. Ein Weg führt ins Dorf, eine Brücke über den Fluss, um den Hof liegen Felder.",
+      "items": [
+        "<b>Bogen statt Speer:</b> Reichweite 5 Felder, schnelleres Nachladen. Jeder Schuss kostet einen Pfeil – schnitzen aus Federn oder im Dorf kaufen.",
+        "<b>Neue Tiere:</b> Reh, Fuchs, Baummarder und Ringeltauben. Muscheln sind jetzt Pfennige.",
+        "<b>Aufträge vom Grundherrn:</b> Wer pünktlich liefert, bekommt einen Bonus über dem Marktpreis.",
+        "!Gefahr: Wölfe werden am Abend und im Winter mutig und schleichen sich an. Am Hof bist du sicher. Einem Bären kommst du besser nicht zu nahe.",
+        "<b>Neue Forschung:</b> Jagdhund, Langbogen, Ansitzleiter, Lockrufe, Gerberei, Packpferd und mehr."
+      ]
+    }
+  },
+  "3": {
+    "n": "Frühe Neuzeit", "cur": "Taler", "weapon": "Radschlossbüchse",
+    "range": 6.5, "reload": 4, "hit": 0.05, "kill": 0.65, "loud": 10,
+    "traps": 5, "trapN": "Falle", "tr": "pferd", "smoke": 3, "smokeH": 9, "cut": 0.5, "spoil": 1,
+    "ammo": { "n": "Schuss Pulver", "start": 15, "pack": 10, "cost": 15 },
+    "stand": "leiter", "stands": 2, "contracts": 2, "giver": "Der fürstliche Hof",
+    "base": ["hund", "kastenfalle", "gerberei", "lockrufe", "ansitzleiter"], "protected": [], "wolvesBold": true,
+    "fauna": { "hirsch": 4, "dam": 4, "reh": 5, "schwein": 4, "biber": 1, "fuchs": 2, "marder": 2, "hase": 6, "fasan": 5, "gans": 5, "taube": 6, "wolf": 3 },
+    "next": { "n": "19. Jahrhundert", "cost": 700, "ms": "epoche3" },
+    "intro": {
+      "title": "Die Frühe Neuzeit beginnt",
+      "text": "Der Hof ist zum Forsthaus geworden, das Dorf wächst, ein Weg führt nach Norden. Der Wald ist lichter geworden.",
+      "items": [
+        "<b>Radschlossbüchse:</b> Reichweite 6,5 Felder und sehr tödlich – aber das Nachladen dauert, und ein Schuss ist laut: Wild in 10 Feldern Umkreis flieht.",
+        "<b>Munition:</b> Pulver und Blei gibt es nur zu kaufen.",
+        "<b>Neue Tiere:</b> Damwild, Feldhase und Fasan. Der Bär ist aus der Gegend verschwunden, Biber sind selten.",
+        "<b>Aufträge vom fürstlichen Hof</b> – mit der Forstordnung noch lohnender.",
+        "Hund, Ansitzleiter, Lockrufe, Kastenfallen, Gerberei und Packpferd sind jetzt selbstverständlich."
+      ]
+    }
+  },
+  "4": {
+    "n": "19. Jahrhundert", "cur": "Mark", "weapon": "Perkussionsbüchse",
+    "range": 8, "reload": 2, "hit": 0.08, "kill": 0.7, "loud": 8,
+    "traps": 5, "trapN": "Falle", "tr": "pferdekarren", "smoke": 3, "smokeH": 8, "cut": 0.45, "spoil": 2.5,
+    "ammo": { "n": "Patronen", "start": 20, "pack": 20, "cost": 20 },
+    "stand": "leiter", "stands": 3, "contracts": 2, "giver": "Der Gutsherr",
+    "base": ["hund", "schweisshund", "kastenfalle", "gerberei", "lockrufe", "ansitzleiter", "vogelflinte"], "protected": [], "wolvesBold": false,
+    "fauna": { "hirsch": 3, "dam": 4, "reh": 6, "schwein": 5, "fuchs": 3, "marder": 2, "hase": 8, "fasan": 6, "gans": 4, "taube": 8, "mufflon": 3 },
+    "next": { "n": "Heute", "cost": 1400, "ms": "epoche4" },
+    "intro": {
+      "title": "Das 19. Jahrhundert beginnt",
+      "text": "Eine Eisenbahn quert das Revier, aus dem Dorf ist ein kleiner Ort geworden. Im Nordwesten steht jetzt ein Fichtenforst.",
+      "items": [
+        "<b>Perkussionsbüchse:</b> Reichweite 8 Felder, schneller geladen, etwas leiser.",
+        "<b>Patronen</b> kaufst du im Ort.",
+        "<b>Wolf und Biber</b> sind ausgerottet. Neu ist das Mufflon, eingebürgert für die Jagd.",
+        "Der Eiskeller ist Standard: Fleisch hält 2,5-mal so lange.",
+        "<b>Neue Forschung:</b> Hinterlader, Hochsitz, Pferdewagen, Fernglas, Drilling und mehr."
+      ]
+    }
+  },
+  "5": {
+    "n": "Heute", "cur": "Euro", "weapon": "Repetierbüchse",
+    "range": 9, "reload": 1.2, "hit": 0.1, "kill": 0.75, "loud": 7,
+    "traps": 5, "trapN": "Falle", "tr": "gelaende", "smoke": 3, "smokeH": 6, "cut": 0.35, "spoil": 3,
+    "ammo": { "n": "Patronen", "start": 30, "pack": 20, "cost": 30 },
+    "stand": "hochsitz", "stands": 4, "contracts": 3, "giver": "Das Landgasthaus",
+    "base": ["hund", "schweisshund", "kastenfalle", "gerberei", "lockrufe", "ansitzleiter", "hochsitz", "vogelflinte", "fernglas"], "protected": ["wolf", "biber"], "wolvesBold": false,
+    "fauna": { "hirsch": 3, "dam": 3, "reh": 6, "schwein": 8, "mufflon": 3, "fuchs": 3, "waschbaer": 3, "marderhund": 2, "biber": 2, "hase": 4, "nilgans": 5, "gans": 4, "taube": 6, "wolf": 3 },
+    "next": null,
+    "intro": {
+      "title": "Heute – die letzte Epoche",
+      "text": "Asphaltierte Straßen, große Maisfelder, ein modernes Jagdhaus. Das Revier ist kleiner geworden, aber voller Leben.",
+      "items": [
+        "<b>Repetierbüchse:</b> Reichweite 9 Felder, schnell nachgeladen. Mit Zielfernrohr noch viel weiter.",
+        "<b>Wolf und Biber sind zurück – und streng geschützt.</b> Wer einen erlegt, zahlt eine hohe Strafe.",
+        "<b>Neu:</b> Waschbär, Marderhund und Nilgans – eingewandert, ihre Bejagung ist erwünscht. Wildschweine gibt es reichlich.",
+        "<b>Aufträge vom Landgasthaus</b> für Wildbret und mehr.",
+        "<b>Ziel:</b> Werde Meisterjäger – erlege in dieser Epoche Rothirsch, Damhirsch, Rehbock und Muffelwidder."
+      ]
+    }
   }
 }

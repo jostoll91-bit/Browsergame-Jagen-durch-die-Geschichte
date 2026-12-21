@@ -1,38 +1,52 @@
-// Seitenleiste (Lager, Forschung, Ziele) und Kopfzeile.
-import { EP, GOODS, GOOD_IDS, MS, SEASONS, SP, TECH } from '../core/data';
+// Seitenleiste (Lager, Revier, Forschung, Ziele) und Kopfzeile.
+import { EP, GOODS, GOOD_IDS, LAST_EPOCH, MS, SEASONS, SP, TECH, TRANSPORT, TROPHIES } from '../core/data';
 import {
-  E, G, TRANSPORT_NAME, cap, curN, dayEnd, dayStart, has, hhmm, load, maxTraps, price, season, smokeDur, smokeSlots, spoilFresh, transport,
+  E, G, cap, curN, dayEnd, dayStart, has, hhmm, kirrungAvailable, load, maxContracts, maxStands, maxTraps, onStand, price, season,
+  smokeDur, smokeSlots, spoilFresh, standKind, sunset, transport, transports,
 } from '../core/game';
-import { ARROW_PACK, arrowsPerCraft, bests, canResearch } from '../core/progress';
+import { arrowsPerCraft, bests, canResearch } from '../core/progress';
 import { canJump } from '../core/day';
+import { callReady, callsNow, contractBonus, contractValue, have } from '../core/revier';
 
 const $ = (id: string) => document.getElementById(id)!;
-export const panelState = { tab: 'lager' as 'lager' | 'forschung' | 'ziele', dirty: true, hold: false };
+export type Tab = 'lager' | 'revier' | 'forschung' | 'ziele';
+export const panelState = { tab: 'lager' as Tab, dirty: true, hold: false };
 
 const bar = (p: number) => `<div class="bar"><i style="width:${Math.round(Math.min(1, p) * 100)}%"></i></div>`;
 const DIRS = ['O', 'SO', 'S', 'SW', 'W', 'NW', 'N', 'NO'];
+const btn = (a: string, label: string, ok = true) => `<button class="sm" data-a="${a}" ${ok ? '' : 'disabled'}>${label}</button>`;
 
 export function updateHud() {
-  const s = G.s;
+  const s = G.s, ammo = E().ammo;
   $('hEp').textContent = E().n + (s.test ? ' · Testmodus' : '');
-  $('hDay').textContent = 'Tag ' + s.day; $('hSeason').textContent = SEASONS[season()]; $('hTime').textContent = hhmm(s.tm);
+  $('hDay').textContent = 'Tag ' + s.day; $('hSeason').textContent = SEASONS[season()];
+  $('hTime').textContent = hhmm(s.tm) + (s.tm > sunset() ? ' · Nacht' : '');
   ($('hClock').firstElementChild as HTMLElement).style.width = Math.round(Math.max(0, Math.min(1, (s.tm - dayStart()) / (dayEnd() - dayStart()))) * 100) + '%';
   const wx = Math.cos(s.wind.a), wy = Math.sin(s.wind.a), ang = Math.atan2((wx + wy) / 2, wx - wy);
   $('hWind').style.transform = `rotate(${ang * 180 / Math.PI + 90}deg)`;
   $('hWindT').textContent = `${s.wind.s < 0.45 ? 'schwach' : s.wind.s < 0.75 ? 'mäßig' : 'stark'} nach ${DIRS[((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8]}`;
   $('hCur').textContent = curN(); $('hMu').textContent = String(s.mu); $('hWi').textContent = String(s.wi);
   $('hLoad').textContent = load() + '/' + cap();
-  $('hArr').hidden = !E().arrows; $('hArrN').textContent = String(s.arrows);
+  $('hArr').hidden = !ammo; $('hArrL').textContent = ammo ? ammo.n : ''; $('hArrN').textContent = String(s.arrows);
   $('bP').setAttribute('aria-pressed', String(!!s.pirsch));
   ($('bT').firstChild as Text).textContent = `${E().trapN} ${s.traps.length}/${maxTraps()}`;
   ($('bF').firstChild as Text).textContent = `Tempo ${s.speed}×`;
   $('bH').hidden = !s.dog;
   if (s.dog) ($('bH').firstChild as Text).textContent = s.dog.hurt ? 'Hund verletzt' : s.dog.st === 'search' ? 'Hund rufen' : 'Hund schnallen';
+  $('bB').hidden = !maxStands();
+  if (maxStands()) ($('bB').firstChild as Text).textContent = `${standKind() === 'hochsitz' ? 'Hochsitz' : 'Ansitz'} ${s.stands.length}/${maxStands()}`;
+  $('bL').hidden = !callsNow().length;
+  $('bL').toggleAttribute('disabled', !callReady());
+  $('stand').hidden = !onStand();
 }
 
 function lager() {
-  const s = G.s, cur = curN();
-  let h = `<h3>Beim Jäger</h3><p class="mute">Traglast ${load()}/${cap()} · ${TRANSPORT_NAME[transport()]}</p>`;
+  const s = G.s, cur = curN(), ammo = E().ammo, opts = transports();
+  let h = `<h3>Beim Jäger</h3><p class="mute">Traglast ${load()}/${cap()} · ${TRANSPORT[transport()].n}</p>`;
+  if (opts.length > 1) {
+    h += `<div class="tf">${opts.map(t => `<button class="sm${transport() === t ? ' on' : ''}" data-a="tr:${t}" aria-pressed="${transport() === t}" title="Traglast ${TRANSPORT[t].cap}${TRANSPORT[t].futter ? ', ' + TRANSPORT[t].futter + ' ' + cur + ' pro Tag' : ''}">${TRANSPORT[t].n} (${TRANSPORT[t].cap})</button>`).join('')}</div>
+      <p class="mute">Zu Fuß bist du leiser, ein Fahrzeug trägt mehr. ${s.ep >= 5 ? 'Treibstoff' : 'Futter'} kostet nur das gewählte Transportmittel.</p>`;
+  }
   h += s.carry.length
     ? s.carry.map(o => `<div class="row"><span>${SP[o.sp].n}</span><span class="mute">Last ${SP[o.sp].w}</span></div>`).join('')
     : `<p class="mute">Nichts dabei. Bring Beute zum ${s.ep >= 2 ? 'Hof' : 'Lager'}, dort wird sie abgeladen.</p>`;
@@ -41,61 +55,95 @@ function lager() {
     : '<p class="mute">Leer.</p>');
   const slots = smokeSlots();
   h += '<h3>Räucherplätze</h3>' + s.smoke.map(k => `<div class="row"><span>${k.n} Fleisch</span>${bar(k.p)}</div>`).join('') +
-    (s.smoke.length < slots ? `<div class="row"><span class="mute">${slots - s.smoke.length} frei · ${Math.round(smokeDur() / 60)} h</span><button class="sm" data-a="smoke" ${s.inv.fleisch.length ? '' : 'disabled'}>Räuchern</button></div>` : '');
+    (s.smoke.length < slots ? `<div class="row"><span class="mute">${slots - s.smoke.length} frei · ${Math.round(smokeDur() / 60)} h</span>${btn('smoke', 'Räuchern', s.inv.fleisch.length > 0)}</div>` : '');
   if (s.ep >= 2 && has('gerberei')) {
     h += '<h3>Gerbgrube</h3>' + (s.tan.length
       ? s.tan.map(k => `<div class="row"><span>${k.n} Felle</span>${bar(k.p)}</div>`).join('')
-      : `<div class="row"><span class="mute">Bis zu 3 Felle · 2 Tage</span><button class="sm" data-a="tan" ${s.inv.fell ? '' : 'disabled'}>Gerben</button></div>`);
+      : `<div class="row"><span class="mute">Bis zu 3 Felle · 2 Tage</span>${btn('tan', 'Gerben', s.inv.fell > 0)}</div>`);
   }
-  if (E().arrows) {
-    h += `<h3>Pfeile</h3><p class="mute">Im Köcher: ${s.arrows}. Verfehlte Pfeile findest du oft wieder.</p>` +
-      s.craft.map(k => `<div class="row"><span>${k.n} Pfeile</span>${bar(k.p)}</div>`).join('') +
-      `<div class="row"><span>Schnitzen: 2 Federn → ${arrowsPerCraft()} Pfeile (2 h)</span><button class="sm" data-a="craft" ${s.inv.federn >= 2 && s.craft.length < 2 ? '' : 'disabled'}>Schnitzen</button></div>
-       <div class="row"><span>Im Dorf kaufen: ${ARROW_PACK.n} Pfeile</span><span class="mute">${ARROW_PACK.cost}</span><button class="sm" data-a="buy" ${s.mu >= ARROW_PACK.cost ? '' : 'disabled'}>Kaufen</button></div>`;
+  if (ammo) {
+    h += `<h3>${ammo.n}</h3><p class="mute">Vorrat: ${s.arrows}.${ammo.recover ? ' Verfehlte Pfeile findest du oft wieder.' : ''}</p>`;
+    if (ammo.craft) h += s.craft.map(k => `<div class="row"><span>${k.n} Pfeile</span>${bar(k.p)}</div>`).join('') +
+      `<div class="row"><span>Schnitzen: 2 Federn → ${arrowsPerCraft()} Pfeile (2 h)</span>${btn('craft', 'Schnitzen', s.inv.federn >= 2 && s.craft.length < 2)}</div>`;
+    h += `<div class="row"><span>Kaufen: ${ammo.pack} ${ammo.n}</span><span class="mute">${ammo.cost}</span>${btn('buy', 'Kaufen', s.mu >= ammo.cost)}</div>`;
   }
   const oldest = s.inv.fleisch.length ? Math.max(...s.inv.fleisch) : 0;
-  h += `<h3>Vorräte & ${s.ep >= 2 ? 'Dorfmarkt' : 'Tauschplatz'}</h3><p class="mute">Preise in ${cur}.</p>`;
+  h += `<h3>Vorräte & ${['Tauschplatz', 'Dorfmarkt', 'Markt', 'Wildhändler', 'Wildhandel'][s.ep - 1]}</h3><p class="mute">Preise in ${cur}.</p>`;
   for (const k of GOOD_IDS) {
-    if ((GOODS[k].ep || 1) > s.ep) continue;
     const n = k === 'fleisch' ? s.inv.fleisch.length : s.inv[k];
+    if ((GOODS[k].ep || 1) > s.ep || (!price(k) && !n)) continue;
     h += `<div class="row"><span>${GOODS[k].n} <b>${n}</b>${k === 'fleisch' && n ? `<br><span class="mute">ältestes verdirbt in ${Math.max(0, Math.round((spoilFresh() - oldest) / 60))} h</span>` : ''}</span>
-      <span class="mute">${price(k)}</span><button class="sm" data-a="sell1:${k}" ${n ? '' : 'disabled'}>1</button><button class="sm" data-a="sellall:${k}" ${n ? '' : 'disabled'}>Alle</button></div>`;
+      <span class="mute">${price(k) || '–'}</span>${btn('sell1:' + k, '1', n > 0 && price(k) > 0)}${btn('sellall:' + k, 'Alle', n > 0 && price(k) > 0)}</div>`;
   }
+  return h;
+}
+
+function revier() {
+  const s = G.s, cur = curN();
+  let h = `<h3>Aufträge</h3><p class="mute">${E().giver} vergibt bis zu ${maxContracts()} Aufträge. Pünktlich geliefert gibt es einen Bonus über dem Marktpreis.</p>`;
+  h += s.contracts.length ? s.contracts.map(c => {
+    const ok = have(c.k) >= c.n, left = c.due - s.day;
+    return `<div class="contract"><b>${c.n} × ${GOODS[c.k].n}</b> ${c.why}<br>
+      <span class="mute">${c.giver} · bis Tag ${c.due}${left === 0 ? ' (heute!)' : ''} · du hast ${have(c.k)}</span>
+      <div class="tf"><span class="cost">${contractValue(c)} ${cur} (davon ${contractBonus(c)} Bonus)</span>${btn('deliver:' + c.id, 'Liefern', ok)}</div></div>`;
+  }).join('') : '<p class="mute">Gerade keine Aufträge. Neue kommen morgens.</p>';
+  const calls = callsNow();
+  if (calls.length) {
+    h += `<h3>Lockrufe</h3><p class="mute">Taste L wählt den passenden Ruf. Danach still stehen bleiben – am besten auf einem Ansitz.${callReady() ? '' : ' <b>Gerade gelockt – kurz warten.</b>'}</p>`;
+    h += calls.map(c => `<div class="row"><span><b>${c.n}</b><br><span class="mute">${c.d}${c.seasons.length < 4 && c.seasons.includes(season()) ? ' <b>Jetzt ist die richtige Zeit!</b>' : ''}</span></span>${btn('call:' + c.id, 'Rufen', callReady())}</div>`).join('');
+  }
+  const ms = maxStands();
+  if (ms) {
+    const kind = standKind() === 'hochsitz' ? 'Hochsitz' : 'Ansitzleiter';
+    h += `<h3>Ansitze</h3><p class="mute">${kind}: Taste B baut am aktuellen Ort. Oben sieht dich Wild kaum, Reichweite +${standKind() === 'hochsitz' ? '1,5' : '0,5'}. ${s.stands.length}/${ms} gebaut.</p>`;
+    h += s.stands.map((_, i) => `<div class="row"><span>${kind} ${i + 1}</span>${btn('gostand:' + i, 'Hingehen')}${btn('rmstand:' + i, 'Abbauen')}</div>`).join('');
+  }
+  if (kirrungAvailable()) {
+    h += `<h3>Kirrungen</h3><p class="mute">Futterstellen locken Wildschweine aus der Umgebung an. ${s.kirrungen.length}/2 angelegt.</p>
+      <div class="tf">${btn('kirrung', 'Hier anlegen', s.kirrungen.length < 2)}</div>`;
+  }
+  if (E().protected.length) h += `<h3>Geschützte Arten</h3><p class="mute">${E().protected.map(k => SP[k].n).join(' und ')} sind streng geschützt. Wer sie erlegt, zahlt 250 ${cur} Strafe.</p>`;
   return h;
 }
 
 function forschung() {
   const s = G.s, list = TECH[s.ep];
-  let h = `<p class="mute">${E().n}: Kosten in ${curN()} + Wissen. Wissen gibt es für Beute, neue Arten und Nachsuchen.</p>`;
+  let h = `<p class="mute">${E().n}: Kosten in ${curN()} + Wissen. Wissen gibt es für Beute, neue Arten, Nachsuchen und Aufträge.</p>`;
   for (const t of list) {
     const done = s.tech[t.id], missing = t.req && !s.tech[t.req] ? list.find(x => x.id === t.req)?.n : '';
     h += `<div class="tech${done ? ' done' : ''}"><h4>${t.n}${t.key ? '<span class="key">Schlüssel</span>' : ''}</h4>
       <p>${t.d}${missing ? ` <i>Benötigt: ${missing}.</i>` : ''}</p>
-      <div class="tf"><span class="cost">${t.m} ${curN()} · ${t.w} Wissen</span>${done ? '<b>Erforscht</b>' : `<button class="sm" data-a="tech:${t.id}" ${canResearch(t.id) ? '' : 'disabled'}>Erforschen</button>`}</div></div>`;
+      <div class="tf"><span class="cost">${t.m} ${curN()} · ${t.w} Wissen</span>${done ? '<b>Erforscht</b>' : btn('tech:' + t.id, 'Erforschen', canResearch(t.id))}</div></div>`;
   }
-  const nx = E().next, fin = s.ep === 2 && s.done;
-  h += `<div class="ep"><h3>Epochensprung: ${nx.n}</h3><p>${list.filter(t => t.key).map(t => `<span class="${s.tech[t.id] ? 'ok' : ''}">${s.tech[t.id] ? '✓' : '○'} ${t.n}</span>`).join('<br>')}
-    <br><span class="${s.mu >= nx.cost ? 'ok' : ''}">${s.mu >= nx.cost ? '✓' : '○'} ${nx.cost} ${curN()}</span></p>
-    <button class="btn" data-a="epoch" ${canJump() ? '' : 'disabled'}>${fin ? 'Erreicht' : 'In die ' + nx.n}</button></div>`;
+  const nx = E().next;
+  if (nx) {
+    h += `<div class="ep"><h3>Epochensprung: ${nx.n}</h3><p>${list.filter(t => t.key).map(t => `<span class="${s.tech[t.id] ? 'ok' : ''}">${s.tech[t.id] ? '✓' : '○'} ${t.n}</span>`).join('<br>')}
+      <br><span class="${s.mu >= nx.cost ? 'ok' : ''}">${s.mu >= nx.cost ? '✓' : '○'} ${nx.cost} ${curN()}</span></p>
+      <button class="btn" data-a="epoch" ${canJump() ? '' : 'disabled'}>Weiter: ${nx.n}</button></div>`;
+  } else {
+    h += `<div class="ep"><h3>Ziel: Meisterjäger</h3><p>Erlege in dieser Epoche je eine Trophäe:<br>${TROPHIES.map(k => `<span class="${s.trophies[k] ? 'ok' : ''}">${s.trophies[k] ? '✓' : '○'} ${SP[k].trophy}</span>`).join('<br>')}</p></div>`;
+  }
   return h;
 }
 
 function ziele() {
   const s = G.s, b = bests();
   let h = `<h3>Meilensteine</h3><p class="mute">Gemessen in Spieltagen. Bestzeiten bleiben in diesem Browser gespeichert${s.test ? ' (nicht im Testmodus)' : ''}.</p>`;
-  for (const ep of [1, 2]) {
+  for (let ep = 1; ep <= LAST_EPOCH; ep++) {
     h += `<h4>${EP[ep].n}</h4>` + MS.filter(m => m.ep === ep).map(m =>
       `<div class="row"><span>${m.n}</span><span>${s.ms[m.id] ? 'Tag ' + s.ms[m.id] : '–'}</span><span class="mute">Best: ${b[m.id] ? 'Tag ' + b[m.id] : '–'}</span></div>`).join('');
   }
   h += `<h3>Spiel</h3><p class="mute">Gespeichert wird automatisch am Ende jedes Tages.</p>
-    <div class="tf"><button class="sm" data-a="help">Anleitung</button><button class="sm" data-a="new">Neues Spiel</button></div>
-    <h3>Testmodus</h3><p class="mute">Startet ein neues Spiel direkt im Mittelalter, mit 60 Pfennigen und 20 Wissen. Bestzeiten werden dabei nicht gespeichert; dein bisheriger Spielstand wird überschrieben.</p>
-    <button class="sm" data-a="test">Im Mittelalter starten</button>`;
+    <div class="tf">${btn('help', 'Anleitung')}${btn('new', 'Neues Spiel')}</div>
+    <h3>Testmodus</h3><p class="mute">Startet ein neues Spiel direkt in einer späteren Epoche, mit etwas Startkapital. Bestzeiten werden dabei nicht gespeichert; dein bisheriger Spielstand wird überschrieben.</p>
+    <div class="tf">${[2, 3, 4, 5].map(e => btn('test:' + e, EP[e].n)).join('')}</div>`;
   return h;
 }
 
 export function renderPanel() {
   const t = panelState.tab;
-  $('pbody').innerHTML = t === 'lager' ? lager() : t === 'forschung' ? forschung() : ziele();
+  $('pbody').innerHTML = t === 'lager' ? lager() : t === 'revier' ? revier() : t === 'forschung' ? forschung() : ziele();
   for (const b of document.querySelectorAll('#tabs button')) b.setAttribute('aria-selected', String((b as HTMLElement).dataset.a === 'tab:' + t));
+  const ready = G.s.contracts.filter(c => have(c.k) >= c.n).length;
+  $('tabRevier').textContent = 'Revier' + (ready ? ` (${ready})` : '');
 }

@@ -1,4 +1,4 @@
-# Jagdspiel – Konzept (Entwurf v0.3)
+# Jagdspiel – Konzept (Entwurf v0.4)
 
 Stand: 21.12.2026 · Diese Datei im Repository ist die gültige Fassung.
 
@@ -59,9 +59,9 @@ Spielzeit läuft während der Verarbeitung weiter – der Spieler entscheidet: w
 | --- | --- | --- | --- | --- |
 | 1. Steinzeit (Start) | Speer, Speerschleuder, Fallgrube, Schlinge | Tragen, von Menschen gezogener Schlitten | Auerochse, Wisent, Elch, Wildpferd, Rothirsch, Wildschwein, Biber, Gänse, Wolf, Bär | Lager mit Feuer, Tauschplatz statt Markt |
 | 2. Pfeil & Bogen (Mittelalter) | Bogen, Langbogen, Armbrust, Schlinge, Kastenfalle, Jagdhund | Schlitten, Handkarren, Packpferd | Rotwild, Rehwild, Wildschwein, Biber, Fuchs, Marder, Gänse, Tauben; Wolf und Bär als Gefahr | Hof, Weg, Brücke, Felder, Dorfmarkt, Gerberei |
-| 3. Frühes Schwarzpulver | Lunten-/Radschloss, Steinschloss-Vorderlader | Reitpferd, Pferdekarren | + Damwild, Fasan, Hase | Laut! Schuss vertreibt Wild im Umkreis |
-| 4. Moderne Schwarzpulverwaffen (19. Jh.) | Perkussion, Hinterlader, Drilling | Pferdewagen | Wolf und Biber werden selten | Handelsstadt, Konservierung, Jagdhunde-Zucht |
-| 5. Heute | Repetierer mit Optik, Wildkamera, Kühlzelle | Quad/ATV, Geländewagen mit Anhänger | + Mufflon, Waschbär, Marderhund, Nilgans; Biber und Wolf kehren zurück | Wildbretvermarktung, moderne Verarbeitung |
+| 3. Frühe Neuzeit (Schwarzpulver) | Radschlossbüchse, Steinschloss, gezogener Lauf, Vogelflinte | Packpferd, Pferdekarren | Rotwild, Damwild, Reh, Wildschwein, Fuchs, Marder, Hase, Fasan, Gänse, Tauben, Wolf; Biber selten, Bär verschwunden | Forsthaus, Eiskeller, Weg nach Norden; Schuss vertreibt Wild |
+| 4. 19. Jahrhundert | Perkussionsbüchse, Hinterlader, Drilling, Hochsitz | Pferdekarren, Pferdewagen | + Mufflon; Wolf und Biber ausgerottet | Eisenbahn, Fichtenforst, Ort statt Dorf |
+| 5. Heute | Repetierbüchse, Zielfernrohr, Schalldämpfer, Wärmebild, Kirrung | zu Fuß, Geländewagen, Quad | + Waschbär, Marderhund, Nilgans; Wolf und Biber zurück und streng geschützt; viele Wildschweine | Asphalt, Maisfelder, Kühlzelle, Direktvermarktung |
 
 Alle Epochen spielen auf derselben Heimatkarte. Beim Epochensprung verwandelt sie sich: Landschaft, Gebäude und Tierwelt ändern sich, das Gelände bleibt vertraut. Die Fauna orientiert sich lose an der mitteleuropäischen Geschichte (z. B. Aussterben des Auerochsen, Rückkehr von Biber und Wolf).
 
@@ -73,9 +73,11 @@ Nach dem ersten Test wurde die Steinzeit-Reichweite gesenkt, damit spätere Epoc
 | --- | --- | --- | --- |
 | 1 | Speer → Speerschleuder | 3,5 → 4,5 | langsames Nachladen |
 | 2 | Bogen → Langbogen → Armbrust | 5 → 6 → 6,5 | Pfeile als Verbrauchsgut; Armbrust sehr tödlich, lädt langsam |
-| 3 | Vorderlader | ca. 7 | laut: Schuss vertreibt Wild im Umkreis |
-| 4 | Hinterlader, Drilling | ca. 9 | schneller zweiter Schuss |
-| 5 | Repetierer mit Zielfernrohr | ca. 12 | Optik erhöht Reichweite und Treffer |
+| 3 | Radschlossbüchse → gezogener Lauf | 6,5 → 7,5 | Nachladen 4 s (Steinschloss 2,2 s); Knall vertreibt Wild in 10 Feldern |
+| 4 | Perkussionsbüchse → Hinterlader | 8 → 9 | Nachladen 2 s → 1 s; Knall 8 Felder (rauchschwaches Pulver 5) |
+| 5 | Repetierbüchse → Zielfernrohr | 9 → 12 | Nachladen 1,2 s; Knall 7 Felder (Schalldämpfer 2) |
+
+Ansitze erhöhen die Reichweite zusätzlich (Leiter +0,5, Hochsitz +1,5).
 
 ### Mittelalter im Detail (im Prototyp umgesetzt)
 
@@ -91,28 +93,39 @@ Nach dem ersten Test wurde die Steinzeit-Reichweite gesenkt, damit spätere Epoc
 - **Schlüsseltechnologien:** Langbogen, Jagdhund, Gerberei + 400 Pfennige → Schwarzpulverzeit (im Prototyp das Ende).
 - **Testmodus:** Neues Spiel direkt im Mittelalter (ohne Bestzeiten), damit man die Epoche ohne Steinzeit testen kann.
 
-### Geplante Erweiterungen fürs Mittelalter
+### Aufträge, Ansitz, Lockrufe, Kirrung (umgesetzt in `spiel/`)
 
-Beschlossen, werden im neuen Projekt (`spiel/`) umgesetzt:
+- **Aufträge:** Jede Epoche hat einen Auftraggeber (Sippe, Grundherr, fürstlicher Hof, Gutsherr, Landgasthaus). Morgens kommt eventuell ein neuer Auftrag, z. B. „6 × Frisches Fleisch für das Erntefest – bis Tag 12“. Lieferung im Reiter „Revier“: Marktpreis + Bonus (60 % des Warenwerts + 4 je Epoche, mit Forstordnung/Jagdgenossenschaft mehr) + Wissen. Verpasste Aufträge verfallen. Höchstens 1–3 gleichzeitig.
+- **Ansitz (Taste B):** ab Mittelalter mit Forschung „Ansitzleiter“, ab Frühe Neuzeit Grundausstattung, ab 19. Jh. als Hochsitz. Oben sieht dich Wild viel schlechter (Leiter 35 %, Hochsitz 20 % der Sichtweite), auf dem Hochsitz wittert es dich auch schlechter; Reichweite +0,5 bzw. +1,5. Man klickt auf den Ansitz zum Hinaufsteigen.
+- **Lockrufe (Taste L):** Fiepen (Reh, Sommer), Röhren (Hirsch/Damwild, Herbst), Mauspfeife (Fuchs, Marderhund, Waschbär, ganzjährig), ab Frühe Neuzeit Gänselocker (Frühjahr/Herbst). In der richtigen Jahreszeit kommen 75 % des passenden Wilds im Umkreis von 14 Feldern heran, sonst 20 %. Anderes Wild in der Nähe wird misstrauisch. Danach 30 Minuten Pause.
+- **Kirrung (Heute):** bis zu 2 Futterstellen; Wildschweinrotten in der Umgebung ziehen stündlich mit etwas Glück dorthin.
+- **Idee, noch offen:** Jagdrecht und Wilderei.
 
-- **Aufträge vom Grundherrn:** z. B. „6 Wildbret bis Tag 12 für das Erntefest“ oder „2 Fuchsbälge bis Ende der Woche“. Wer pünktlich liefert, bekommt einen Geldbonus über dem Marktpreis (und etwas Wissen); wer zu spät kommt, nur den normalen Preis. Ein bis zwei Aufträge gleichzeitig, neue am Morgen.
-- **Ansitzleiter:** am Waldrand aufstellen (wie eine Falle). Sitzt der Jäger darauf, sehen ihn Tiere deutlich schlechter und die Reichweite steigt leicht – dafür kann er sich nicht bewegen. Vorstufe des Hochsitzes in späteren Epochen.
-- **Lockrufe:** z. B. Fiepen (lockt Rehböcke im Sommer), Röhren (lockt Hirsche in der Brunft), Mauspfeifen (lockt Füchse). Ein Ruf zieht passendes Wild aus der Umgebung langsam zum Jäger, falsch eingesetzt verscheucht er es.
-- **Idee, noch offen:** Jagdrecht und Wilderei – bestimmte Arten (Rotwild) dürfen nur mit Erlaubnis des Grundherrn gejagt werden.
+### Frühe Neuzeit, 19. Jahrhundert und Heute (umgesetzt in `spiel/`)
+
+- **Feuerwaffen sind laut:** Jeder Schuss lässt Wild im Umkreis fliehen – je später die Epoche, desto leiser (Forschung macht es noch leiser). Munition (Pulver, Patronen) wird gekauft.
+- **Kühlung:** Eiskeller (Frühe Neuzeit), Wildkammer (19. Jh.), Kühlzelle (Heute) lassen Fleisch viel länger halten.
+- **Transport wählbar:** Im Lager wählt man zwischen „zu Fuß“ und den freigeschalteten Fahrzeugen. Fahrzeuge tragen mehr, sind aber lauter und kosten Futter bzw. Treibstoff. Beim Pirschen bleibt das Fahrzeug zurück.
+- **Geschützte Arten (Heute):** Wolf und Biber. Wer einen erlegt, zahlt 250 Euro Strafe, das Tier wird eingezogen. Wölfe sind heute scheu und greifen nicht an.
+- **Neozoen (Heute):** Waschbär, Marderhund, Nilgans – Bejagung erwünscht, Waschbär und Marderhund gehen auch in Kastenfallen.
+- **Nachtjagd (Heute):** Mit Wärmebildkamera 2 Stunden länger jagen, Tiere leuchten in der Dunkelheit.
+- **Spielziel der letzten Epoche:** Meisterjäger – in der heutigen Zeit je einen Rothirsch, Damhirsch, Rehbock und Muffelwidder erlegen. Danach geht das Spiel offen weiter.
+- **Testmodus:** Neues Spiel direkt in jeder Epoche ab Mittelalter.
 
 ### Transportmittel
 
-Das Transportmittel bestimmt, wie viel Beute pro Tag heimkommt und wie weit man vom Lager weg jagen kann. Werte sind erste Richtwerte.
+Das Transportmittel bestimmt, wie viel Beute pro Tag heimkommt und wie weit man vom Lager weg jagen kann. Die Werte stehen in `spiel/src/data/transport.json`.
 
 | Transportmittel | Epoche | Traglast | Tempo & Gelände | Nachteil |
 | --- | --- | --- | --- | --- |
-| Tragen (zu Fuß) | ab 1 | 1 Stück Niederwild oder ein Reh | langsam, überall | – |
-| Schlitten, vom Jäger gezogen | 1 | ein Hirsch | sehr langsam, schwer im Dickicht | ermüdet den Jäger |
-| Handkarren | 2 | 14 (4 Rehe) | flott auf Wegen, mühsam im Wald | Wald bremst stark |
-| Packpferd / Reitpferd | 2–3 | 20 | schnell, geländegängig | Futterkosten, Wild bemerkt dich leichter |
-| Pferdewagen | 3–4 | sehr hoch | mittel, nur auf Wegen | Futterkosten, Wege nötig |
-| Quad/ATV mit Wildwanne | 5 | hoch | sehr schnell, geländegängig | laut, Treibstoff |
-| Geländewagen mit Anhänger | 5 | sehr hoch | schnell, nur Wege und Feldwege | laut, Treibstoff |
+| Tragen (zu Fuß) | immer | 4 | Last bremst | – (am leisesten) |
+| Schlitten | 1–2 | 10 | langsam, im Winter schnell | – |
+| Handkarren | 2 | 14 | flott auf Wegen, mühsam im Wald | Wald bremst stark |
+| Packpferd | 2–3 | 20 | überall schneller | 3 Futter/Tag, etwas lauter |
+| Pferdekarren | 3–4 | 30 | schnell auf Wegen, schwerfällig im Wald | 4 Futter/Tag |
+| Pferdewagen | 4 | 40 | sehr schnell auf Wegen, im Wald kaum brauchbar | 5 Futter/Tag |
+| Geländewagen | 5 | 50 | am schnellsten auf Straßen | laut, 6 Treibstoff/Tag |
+| Quad | 5 | 30 | auch im Wald flott | sehr laut, 4 Treibstoff/Tag |
 
 Lärm ist eine Spielmechanik: Pferde und Motoren verscheuchen Wild in der Nähe. Man stellt das Gefährt am Revierrand ab und pirscht zu Fuß weiter. Transportmittel liegen im Forschungszweig Handel/Transport.
 
@@ -180,11 +193,13 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 | Laufende Kosten | Pferde brauchen Futter (umgesetzt); Treibstoff für Fahrzeuge folgt |
 | Jahreszeit-Länge | 7 Spieltage (vorerst) |
 | Technik | Vite + TypeScript ohne Engine; Logik getrennt von der Darstellung; Phaser erst, wenn echte Grafiken kommen |
-| Mittelalter-Ausbau | Aufträge vom Grundherrn mit Geldbonus, Ansitzleiter, Lockrufe |
+| Mittelalter-Ausbau | Aufträge mit Geldbonus (in allen Epochen), Ansitzleiter, Lockrufe – umgesetzt |
+| Epochen 3–5 | Umgesetzt: laute Feuerwaffen, Kühlung, wählbarer Transport, geschützte Arten, Nachtjagd, Kirrung |
+| Spielende | Letzte Epoche erreichen (Bestzeit) und Meisterjäger werden; danach offenes Weiterspielen |
 
 ## 12. Offene Fragen
 
-1. Welche Meilensteine zählen für die Bestzeiten?
+1. Balancing: Passen Preise, Forschungskosten und Epochenkosten (150 / 400 / 700 / 1400)? Wie viele Spieltage soll ein ganzes Spiel dauern?
 2. Grafikstil: eher Pixel-Art wie das Original oder ein gemalter Look?
 3. Jagdrecht und Wilderei: ja oder nein?
 4. Sollen Wölfe und Bären auch schon in der Steinzeit vorkommen?
