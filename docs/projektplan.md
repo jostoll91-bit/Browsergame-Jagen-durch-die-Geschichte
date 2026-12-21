@@ -32,8 +32,8 @@ Die Zahlen in Z2 sind ein Vorschlag und werden nach der ersten Simulation festge
 | 5–6 | Epochen 3–5: Frühe Neuzeit, 19. Jahrhundert, Heute, Meisterjäger | Z1 | erledigt, wird getestet |
 | **A** | **Simulation und Balancing:** Bot-Jäger spielt im Schnelldurchlauf, misst Spieltage je Epoche, Einnahmequellen und Forschungskäufe; danach Werte in den JSON-Dateien anpassen; deine Test-Issues einarbeiten | Z1, Z2, Z3 | als Nächstes |
 | **B** | **Bedienung und Einstieg:** geführter erster Tag (8 Schritte, Übungs-Wildschwein, Zielmarkierung), Handy/Tablet (Tippen, Zoomen mit zwei Fingern, Menü als ausklappbares Blatt, Knopfleiste zum Wischen), Übersichtskarte (M), 3 Spielplätze, Sicherungsdatei mit Spielstand und Bestzeiten | Z4, Z5, Z8 | umgesetzt, wird getestet |
-| **C** | **Lokale Bestenliste:** Durchläufe mit Namen speichern, Rangliste nach Spieltagen, Export/Import | Z8 | offen |
-| **D** | **Sound:** Ambiente je Epoche/Jahreszeit, Effekte, Tierlaute; Lautstärke und Stummschalten | Z6 | offen |
+| **C** | **Lokale Bestenliste:** Name beim Spielstart, jeder Durchlauf wird gespeichert, zwei Ranglisten (Tage bis „Heute“, Tage bis Meisterjäger), Testmodus zählt nicht, wandert mit der Sicherungsdatei | Z8 | umgesetzt, wird getestet |
+| **D** | **Sound:** komplett im Browser erzeugt (keine Audiodateien). Wind nach Spielwind, Vögel je Jahreszeit, Grillen/Waldkauz nachts, Dorfglocke ab Mittelalter, Zug und Verkehr ab 19. Jahrhundert; Speer, Bogen, Vorderlader, Büchse, Schalldämpfer; Warnlaute von Reh/Hirsch, Sau, Gänsen, Federwild, Fuchs, Wolfsheulen, Bärenknurren, Hund, Lockrufe, Falle, Münzen, Meilenstein; Ton an/aus (`O`) und Lautstärke | Z6 | Grundfassung umgesetzt, wird getestet (Klang später verfeinern) |
 | **E** | **Mehr Tiefe** (nach Bedarf aus den Tests): Wetter, Tierverhalten nach Tageszeit, Jagdbuch und Trophäenwand, Ereignisse (Treibjagd, Wilderer, Schweinepest), Übergangstexte zwischen den Epochen | Spielspaß | offen |
 | **F** | **Grafik:** Stil-Leitfaden → eine Epoche komplett im neuen Stil → übrige Epochen → Umstieg der Darstellung auf Phaser | Z7 | Leitfaden kann parallel starten |
 | **G** | **Abschluss:** Fehler beheben, Browser-Tests, Lizenzliste prüfen, Version 1.0 | Z9, Z10 | offen |
@@ -68,7 +68,7 @@ spiel/
   src/data/      tiere, waren, epochen, technologien, transport, lockrufe, meilensteine (JSON)
   src/core/      Spiellogik ohne Browser: Karte, Regeln, Tiere, Jäger, Hund, Revier, Wirtschaft, Tage, Spielstand
   src/render/    Darstellung (Canvas 2D, Platzhaltergrafik) – später durch Phaser ersetzbar
-  src/ui/        Kopfzeile, Seitenleiste, Dialoge, Eingabe
+  src/ui/        Kopfzeile, Seitenleiste, Dialoge, Eingabe, Ton (Web Audio)
   tests/         Vitest-Tests der Spiellogik
 ```
 

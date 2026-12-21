@@ -1,8 +1,9 @@
 // Fortschritt und Wirtschaft: Meilensteine, Handel, Verarbeitung starten, Forschung.
 import { MS, TECH } from './data';
-import { E, G, has, log, price, smokeSlots } from './game';
+import { E, G, has, log, price, sfx, smokeSlots } from './game';
 import { loadBests, saveBests } from './state';
 import type { GoodId } from './types';
+import { recordRun } from './runs';
 
 export function bests(): Record<string, number> { return G.store ? loadBests(G.store) : {}; }
 
@@ -12,6 +13,8 @@ export function milestone(id: string) {
   s.ms[id] = s.day;
   const m = MS.find(x => x.id === id);
   log(`Meilenstein: ${m ? m.n : id} (Tag ${s.day})`, 'g');
+  sfx('success');
+  if (id.startsWith('epoche') || id === 'meister') recordRun();
   if (!s.test && G.store) {
     const b = bests();
     if (!b[id] || s.day < b[id]) { b[id] = s.day; saveBests(G.store, b); }
@@ -25,6 +28,7 @@ export function sell(k: GoodId, all: boolean) {
   n = all ? n : 1;
   if (k === 'fleisch') { s.inv.fleisch.sort((a, b) => b - a); s.inv.fleisch.splice(0, n); } else s.inv[k] -= n;
   s.mu += n * pr; s.earned += n * pr; s.today.s += n * pr;
+  sfx('coin');
   if (s.ep === 1 && s.earned >= 100) milestone('m100');
 }
 

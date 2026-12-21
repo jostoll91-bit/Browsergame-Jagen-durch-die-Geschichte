@@ -63,6 +63,12 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
 .sm.on{background:var(--acc)}
 .contract{border:2px solid var(--line);border-radius:8px;padding:9px 11px;margin:8px 0;font-size:15px}
 .contract .tf{margin-top:6px}
+.txt{font:inherit;font-size:16px;min-height:40px;padding:4px 10px;border:2px solid var(--line);border-radius:6px;background:light-dark(#fffaf0,#1c150f);color:var(--ink);max-width:220px}
+.board{margin:4px 0 10px;padding-left:24px}
+.board li{padding:4px 0;border-bottom:1px solid var(--line)}
+.board li span:first-child{display:inline-block;min-width:8em}
+.board li b{margin:0 10px}
+.board li.me{color:var(--acc);font-weight:700}
 .tech{border:2px solid var(--line);border-radius:8px;padding:9px 11px;margin:8px 0}
 .tech.done{opacity:.6}
 .tech h4{margin:0;font-size:16px;display:flex;gap:8px;align-items:center;color:var(--ink)}

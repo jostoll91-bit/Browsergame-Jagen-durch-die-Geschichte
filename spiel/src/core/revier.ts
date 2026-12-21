@@ -2,7 +2,7 @@
 import { CALLS, GOODS, SP } from './data';
 import {
   E, G, R, abs, callsAvailable, contractMul, curN, dist, has, isProtected, kirrungAvailable, log, maxContracts, maxStands,
-  price, season, standKind,
+  price, season, sfx, standKind,
 } from './game';
 import { CAMP, WALD, T, ix, land, nearHof } from './map';
 import { milestone } from './progress';
@@ -54,6 +54,7 @@ export function deliver(id: number) {
   else s.inv[c.k] -= c.n;
   const pay = contractValue(c), bonus = contractBonus(c);
   s.mu += pay; s.earned += pay; s.today.s += pay; s.wi += 2 * s.ep;
+  sfx('coin');
   s.contracts = s.contracts.filter(x => x !== c); s.contractsDone++;
   log(`Auftrag erfüllt: ${pay} ${curN()} (davon ${bonus} Bonus) und ${2 * s.ep} Wissen.`, 'g');
   milestone('auftrag');
@@ -89,6 +90,7 @@ export function call(id: string) {
   if (!c) return;
   if (!callReady()) { log('Warte ein wenig, bevor du wieder lockst – sonst wird das Wild misstrauisch.'); return; }
   s.callUntil = abs() + 30;
+  sfx('call:' + c.id);
   const inSeason = c.seasons.includes(season());
   let came = 0, scared = 0;
   for (const a of s.an) {

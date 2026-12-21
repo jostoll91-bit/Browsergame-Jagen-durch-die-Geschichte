@@ -1,6 +1,7 @@
 // Einstieg: Spielstand laden, Darstellung und Oberfläche verbinden, Spielschleife starten.
 // Schriften liegen im Projekt (keine Abrufe von fremden Servern), Lizenz: SIL Open Font License
 import '@fontsource/alegreya-sans/latin-400.css';
+import { ambience, playSfx, unlockAudio } from './ui/sound';
 import '@fontsource/alegreya-sans/latin-500.css';
 import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sc/latin-700.css';
@@ -34,9 +35,13 @@ on(e => {
     logs.unshift(e); if (logs.length > 5) logs.pop();
     $('log').innerHTML = logs.map(l => `<div class="${l.kind || ''}">${l.text}</div>`).join('');
   } else if (e.type === 'center') centerOn(G.s.h.x, G.s.h.y);
+  else if (e.type === 'sfx') { playSfx(e.id, e.sp, e.x, e.y); return; }
   else showEvent(e);
   panelState.dirty = true;
 });
+
+addEventListener('pointerdown', unlockAudio, true);
+addEventListener('keydown', unlockAudio, true);
 
 function resize() {
   const r = $('stage').getBoundingClientRect();
@@ -78,6 +83,8 @@ setInterval(() => {
   updateTutorial();
   if (!$('miniwrap').classList.contains('off')) drawMinimap(mini);
   const now = Date.now();
-  if ((panelState.dirty || now - lastPanel > 1000) && !panelState.hold) { panelState.dirty = false; lastPanel = now; renderPanel(); }
+  ambience(now);
+  const typing = document.activeElement instanceof HTMLInputElement && $('pbody').contains(document.activeElement);
+  if ((panelState.dirty || now - lastPanel > 1000) && !panelState.hold && !typing) { panelState.dirty = false; lastPanel = now; renderPanel(); }
 }, 250);
 updateHud(); renderPanel();

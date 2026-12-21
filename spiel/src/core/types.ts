@@ -78,6 +78,7 @@ export interface GameState {
   trapClock: number; earned: number; today: { k: number; s: number; v: number };
   help: number; done: number; warn: number; test: number;
   tut: number; // Schritt des geführten ersten Tages, -1 = fertig oder übersprungen
+  runId: string; name: string; // Durchlauf für die Bestenliste
   warnW?: number; dusk?: number; injury?: string;
 }
 
@@ -92,4 +93,5 @@ export type GameEvent =
   | { type: 'dayEnd'; day: number; next: number; k: number; s: number; v: number; injury: string; upkeep: number; note: string; newContract: string }
   | { type: 'epochStart'; ep: number }
   | { type: 'master'; day: number }
-  | { type: 'center' };
+  | { type: 'center' }
+  | { type: 'sfx'; id: string; sp?: SpeciesId; x?: number; y?: number };

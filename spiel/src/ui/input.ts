@@ -17,6 +17,8 @@ import { buildMap } from '../core/map';
 import { SLOTS, activeSlot, deleteSlot, exportData, importData, loadSlot, saveState, setActiveSlot } from '../core/state';
 import { log } from '../core/game';
 import { minimapToCam } from '../render/minimap';
+import { cleanName, recordRun } from '../core/runs';
+import { playSfx, setSound, sound, unlockAudio } from './sound';
 import { openPanel, panelState, renderPanel, updateHud, type Tab } from './panel';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -116,7 +118,9 @@ export function action(k: string, v?: string, w?: string) {
     case 'tech': research(v!); break;
     case 'epoch': epochJump(); break;
     case 'new': showWelcome(true); break;
-    case 'newgo': closeOverlay(); newGame(0, v === '1'); afterLoad(); break;
+    case 'newgo': { const n = cleanName((document.getElementById('nameInput') as HTMLInputElement | null)?.value || ''); closeOverlay(); newGame(0, v === '1', n); recordRun(); afterLoad(); break; }
+    case 'sound': setSound(!sound.on); unlockAudio(); log(sound.on ? 'Ton an.' : 'Ton aus.'); break;
+    case 'rename': { s.name = cleanName((document.getElementById('nameEdit') as HTMLInputElement | null)?.value || ''); recordRun(); log(`Name geändert: ${s.name}.`); break; }
     case 'test': closeOverlay(); newGame(+v!); afterLoad(); break;
     case 'tut': tutorialAction(v!); break;
     case 'menu': openPanel(); break;
@@ -248,7 +252,7 @@ export function bindInput(cv: HTMLCanvasElement) {
     const k = e.key.toLowerCase();
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = true; e.preventDefault(); return; }
     if (k === 'escape' && overlayOpen()) { closeOverlay(); return; }
-    const map: Record<string, string> = { ' ': 'center', p: 'pirsch', t: 'trap', h: 'dog', f: 'speed', n: 'end', b: 'stand', l: 'lure', m: 'mini' };
+    const map: Record<string, string> = { ' ': 'center', p: 'pirsch', t: 'trap', h: 'dog', f: 'speed', n: 'end', b: 'stand', l: 'lure', m: 'mini', o: 'sound' };
     if (map[k]) { if (k === ' ') e.preventDefault(); action(map[k]); }
   });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
@@ -259,6 +263,11 @@ export function bindInput(cv: HTMLCanvasElement) {
     [cam.x, cam.y] = minimapToCam(e.clientX - r.left, e.clientY - r.top, r.width); clampCam(); camState.lastPan = performance.now();
     e.stopPropagation();
   });
+  $('pbody').addEventListener('input', e => {
+    const el = e.target as HTMLInputElement;
+    if (el.id === 'volume') { setSound(true, +el.value / 100); unlockAudio(); }
+  });
+  $('pbody').addEventListener('change', e => { if ((e.target as HTMLElement).id === 'volume') playSfx('coin'); });
   ($('importFile') as HTMLInputElement).addEventListener('change', e => {
     const inp = e.target as HTMLInputElement, f = inp.files?.[0];
     if (f) importFile(f);

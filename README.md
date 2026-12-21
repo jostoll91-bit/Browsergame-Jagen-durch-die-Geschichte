@@ -15,6 +15,8 @@ Alle fünf Epochen sind spielbar (Platzhaltergrafik): Steinzeit, Mittelalter, Fr
 - Transport wählbar: zu Fuß, Schlitten, Handkarren, Packpferd, Pferdekarren, Pferdewagen, Geländewagen, Quad
 - Forschung je Epoche, Schlüsseltechnologien, Meilensteine und Bestzeiten in Spieltagen, Ziel „Meisterjäger“
 - Geführter erster Tag für neue Spieler, Bedienung auch auf Handy und Tablet, Übersichtskarte
+- Lokale Bestenliste (nur im Browser, mit der Sicherungsdatei übertragbar)
+- Ton: Umgebung, Waffen, Tierlaute und Hund, komplett im Browser erzeugt
 - 3 Spielplätze, Sicherungsdatei (Spielstand und Bestzeiten) zum Umziehen auf ein anderes Gerät
 - Testmodus: direkt in jeder Epoche starten (Reiter „Ziele“)
 
@@ -39,7 +41,7 @@ npm run build   # Typprüfung und fertige Seite in spiel/dist
 
 Auf dem Handy: Tippen statt Klicken, mit einem Finger ziehen verschiebt die Karte, zwei Finger zoomen; „Menü“ öffnet Lager, Revier, Forschung und Ziele.
 
-Steuerung am PC: Klick auf Boden = gehen, Klick auf Tier = anschleichen und schießen, Ziehen/Pfeiltasten = Karte verschieben, Mausrad = Zoom, `P` Pirschen, `T` Falle, `B` Ansitz bauen, `L` Locken, `H` Hund, `F` Tempo, `N` Tag beenden, `M` Übersichtskarte, Leertaste = zum Jäger.
+Steuerung am PC: Klick auf Boden = gehen, Klick auf Tier = anschleichen und schießen, Ziehen/Pfeiltasten = Karte verschieben, Mausrad = Zoom, `P` Pirschen, `T` Falle, `B` Ansitz bauen, `L` Locken, `H` Hund, `F` Tempo, `N` Tag beenden, `M` Übersichtskarte, `O` Ton an/aus, Leertaste = zum Jäger.
 
 ## Dokumentation
 

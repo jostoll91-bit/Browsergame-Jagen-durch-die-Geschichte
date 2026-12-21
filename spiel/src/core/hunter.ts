@@ -1,7 +1,7 @@
 // Jäger: Laufen, Schießen/Werfen, Beute aufnehmen, Fallen, Abladen am Hof.
 import { SP, TRANSPORT } from './data';
 import {
-  E, G, R, abs, birdShot, bleedMul, cap, curN, dist, has, hitBonus, isProtected, killChance, load, log, loudRadius, maxTraps,
+  E, G, R, abs, birdShot, sfx, bleedMul, cap, curN, dist, has, hitBonus, isProtected, killChance, load, log, loudRadius, maxTraps,
   range, reload, season, transport,
 } from './game';
 import { FURT, T, WALD, dw, findPath, isRoad, ix, nearHof } from './map';
@@ -41,6 +41,7 @@ export function shoot(a: Animal) {
     x0: h.x, y0: h.y, x1: a.x + (hit ? 0 : (R() - 0.5) * 1.6), y1: a.y + (hit ? 0 : (R() - 0.5) * 1.6),
     t: 0, id: a.id, hit, kill, arrow: !!ammo?.recover, gun,
   };
+  sfx('shot');
   if (gun) scareAround(h.x, h.y, loudRadius(), a.id);
 }
 
@@ -58,6 +59,7 @@ export function resolveShot() {
     log(`${sp.n} ist streng geschützt! Die Behörde verhängt ${PROTECTED_FINE} ${curN()} Strafe und behält das Tier.`, 'w');
     return;
   }
+  if (sh.hit) sfx('hit', { x: a.x, y: a.y });
   if (sh.arrow && sh.hit) a.arrow = 1;
   if (sp.pred) {
     if (sh.hit) {
@@ -85,6 +87,7 @@ export function pickUp(o: Carried, fromTrap = false) {
     return false;
   }
   s.carry.push({ sp: o.sp, age: o.age, m: o.m, arrow: o.arrow });
+  sfx('pickup');
   if (o.trail) { s.wi += 2; milestone('nachsuche'); log(`Nachsuche erfolgreich: ${SP[o.sp].n} gefunden (+2 Wissen).`, 'g'); }
   else if (fromTrap) { s.wi += 1; log(`${SP[o.sp].n} aus der ${E().trapN} genommen.`); }
   return true;

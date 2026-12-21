@@ -77,3 +77,52 @@ describe('Geführter erster Tag', () => {
     }
   });
 });
+
+import { loadRuns, mergeRuns, ranking, recordRun, type Run } from '../src/core/runs';
+import { milestone } from '../src/core/progress';
+
+describe('Bestenliste', () => {
+  it('trägt Durchläufe ein und sortiert nach Spieltagen', () => {
+    setup({ name: 'Anna', runId: 'a1', day: 40 });
+    G.s.ms.epoche4 = 40; recordRun(1);
+    G.s = { ...G.s, name: 'Ben', runId: 'b1', day: 35, ms: { epoche4: 35 } }; recordRun(2);
+    G.s = { ...G.s, name: 'Cem', runId: 'c1', day: 10, ms: {} }; recordRun(3);
+    const runs = loadRuns(G.store!);
+    expect(runs.length).toBe(3);
+    expect(ranking(runs, 'heute').map(r => r.name)).toEqual(['Ben', 'Anna']);
+    expect(ranking(runs, 'meister')).toEqual([]);
+  });
+  it('Meilenstein „Heute“ und Meisterjäger aktualisieren den Durchlauf, Testmodus zählt nicht', () => {
+    setup({ name: 'Dora', runId: 'd1', day: 61 });
+    milestone('epoche4');
+    expect(loadRuns(G.store!)[0].heute).toBe(61);
+    setup({ name: 'Test', runId: 't1', test: 1 });
+    milestone('epoche4');
+    expect(loadRuns(G.store!)).toEqual([]);
+  });
+  it('beim Zusammenführen gewinnt der neuere Stand', () => {
+    const a: Run = { id: 'x', name: 'A', started: 0, updated: 5, ep: 3, day: 20, heute: null, meister: null };
+    const b: Run = { ...a, updated: 9, ep: 5, heute: 50 };
+    expect(mergeRuns([a], [b])[0].heute).toBe(50);
+    expect(mergeRuns([b], [a])[0].heute).toBe(50);
+  });
+  it('Version 5 → 6 bekommt Kennung und Namen', () => {
+    const s = migrate({ v: 5, inv: { fleisch: [] }, tech: {}, an: [] })!;
+    expect(s.runId).toMatch(/^r/);
+    expect(s.name).toBe('Jäger');
+  });
+});
+
+import { on } from '../src/core/game';
+import { sell as verkaufen } from '../src/core/progress';
+
+describe('Ton', () => {
+  it('die Spiellogik meldet Geräusche als Ereignis, ohne selbst Ton zu erzeugen', () => {
+    setup({ mu: 0 }); G.s.inv.fleisch = [0, 0, 0];
+    const ids: string[] = [];
+    on(e => { if (e.type === 'sfx') ids.push(e.id); });
+    verkaufen('fleisch', true);
+    milestone('epoche2');
+    expect(ids).toEqual(expect.arrayContaining(['coin', 'success']));
+  });
+});

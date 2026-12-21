@@ -1,6 +1,6 @@
 // Tiere: Erscheinen, Wahrnehmung (Wind, Sicht), Flucht, Rudel, Raubtiere.
 import { SP, TRANSPORT, TROPHIES } from './data';
-import { E, G, R, abs, curN, dist, emit, has, isProtected, log, onStand, scentMul, season, standKind, sunset, transport } from './game';
+import { E, G, R, abs, curN, dist, emit, has, sfx, isProtected, log, onStand, scentMul, season, standKind, sunset, transport } from './game';
 import { CAMP, H, W, WASSER, cover, ix, land, nearHof, okFor, passFor, tile } from './map';
 import { milestone } from './progress';
 import { endDay } from './day';
@@ -55,7 +55,11 @@ export function flee(b: Animal) {
   b.vx = dx / d; b.vy = dy / d; b.t = 3.5 + R() * 2.5;
   if (SP[b.sp].bird) b.fly = 1;
 }
-export function alarm(a: Animal) { for (const b of G.s.an) if (b.herd === a.herd && b.st !== 'flee' && b.st !== 'bayed') flee(b); }
+export function alarm(a: Animal) {
+  let n = 0;
+  for (const b of G.s.an) if (b.herd === a.herd && b.st !== 'flee' && b.st !== 'bayed') { flee(b); n++; }
+  if (n) sfx('alarm', { sp: a.sp, x: a.x, y: a.y });
+}
 export function packFlee(a: Animal) { for (const b of G.s.an) if (b.herd === a.herd) { flee(b); b.t = 6 + R() * 3; } }
 export function removeAnimal(a: Animal) {
   const i = G.s.an.indexOf(a);
@@ -207,7 +211,7 @@ export function updateAnimal(a: Animal, dt: number) {
   if (!a.fly) for (const t of s.traps) {
     if (!t.c && !isProtected(a.sp) && Math.abs(t.x - a.x) < 0.45 && Math.abs(t.y - a.y) < 0.45 &&
       ((sp.small && (!sp.box || has('kastenfalle'))) || (a.sp === 'schwein' && R() < 0.005))) {
-      t.c = { sp: a.sp, age: 0, m: a.m }; removeAnimal(a);
+      t.c = { sp: a.sp, age: 0, m: a.m }; removeAnimal(a); sfx('snap', { x: t.x, y: t.y });
       log(sp.n + ' hat sich in einer ' + E().trapN + ' gefangen.', 'g');
       return;
     }
@@ -248,13 +252,13 @@ function updatePredator(a: Animal, dt: number) {
   if (a.dt <= 0) {
     a.dt = 0.3;
     if (a.sp === 'baer') {
-      if (d < 3.2 && !safe) { a.st = 'threat'; a.t = 2.2; log('Ein Bär richtet sich auf – weich zurück!', 'w'); return; }
+      if (d < 3.2 && !safe) { a.st = 'threat'; a.t = 2.2; sfx('growl', { x: a.x, y: a.y }); log('Ein Bär richtet sich auf – weich zurück!', 'w'); return; }
       if (detect(a) && d > 5 && !a.wound && R() < 0.5) flee(a);
     } else {
       if (detect(a)) {
         if (wolvesBold() && !safe) {
           for (const b of s.an) if (b.herd === a.herd && b.st === 'roam') { b.st = 'stalk'; b.t = 6 + R() * 6; }
-          if (!s.warnW) { s.warnW = 1; log('Wölfe schleichen heran – zurück zum Hof oder wehr dich!', 'w'); }
+          if (!s.warnW) { s.warnW = 1; sfx('howl', { x: a.x, y: a.y }); log('Wölfe schleichen heran – zurück zum Hof oder wehr dich!', 'w'); }
           return;
         }
         alarm(a);
@@ -282,6 +286,7 @@ function attack(a: Animal) {
     log('Dein Hund wirft sich dazwischen! Er ist verletzt und humpelt heim – du bist in Sicherheit.', 'w');
     return;
   }
+  sfx('growl', { x: a.x, y: a.y });
   const pen = a.sp === 'baer' ? 12 : 6;
   s.mu = Math.max(0, s.mu - pen);
   const lost = s.carry.length;

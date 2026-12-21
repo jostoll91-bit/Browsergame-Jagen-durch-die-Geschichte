@@ -2,6 +2,7 @@
 import { CAMP } from './map';
 import { SAVE_V } from './data';
 import type { GameState } from './types';
+import { loadRuns, mergeRuns, newRunId, saveRuns } from './runs';
 
 export const SAVE_KEY = 'jagen_spielstand';
 export const BEST_KEY = 'jagen_bestzeiten';
@@ -18,6 +19,7 @@ export function newState(): GameState {
     inv: { fleisch: [], rauch: 0, fell: 0, leder: 0, pelz: 0, edel: 0, balg: 0, wolfsfell: 0, baerfell: 0, geweih: 0, federn: 0 },
     tech: {}, ms: {}, killed: {}, herds: {}, wind: { a: 0, s: 0.5 }, trapClock: 0, earned: 0,
     today: { k: 0, s: 0, v: 0 }, help: 1, done: 0, warn: 0, test: 0, tut: 0,
+    runId: newRunId(), name: 'Jäger',
   };
 }
 
@@ -33,6 +35,7 @@ export function migrate(raw: unknown): GameState | null {
   if (s.v === 2) s.v = 3; // Prototyp Mittelalter: gleiche Struktur, fehlende Felder werden unten ergänzt
   if (s.v === 3) s.v = 4; // Version 4: Aufträge, Ansitze, Kirrungen, Transportwahl, Epochen 3–5
   if (s.v === 4) { s.v = 5; s.tut = -1; } // Version 5: geführter erster Tag – wer schon spielt, bekommt ihn nicht mehr
+  if (s.v === 5) { s.v = 6; } // Version 6: Durchlauf-Kennung und Name für die Bestenliste (werden unten ergänzt)
   for (const k in fresh) if (s[k] === undefined) s[k] = fresh[k];
   for (const k in fresh.inv) if (s.inv[k] === undefined) s.inv[k] = fresh.inv[k];
   return s as GameState;
@@ -99,7 +102,7 @@ export const EXPORT_KIND = 'jagen-durch-die-geschichte';
 
 /** Alles, was zum Sichern gehört, als Text: aktueller Spielstand und Bestzeiten. */
 export function exportData(store: Store, s: GameState): string {
-  return JSON.stringify({ kind: EXPORT_KIND, version: s.v, exportedAt: new Date().toISOString(), state: s, bests: loadBests(store) }, null, 1);
+  return JSON.stringify({ kind: EXPORT_KIND, version: s.v, exportedAt: new Date().toISOString(), state: s, bests: loadBests(store), runs: loadRuns(store) }, null, 1);
 }
 
 /** Liest eine Sicherungsdatei. Gibt den Spielstand zurück und übernimmt bessere Bestzeiten; bei Fehlern eine Meldung. */
@@ -114,5 +117,6 @@ export function importData(store: Store, text: string): { state: GameState } | {
     for (const [k, v] of Object.entries(d.bests)) if (typeof v === 'number' && (!b[k] || v < b[k])) b[k] = v;
     saveBests(store, b);
   }
+  if (Array.isArray(d.runs)) saveRuns(store, mergeRuns(loadRuns(store), d.runs));
   return { state: s };
 }

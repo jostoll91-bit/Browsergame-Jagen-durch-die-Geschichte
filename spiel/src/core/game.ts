@@ -18,6 +18,8 @@ export const R = () => G.rng();
 export function emit(e: GameEvent) { for (const l of G.listeners) l(e); }
 export function on(l: Listener) { G.listeners.push(l); }
 export const log = (text: string, kind: '' | 'w' | 'g' = '') => emit({ type: 'log', text, kind });
+/** Geräusch für die Tonausgabe (optional mit Ort und Tierart). */
+export const sfx = (id: string, o: { sp?: SpeciesId; x?: number; y?: number } = {}) => emit({ type: 'sfx', id, ...o });
 
 // ---- Epoche, Zeit ----
 export const E = () => EP[G.s.ep];

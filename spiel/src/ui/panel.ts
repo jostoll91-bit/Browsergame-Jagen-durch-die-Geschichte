@@ -8,6 +8,8 @@ import { arrowsPerCraft, bests, canResearch } from '../core/progress';
 import { canJump } from '../core/day';
 import { callReady, callsNow, contractBonus, contractValue, have } from '../core/revier';
 import { SLOTS, activeSlot, slotInfo } from '../core/state';
+import { loadRuns, ranking, type Run } from '../core/runs';
+import { sound } from './sound';
 
 const $ = (id: string) => document.getElementById(id)!;
 export type Tab = 'lager' | 'revier' | 'forschung' | 'ziele';
@@ -134,9 +136,21 @@ function forschung() {
   return h;
 }
 
+function board(title: string, runs: Run[], key: 'heute' | 'meister') {
+  const me = G.s.runId;
+  if (!runs.length) return `<h4>${title}</h4><p class="mute">Noch niemand – sei der Erste!</p>`;
+  return `<h4>${title}</h4><ol class="board">${runs.map(r => `<li class="${r.id === me ? 'me' : ''}"><span>${r.name}</span><b>Tag ${r[key]}</b><span class="mute">${new Date(r.updated).toLocaleDateString('de-DE')}</span></li>`).join('')}</ol>`;
+}
+
 function ziele() {
   const s = G.s, b = bests();
   let h = '';
+  const runs = G.store ? loadRuns(G.store) : [];
+  h += `<h3>Bestenliste</h3><p class="mute">Nur auf diesem Gerät gespeichert – mit der Sicherungsdatei kannst du sie mitnehmen. Testmodus-Spiele zählen nicht.</p>
+    <div class="tf"><label for="nameEdit" class="mute">Dein Name</label><input id="nameEdit" class="txt" maxlength="24" value="${s.name.replace(/"/g, '')}">${btn('rename', 'Ändern')}</div>
+    ${s.test ? '<p class="mute"><b>Dieses Spiel läuft im Testmodus und erscheint nicht in der Liste.</b></p>' : `<p class="mute">Dein Durchlauf: ${EP[s.ep].n}, Tag ${s.day}.</p>`}
+    ${board('Am schnellsten bis „Heute“', ranking(runs, 'heute'), 'heute')}
+    ${board('Am schnellsten zum Meisterjäger', ranking(runs, 'meister'), 'meister')}`;
   h += `<h3>Spielstände</h3><p class="mute">Gespeichert wird automatisch am Ende jedes Tages – in den aktiven Platz.</p>`;
   const act = G.store ? activeSlot(G.store) : 1;
   for (let n = 1; n <= SLOTS; n++) {
@@ -149,6 +163,7 @@ function ziele() {
     <p class="mute">Die Datei enthält den aktuellen Spielstand und deine Bestzeiten – damit kannst du auf ein anderes Gerät umziehen.</p>
     <h3>Spiel</h3>
     <div class="tf">${btn('help', 'Anleitung')}${btn('new', 'Neues Spiel')}</div>
+    <div class="tf">${btn('sound', sound.on ? 'Ton aus' : 'Ton an')}<label class="mute" for="volume">Lautstärke</label><input id="volume" type="range" min="0" max="100" step="5" value="${Math.round(sound.vol * 100)}"></div>
     <h3>Testmodus</h3><p class="mute">Startet ein neues Spiel direkt in einer späteren Epoche, mit etwas Startkapital. Bestzeiten werden dabei nicht gespeichert. Tipp: vorher einen freien Spielplatz wählen („Hierhin“), sonst wird der aktive überschrieben.</p>
     <div class="tf">${[2, 3, 4, 5].map(e => btn('test:' + e, EP[e].n)).join('')}</div>`;
   h += `<h3>Meilensteine</h3><p class="mute">Gemessen in Spieltagen. Bestzeiten bleiben in diesem Browser gespeichert${s.test ? ' (nicht im Testmodus)' : ''}.</p>`;

@@ -1,6 +1,6 @@
 // Jagdhund: folgt dem Jäger, sucht verletztes Wild, stellt es (Schweißhund), warnt vor Raubtieren.
 import { SP } from './data';
-import { G, dist, has, log } from './game';
+import { G, dist, has, log, sfx } from './game';
 import { CAMP } from './map';
 import { alarm } from './animals';
 
@@ -32,7 +32,7 @@ export function updateDog(dt: number) {
       tx = tg.x; ty = tg.y; v = 5;
       if (dist(dg, tg) < 0.9) {
         dg.bark = 1; v = a ? SP[a.sp].flee * 0.6 : 0;
-        if (a && has('schweisshund') && a.st !== 'bayed') { a.st = 'bayed'; log('Der Hund hat das kranke Stück gestellt – schnell hin!', 'g'); }
+        if (a && has('schweisshund') && a.st !== 'bayed') { a.st = 'bayed'; sfx('bark', { x: dg.x, y: dg.y }); log('Der Hund hat das kranke Stück gestellt – schnell hin!', 'g'); }
       }
       // Im Suchmodus scheucht der Hund anderes Wild auf
       for (const b of s.an) if (!SP[b.sp].pred && b !== a && b.st !== 'flee' && !b.wound && dist(b, dg) < 2.5) alarm(b);
@@ -45,7 +45,7 @@ export function updateDog(dt: number) {
   if (dg.wt <= 0) {
     dg.wt = 0.5;
     for (const a of s.an) if (SP[a.sp].pred && dist(a, h) < 10 && !a.warned) {
-      a.warned = 1; dg.bark = 1;
+      a.warned = 1; dg.bark = 1; sfx('bark', { x: dg.x, y: dg.y });
       log(`Dein Hund knurrt – ${a.sp === 'wolf' ? 'Wölfe' : 'ein Bär'} in der Nähe!`, 'w');
     }
   }

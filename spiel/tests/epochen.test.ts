@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { EP, LAST_EPOCH, TECH, TRANSPORT } from '../src/core/data';
+import { EP, LAST_EPOCH, SAVE_V, TECH, TRANSPORT } from '../src/core/data';
 import { G, cap, maxStands, onStand, range, reload, spoilFresh, transport, transports } from '../src/core/game';
 import { GLEIS, STRASSE, T, CAMP } from '../src/core/map';
 import { detect, spawnDay } from '../src/core/animals';
@@ -155,7 +155,7 @@ describe('Ansitz und Lockrufe', () => {
 describe('Spielstand Version 4', () => {
   it('ergänzt Aufträge, Ansitze und Trophäen in alten Ständen', () => {
     const s = migrate({ v: 3, ep: 2, day: 4, inv: { fleisch: [] }, tech: {}, an: [] })!;
-    expect(s.v).toBe(5);
+    expect(s.v).toBe(SAVE_V);
     expect(s.contracts).toEqual([]);
     expect(s.stands).toEqual([]);
     expect(s.trophies).toEqual({});

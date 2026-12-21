@@ -10,6 +10,7 @@ import { updateHunter, resolveShot } from './hunter';
 import { updateDog } from './dog';
 import { ensureDog, keysDone, milestone } from './progress';
 import { kirrungHour, morningContracts } from './revier';
+import { recordRun } from './runs';
 import { newState, saveState } from './state';
 import type { Carried, GoodId, QueueItem, SpeciesId } from './types';
 
@@ -125,6 +126,7 @@ export function endDay() {
   spawnDay();
   const newContract = morningContracts();
   s.today = { k: 0, s: 0, v: 0 }; s.warn = 0;
+  recordRun();
   if (G.store) saveState(G.store, s);
   emit({ type: 'center' });
   emit({ type: 'dayEnd', day: d0, next: s.day, k: sum.k, s: sum.s, v: sum.v, injury, upkeep, note, newContract });
@@ -159,8 +161,8 @@ export function toEpoch(ep: number) {
 const TEST_START: Record<number, [number, number]> = { 2: [60, 20], 3: [150, 30], 4: [300, 40], 5: [500, 50] };
 
 /** Neues Spiel; im Testmodus direkt in einer späteren Epoche mit Startkapital (ohne Bestzeiten). */
-export function newGame(testEpoch = 0, tutorial = false) {
-  G.s = newState(); G.s.help = 0; G.s.tut = tutorial && testEpoch < 2 ? 0 : -1;
+export function newGame(testEpoch = 0, tutorial = false, name = 'Jäger') {
+  G.s = newState(); G.s.help = 0; G.s.tut = tutorial && testEpoch < 2 ? 0 : -1; G.s.name = name;
   buildMap(1); newWind();
   if (testEpoch >= 2) { G.s.test = 1; [G.s.mu, G.s.wi] = TEST_START[testEpoch]; toEpoch(testEpoch); }
   else { spawnDay(); if (G.store) saveState(G.store, G.s); emit({ type: 'center' }); log('Ein neuer Jäger zieht ins Lager.'); }
