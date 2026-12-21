@@ -12,7 +12,7 @@ import { iso, view } from './render/camera';
 import { PAL } from './render/stil';
 import { initRenderer, light, tileSample } from './render/renderer';
 import {
-  drawAnimal, drawCamp, drawCarcass, drawDog, drawHofHouses, drawHunter, drawKirrung, drawStand, drawTrap, drawTree,
+  drawAnimal, drawCamp, drawCarcass, drawDog, drawGarden, drawHofHouses, drawHunter, drawKirrung, drawStand, drawTrap, drawTree,
   drawVillageHouse, drawYard, updateSun,
 } from './render/sprites';
 
@@ -81,7 +81,7 @@ function sections(anim: boolean, ep: number): Section[] {
     label: 'Hof · ' + EP[ep].n, span: 3, rows: 3, ground: false, draw: (x, y, now) => {
       const [a, b] = iso(CAMP.x, CAMP.y); c.save(); c.translate(x - a + 20, y - b);
       G.s.dog = { x: -99, y: -99, st: 'follow', fx: 1, hurt: 0 };
-      drawYard(now); drawHofHouses(now); G.s.dog = null; c.restore();
+      drawGarden(); drawYard(now); drawHofHouses(now); G.s.dog = null; c.restore();
     },
   });
   for (const e of [2, 3, 4, 5]) for (const hc of [0, 1]) bauten.push({

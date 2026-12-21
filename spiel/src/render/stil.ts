@@ -33,6 +33,11 @@ export const STIL = {
   schatten: 0.22,        // Grunddeckkraft der Schatten
 };
 
+/** Zusätzliche Vergrößerung kleiner Arten, damit man sie am Handy unterscheiden kann. */
+export const KLEIN: Record<string, number> = {
+  fuchs: 1.25, marder: 1.3, waschbaer: 1.3, marderhund: 1.3, hase: 1.25, taube: 1.35, biber: 1.2, fasan: 1.15,
+};
+
 /** Fester Pseudozufall je Kachel/Objekt (0..1), damit Details nicht flackern. */
 export function hash(x: number, y: number, k = 0) {
   let h = (x * 374761393 + y * 668265263 + k * 2147483647) | 0;

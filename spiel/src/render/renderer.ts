@@ -5,7 +5,7 @@ import type { Animal } from '../core/types';
 import { TH, TW, cam, iso, onScreen, view } from './camera';
 import { hint } from './hints';
 import {
-  drawAnimal, drawCamp, drawCarcass, drawDog, drawHofHouses, drawHunter, drawKirrung, drawStand, drawTrap, drawTree,
+  drawAnimal, drawCamp, drawCarcass, drawDog, drawGarden, drawHofHouses, drawHunter, drawKirrung, drawStand, drawTrap, drawTree,
   drawVillageHouse, drawYard, el, ln, poly, setContext, updateSun,
 } from './sprites';
 import { PAL, hash } from './stil';
@@ -173,6 +173,7 @@ export function render(now: number) {
   if (s.ep >= 2) {
     objs.push([CAMP.x + CAMP.y, () => drawYard(now)]);
     objs.push([30.6, () => drawHofHouses(now)]);
+    objs.push([27.1, () => drawGarden()]);
     for (const hs of houses) objs.push([hs.x + hs.w + hs.y + hs.d, () => drawVillageHouse(hs, now)]);
   } else objs.push([CAMP.x + CAMP.y, () => drawCamp(now)]);
   for (const t of s.traps) objs.push([t.x + t.y, () => drawTrap(t, now)]);
