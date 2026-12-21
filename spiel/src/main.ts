@@ -1,4 +1,9 @@
 // Einstieg: Spielstand laden, Darstellung und Oberfläche verbinden, Spielschleife starten.
+// Schriften liegen im Projekt (keine Abrufe von fremden Servern), Lizenz: SIL Open Font License
+import '@fontsource/alegreya-sans/latin-400.css';
+import '@fontsource/alegreya-sans/latin-500.css';
+import '@fontsource/alegreya-sans/latin-700.css';
+import '@fontsource/alegreya-sc/latin-700.css';
 import './style.css';
 import { E, G, on } from './core/game';
 import { buildMap } from './core/map';

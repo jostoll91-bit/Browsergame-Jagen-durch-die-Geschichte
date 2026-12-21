@@ -171,6 +171,7 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 - **Engine später:** Sobald echte Grafiken (Sprites, Animationen) kommen, wird die Darstellung gegen Phaser (oder PixiJS) getauscht. Die Spiellogik bleibt dabei unverändert.
 - **Veröffentlichung:** GitHub Actions baut und testet bei jedem Push und veröffentlicht auf GitHub Pages.
 - **Karte:** Eine feste Heimatkarte, je Epoche verwandelt (derzeit im Code erzeugt; später ggf. Tiled-Editor mit Ebenen pro Epoche).
+- **Schriften und Medien liegen im Projekt** (keine Abrufe von Google oder anderen Servern).
 - **Spieldaten datengetrieben:** Tiere, Waffen, Transportmittel, Techs, Rezepte in JSON-Dateien → Balancing ohne Code-Änderungen.
 - **Eigener Look:** Erst Platzhalter. Parallel einen kurzen Stil-Leitfaden festlegen (Farbpalette, Kachelgröße, Lichtrichtung, Detailgrad). Sprites dann selbst zeichnen (z. B. in Aseprite), mit Bildgeneratoren außerhalb von Claude vorentwerfen und nachbearbeiten oder in Auftrag geben. Claude hilft beim Leitfaden und beim Einbauen, zeichnet aber keine fertigen Sprites in Anno-Qualität.
 
@@ -196,6 +197,9 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 | Mittelalter-Ausbau | Aufträge mit Geldbonus (in allen Epochen), Ansitzleiter, Lockrufe – umgesetzt |
 | Epochen 3–5 | Umgesetzt: laute Feuerwaffen, Kühlung, wählbarer Transport, geschützte Arten, Nachtjagd, Kirrung |
 | Spielende | Letzte Epoche erreichen (Bestzeit) und Meisterjäger werden; danach offenes Weiterspielen |
+| Projektziel | Version 1.0 mit messbaren Kriterien Z1–Z10, siehe [projektplan.md](projektplan.md) |
+| Bestenliste | Nur lokal im Browser, ohne Server; als Datei exportier- und importierbar |
+| Veröffentlichung | Kein Ziel – muss aber jederzeit möglich sein: nur Fremdelemente mit passender Lizenz, Liste in [lizenzen.md](lizenzen.md), keine Abrufe von fremden Servern |
 
 ## 12. Offene Fragen
 

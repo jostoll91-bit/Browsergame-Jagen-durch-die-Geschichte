@@ -34,6 +34,18 @@ Browserspiel „Jagen durch die Geschichte“: isometrisches Jagd- und Wirtschaf
 - `prototyp/index.html`: eingefrorener Prototyp, nur noch zum Vergleich. Nicht mehr ändern.
 - `.github/workflows/pages.yml`: testet, baut und veröffentlicht auf GitHub Pages.
 
+## Projektziel
+
+Version 1.0 ist erreicht, wenn die Kriterien Z1–Z10 in `docs/projektplan.md` erfüllt sind. Neue Arbeit sollte auf eines dieser Kriterien einzahlen; Ideen darüber hinaus erst nach Rücksprache.
+
+## Fremdelemente (wichtig)
+
+- Veröffentlichung ist kein Ziel, muss aber jederzeit möglich sein.
+- Nur Material mit CC0, CC BY, MIT, Apache-2.0, BSD oder SIL OFL; nichts mit NC/ND, ohne Lizenz oder aus anderen Spielen.
+- Jedes Fremdelement vorher in `docs/lizenzen.md` eintragen (Quelle, Urheber, Lizenz, Datum).
+- Keine Abrufe von fremden Servern im Spiel (Schriften, Bibliotheken, Bilder liegen im Projekt).
+- Bestenliste nur lokal im Browser, kein Server.
+
 ## Arbeitsweise
 
 - Kleine, spielbare Schritte; nach jeder Änderung müssen `npm test` und `npm run build` (in `spiel/`) durchlaufen und das Spiel im Browser starten.

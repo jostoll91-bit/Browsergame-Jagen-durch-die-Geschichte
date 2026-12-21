@@ -1,51 +1,76 @@
 # Projektplan
 
-Stand: 21.12.2026 (aktualisiert nach dem ersten Test)
+Stand: 21.12.2026
 
 Grundsatz: in kleinen, spielbaren Schritten vorgehen. Jede Phase endet mit etwas, das man im Browser ausprobieren kann.
 
-| Phase | Inhalt | Ergebnis | Status |
+## Projektziel: Version 1.0
+
+Das Projekt ist fertig, wenn alle Punkte erfüllt sind. Eine Veröffentlichung gehört ausdrücklich **nicht** zum Ziel – sie muss aber jederzeit möglich sein (siehe „Regeln für Fremdelemente“).
+
+| Nr. | Kriterium | Woran wir es messen |
+|---|---|---|
+| Z1 | Ein komplettes Spiel von der Steinzeit bis „Heute“ ist ohne Testmodus spielbar. | Ein vollständiger Durchlauf von dir, ohne Abbruch durch Fehler oder Sackgassen. |
+| Z2 | Ein Durchlauf bis zur letzten Epoche dauert 60–90 Spieltage, jede Epoche 10–20 Spieltage. | Simulation (Bot-Jäger, viele Durchläufe) und dein eigener Durchlauf liegen in diesem Bereich. |
+| Z3 | Keine Technologie ist nutzlos. | In der Simulation oder beim Testen wird jede Technologie mindestens einmal sinnvoll gekauft. |
+| Z4 | Neue Spieler kommen ohne Hilfe zum ersten Erfolg. | Geführter erster Tag; eine Person, die das Spiel nicht kennt, erlegt und verkauft am ersten Tag ein Stück Wild. |
+| Z5 | Spielbar mit Maus und auf Tablet/Handy. | Alle Aktionen gehen per Touch; nichts überlappt bei 390 px Breite. |
+| Z6 | Sound: Hintergrund je Epoche und die wichtigsten Effekte. | Ambiente für 5 Epochen und 4 Jahreszeiten, Schuss/Bogen, mindestens 6 Tierlaute, Hund, Erfolgsklang; abschaltbar. |
+| Z7 | Einheitlicher eigener Grafikstil, keine Platzhaltergrafik mehr. | Stil-Leitfaden liegt vor; alle Tiere, Jäger, Gebäude, Fahrzeuge und Gelände in diesem Stil. |
+| Z8 | Lokale Bestenliste ohne Server. | Liste der eigenen Durchläufe (Name, Tage bis „Heute“, Tage bis Meisterjäger, Datum), nur im Browser; Spielstand und Bestenliste als Datei exportier- und importierbar. |
+| Z9 | Stabil. | Alle Tests grün; keine offenen Fehler-Issues der Stufe „hoch“; läuft in aktuellem Chrome, Firefox und Safari. |
+| Z10 | Rechtlich sauber. | Jedes Fremdelement steht mit Lizenz in [lizenzen.md](lizenzen.md); keine Inhalte, die eine Veröffentlichung verhindern würden. |
+
+Die Zahlen in Z2 sind ein Vorschlag und werden nach der ersten Simulation festgezurrt.
+
+## Fahrplan
+
+| Phase | Inhalt | Ziel-Bezug | Status |
 |---|---|---|---|
-| 0 | Konzept, Steinzeit-Prototyp als einzelne HTML-Datei | `docs/konzept.md`, `prototyp/index.html` | erledigt |
-| 1 | Prototyp testen, Balancing-Notizen sammeln | Liste mit Änderungen (Issues) | Steinzeit getestet, Reichweiten angepasst |
-| 1b | Mittelalter im Prototyp: Bogen, Pfeile, Hund, Wölfe, Bären, neue Tiere, Hof/Weg/Brücke, Gerberei, Handkarren, Packpferd | spielbare zweite Epoche | erledigt, wird getestet |
-| 2 | Neues Projekt `spiel/`: Vite + TypeScript (ohne Engine), Spieldaten als JSON, Logik getrennt und getestet, automatische Veröffentlichung | Steinzeit und Mittelalter laufen im neuen Projekt | erledigt |
-| 2b | Aufträge (alle Epochen, mit Geldbonus), Ansitzleiter/Hochsitz, Lockrufe | tieferes Mittelalter | erledigt |
-| 3 | Feinschliff: Jahreszeiten, Meilensteine, Bedienung auf dem Handy | runderes Spiel | offen |
-| 4 | Grafikstil: Stil-Leitfaden (Palette, Kachelgröße, Licht, Detailgrad), erste eigene Sprites | einheitlicher Look für Steinzeit | offen |
-| 5 | Epoche 3 Frühe Neuzeit: laute Feuerwaffen, Munition, Eiskeller, Damwild, Hase, Fasan | dritte Epoche | erledigt |
-| 6 | Epochen 4–5: Eisenbahn, Hochsitz, Mufflon; Heute mit Neozoen, Schutz, Nachtjagd, Kirrung, Meisterjäger | komplettes Spiel | erledigt, wird getestet |
-| 6b | Balancing über alle Epochen nach Tests (Issues) | rundes Spiel | als Nächstes |
-| 7 | Darstellung auf Phaser umstellen, sobald echte Sprites da sind | Grafik-Engine | offen |
+| 0–2 | Konzept, Prototyp, neues Projekt `spiel/` mit Tests und automatischer Veröffentlichung | – | erledigt |
+| 2b | Aufträge mit Geldbonus, Ansitzleiter/Hochsitz, Lockrufe | – | erledigt |
+| 5–6 | Epochen 3–5: Frühe Neuzeit, 19. Jahrhundert, Heute, Meisterjäger | Z1 | erledigt, wird getestet |
+| **A** | **Simulation und Balancing:** Bot-Jäger spielt im Schnelldurchlauf, misst Spieltage je Epoche, Einnahmequellen und Forschungskäufe; danach Werte in den JSON-Dateien anpassen; deine Test-Issues einarbeiten | Z1, Z2, Z3 | als Nächstes |
+| **B** | **Bedienung und Einstieg:** geführter erster Tag, Handy/Tablet (Touch, Knopfleiste, Zoom), Übersichtskarte, mehrere Spielstände mit Export/Import | Z4, Z5, Z8 | offen |
+| **C** | **Lokale Bestenliste:** Durchläufe mit Namen speichern, Rangliste nach Spieltagen, Export/Import | Z8 | offen |
+| **D** | **Sound:** Ambiente je Epoche/Jahreszeit, Effekte, Tierlaute; Lautstärke und Stummschalten | Z6 | offen |
+| **E** | **Mehr Tiefe** (nach Bedarf aus den Tests): Wetter, Tierverhalten nach Tageszeit, Jagdbuch und Trophäenwand, Ereignisse (Treibjagd, Wilderer, Schweinepest), Übergangstexte zwischen den Epochen | Spielspaß | offen |
+| **F** | **Grafik:** Stil-Leitfaden → eine Epoche komplett im neuen Stil → übrige Epochen → Umstieg der Darstellung auf Phaser | Z7 | Leitfaden kann parallel starten |
+| **G** | **Abschluss:** Fehler beheben, Browser-Tests, Lizenzliste prüfen, Version 1.0 | Z9, Z10 | offen |
 
-## Phase 1 – Testen
+Reihenfolge: A → B → C → D, E nach Bedarf; F läuft parallel, sobald der Grafikstil entschieden ist.
 
-Der Prototyp (`prototyp/index.html`) bleibt eingefroren zum Testen und Vergleichen. Weiterentwickelt wird nur noch `spiel/`.
+## Regeln für Fremdelemente
 
+Alles, was nicht von uns selbst stammt (Grafiken, Sounds, Schriften, Code-Bibliotheken, KI-generierte Inhalte), muss eine spätere Veröffentlichung erlauben – auch eine kommerzielle.
 
-Beim Spielen notieren:
+- **Erlaubt:** CC0 / Public Domain, CC BY (mit Namensnennung), MIT, Apache-2.0, BSD, SIL Open Font License; selbst Erstelltes; Auftragsarbeiten mit schriftlicher Nutzungsübertragung.
+- **Nicht erlaubt:** CC BY-NC (nicht kommerziell), CC BY-ND (keine Bearbeitung), „nur für private/redaktionelle Nutzung“, Material ohne klare Lizenz, Grafiken oder Sounds aus anderen Spielen (auch nicht „nachgebaut“).
+- **KI-generierte Inhalte:** nur aus Werkzeugen, deren Nutzungsbedingungen kommerzielle Nutzung erlauben; Werkzeug und Datum werden notiert.
+- **Keine Abrufe von fremden Servern** im fertigen Spiel (z. B. Schriften von Google), damit keine Daten der Spieler weitergegeben werden.
+- **Jedes Fremdelement** wird in [lizenzen.md](lizenzen.md) mit Quelle, Urheber, Lizenz und Datum eingetragen, bevor es ins Repository kommt.
 
-- Was ist zu leicht oder zu schwer (Witterung, Trefferchance, Fluchtverhalten)?
+## Testen
+
+Der Prototyp (`prototyp/index.html`) bleibt eingefroren zum Vergleich. Weiterentwickelt wird nur `spiel/`.
+
+Beim Spielen notieren, am besten als GitHub-Issue (ein Punkt pro Issue):
+
+- Was ist zu leicht oder zu schwer (Witterung, Trefferchance, Fluchtverhalten, Gefahren)?
 - Passen Preise, Forschungskosten und das Tempo bis zum Epochensprung?
-- Wie viele Spieltage dauert die Steinzeit (Ziel festlegen)?
-- Was macht Spaß, was ist langweilig?
+- Wie viele Spieltage hat eine Epoche gedauert?
+- Was macht Spaß, was ist langweilig, was ist unklar?
 
-Notizen am besten als GitHub-Issues anlegen.
-
-## Phase 2 – Technischer Aufbau (umgesetzt)
+## Technischer Aufbau
 
 ```
 spiel/
-  src/data/      tiere.json, waren.json, epochen.json, technologien.json, meilensteine.json
-  src/core/      Spiellogik ohne Browser: Karte, Regeln, Tiere, Jäger, Hund, Wirtschaft, Tage, Spielstand
+  src/data/      tiere, waren, epochen, technologien, transport, lockrufe, meilensteine (JSON)
+  src/core/      Spiellogik ohne Browser: Karte, Regeln, Tiere, Jäger, Hund, Revier, Wirtschaft, Tage, Spielstand
   src/render/    Darstellung (Canvas 2D, Platzhaltergrafik) – später durch Phaser ersetzbar
   src/ui/        Kopfzeile, Seitenleiste, Dialoge, Eingabe
   tests/         Vitest-Tests der Spiellogik
 ```
-
-- Spieldaten in JSON, damit Balancing ohne Code-Änderung geht.
-- Der Spielstand des Prototyps wird beim ersten Start übernommen (Version 1/2 → 3).
-- GitHub Actions: Tests, Build, Veröffentlichung von Startseite, `/spiel/` und `/prototyp/`.
 
 ## Offene Fragen
 
