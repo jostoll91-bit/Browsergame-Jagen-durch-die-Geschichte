@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Jagdspiel – Steinzeit-Prototyp</title>
-<meta name="claude:search" content="Spielbarer Browser-Prototyp eines isometrischen Jagd- und Wirtschaftsspiels im Stil klassischer Aufbauspiele wie Anno 1602. Man steuert einen Steinzeitjäger, wirft Speere auf Rothirsche, Wildschweine, Biber und Gänse, stellt Schlingen, achtet auf den Wind und folgt Blutspuren. Beute wird zerlegt, geräuchert und gegen Muscheln getauscht, dazu Forschung, Jahreszeiten, Meilensteine und Bestzeiten in Spieltagen.">
+<title>Jagdspiel – Prototyp</title>
+<meta name="claude:search" content="Spielbarer Browser-Prototyp eines isometrischen Jagd- und Wirtschaftsspiels im Stil klassischer Aufbauspiele wie Anno 1602. Man jagt in der Steinzeit mit dem Speer und im Mittelalter mit Bogen und Jagdhund Hirsche, Rehe, Wildschweine, Füchse, Marder, Biber, Gänse und Tauben, weicht Wölfen und Bären aus, stellt Fallen, achtet auf den Wind und folgt Blutspuren. Beute wird zerlegt, geräuchert, gegerbt und verkauft, dazu Forschung, Jahreszeiten, Epochensprung und Bestzeiten in Spieltagen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@700&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -31,17 +31,18 @@ h1,h2,h3{font-family:"Alegreya SC",Georgia,serif;line-height:1.05;margin:0}
 #hWind{width:22px;height:22px;vertical-align:-6px;fill:var(--hud);transition:transform .6s}
 #hClock{display:inline-block;width:72px;height:6px;background:#ffffff22;border-radius:3px;vertical-align:2px;overflow:hidden}
 #hClock i{display:block;height:100%;background:#e8a54a}
-main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
 </style>
 <div id="app">
 <header id="hud">
-  <h1>Jagdspiel <small>Steinzeit · Prototyp</small></h1>
+  <h1>Jagdspiel <small id="hEp">Steinzeit · Prototyp</small></h1>
   <div class="st">
     <span><b id="hDay">Tag 1</b> · <span id="hSeason">Frühling</span></span>
     <span><span id="hTime">06:00</span> <span id="hClock"><i></i></span></span>
     <span title="Windrichtung"><svg id="hWind" viewBox="-12 -12 24 24" aria-hidden="true"><path d="M0-11 L7 6 L0 2 L-7 6Z"/></svg> <span id="hWindT">Wind</span></span>
-    <span>Muscheln <b id="hMu">0</b></span>
+    <span><span id="hCur">Muscheln</span> <b id="hMu">0</b></span>
     <span>Wissen <b id="hWi">0</b></span>
+    <span id="hArr" hidden>Pfeile <b id="hArrN">0</b></span>
     <span>Last <b id="hLoad">0/4</b></span>
   </div>
 </header>
@@ -52,18 +53,20 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 #tools{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:6px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:calc(100% - 20px)}
 #tools button,.btn{min-height:44px;padding:6px 14px;border:2px solid #1c130b;border-radius:8px;background:#5b4029;color:var(--hud);font-weight:700;box-shadow:inset 0 2px 0 #ffffff22,0 2px 0 #00000055}
 #tools button[aria-pressed=true]{background:var(--acc)}
+#tools button[hidden]{display:none}
 #tools button kbd{font:500 12px "Alegreya Sans";opacity:.7;margin-left:4px}
-#log{position:absolute;left:12px;top:12px;display:grid;gap:4px;max-width:min(420px,70%);pointer-events:none}
+#log{position:absolute;left:12px;top:12px;display:grid;gap:4px;max-width:min(440px,70%);pointer-events:none}
 #log div{background:#1c130bcc;color:var(--hud);padding:4px 10px;border-radius:6px;font-size:14px;border-left:4px solid #8a7457}
 #log div.w{border-color:var(--acc)}#log div.g{border-color:#e8a54a}
 #tip{position:absolute;pointer-events:none;background:#1c130be6;color:var(--hud);padding:4px 9px;border-radius:6px;font-size:14px;display:none;white-space:nowrap}
 #ph{position:absolute;right:10px;top:10px;font-size:13px;color:#f3e7ccaa;pointer-events:none}
 #ov{position:absolute;inset:0;background:#0d0906aa;display:grid;place-items:center;padding:16px}
 #ov[hidden]{display:none}
-#ovc{background:var(--parch);color:var(--ink);max-width:520px;width:100%;max-height:100%;overflow:auto;padding:22px 24px;border-radius:12px;border:3px solid #1c130b;box-shadow:0 10px 40px #000a}
+#ovc{background:var(--parch);color:var(--ink);max-width:560px;width:100%;max-height:100%;overflow:auto;padding:22px 24px;border-radius:12px;border:3px solid #1c130b;box-shadow:0 10px 40px #000a}
 #ovc h2{font-size:34px;margin-bottom:10px}
 #ovc ul{padding-left:20px;margin:8px 0 14px}#ovc li{margin:3px 0}
 #ovc .big{font:700 44px "Alegreya SC",serif;color:var(--acc)}
+#ovc .warn{color:var(--acc);font-weight:700}
 </style>
 <div id="stage">
   <canvas id="cv" aria-label="Spielkarte"></canvas>
@@ -73,6 +76,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
   <div id="tools">
     <button id="bP" data-a="pirsch" aria-pressed="false">Pirschen<kbd>P</kbd></button>
     <button id="bT" data-a="trap">Schlinge 0/2<kbd>T</kbd></button>
+    <button id="bH" data-a="dog" hidden>Hund schnallen<kbd>H</kbd></button>
     <button id="bF" data-a="speed">Tempo 1×<kbd>F</kbd></button>
     <button data-a="center">Zum Jäger<kbd>␣</kbd></button>
     <button data-a="end">Tag beenden<kbd>N</kbd></button>
@@ -87,6 +91,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 #tabs button[aria-selected=true]{color:var(--ink);border-color:var(--acc)}
 #pbody{overflow:auto;padding:14px 16px 24px}
 #pbody h3{font-size:19px;margin:16px 0 6px}#pbody h3:first-child{margin-top:0}
+#pbody h4{font:700 14px "Alegreya Sans";color:var(--mute);margin:14px 0 2px}
 .mute{color:var(--mute);font-size:14px;margin:2px 0}
 .row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
 .row>span:first-child{flex:1}
@@ -96,11 +101,11 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 .sm:disabled,.btn:disabled{opacity:.4;cursor:default}
 .tech{border:2px solid var(--line);border-radius:8px;padding:9px 11px;margin:8px 0}
 .tech.done{opacity:.6}
-.tech h4{margin:0;font-size:16px;display:flex;gap:8px;align-items:center}
+.tech h4{margin:0;font-size:16px;display:flex;gap:8px;align-items:center;color:var(--ink)}
 .tech p{margin:3px 0 7px;font-size:14px}
 .key{font:700 11px "Alegreya Sans";background:var(--acc);color:#fff;border-radius:4px;padding:1px 6px}
 .cost{font-size:14px;color:var(--mute);margin-right:auto}
-.tf{display:flex;align-items:center;gap:8px}
+.tf{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ep{background:var(--wood);color:var(--hud);border-radius:10px;padding:12px 14px;margin-top:16px}
 .ep h3{color:var(--hud)}
 .ep .ok{color:#e8a54a}
@@ -119,38 +124,70 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 330px;min-height:0}
 <script>
 {
 const $=id=>document.getElementById(id);
-const W=40,H=40,TW=64,TH=32,MPS=5,CAMP={x:16.5,y:16.5};
+const W=40,H=40,TW=64,TH=32,MPS=5,CAMP={x:16.5,y:16.5},SAVE_V=2;
 const SEAS=['Frühling','Sommer','Herbst','Winter'],SLEN=7;
-const GRAS=0,WIESE=1,WALD=2,WASSER=3,SAND=4;
+const GRAS=0,WIESE=1,WALD=2,WASSER=3,SAND=4,FURT=5,WEG=6,ACKER=7,BRUECKE=8;
+
+/* ---------- Spieldaten (Balancing) ---------- */
+// hab: Lebensraum · w: Traglast · walk/flee: Felder pro Sekunde · scent/sight: Felder · herd: Gruppengröße
 const SP={
-  hirsch:{n:'Rothirsch',w:6,walk:.6,flee:4.4,scent:9,sight:6,herd:[2,3],col:'#8a5432'},
-  schwein:{n:'Wildschwein',w:4,walk:.5,flee:3.6,scent:8,sight:3.5,herd:[2,3],col:'#4b3b31'},
-  biber:{n:'Biber',w:2,walk:.35,flee:1.8,scent:4,sight:3,herd:[1,1],col:'#6e4a2a',small:1},
-  gans:{n:'Graugans',w:1,walk:.4,flee:5,scent:3,sight:7,herd:[3,4],col:'#a9a597',small:1}
+  hirsch:{n:'Rothirsch',w:6,walk:.6,flee:4.4,scent:9,sight:6,herd:[2,3],col:'#8a5432',hab:'land'},
+  reh:{n:'Reh',w:3,walk:.7,flee:4.8,scent:7,sight:6.5,herd:[1,2],col:'#a06c3c',hab:'land'},
+  schwein:{n:'Wildschwein',w:4,walk:.5,flee:3.6,scent:8,sight:3.5,herd:[2,3],col:'#4b3b31',hab:'land'},
+  biber:{n:'Biber',w:2,walk:.35,flee:1.8,scent:4,sight:3,herd:[1,1],col:'#6e4a2a',small:1,hab:'biber'},
+  fuchs:{n:'Fuchs',w:1,walk:.8,flee:4,scent:6,sight:5,herd:[1,1],col:'#c4622a',small:1,box:1,hab:'land'},
+  marder:{n:'Baummarder',w:1,walk:.9,flee:3.6,scent:5,sight:6,herd:[1,1],col:'#5a3a22',small:1,box:1,hab:'wald'},
+  gans:{n:'Graugans',w:1,walk:.4,flee:5,scent:3,sight:7,herd:[3,4],col:'#a9a597',small:1,bird:1,hab:'gans'},
+  taube:{n:'Ringeltaube',w:1,walk:.4,flee:5.5,scent:2,sight:7,herd:[4,6],col:'#8d93a0',small:1,bird:1,hab:'feld'},
+  wolf:{n:'Wolf',w:4,walk:.7,flee:4.6,scent:12,sight:7,herd:[3,3],col:'#7b776e',pred:1,hp:1,hab:'wolf'},
+  baer:{n:'Braunbär',w:10,walk:.45,flee:3.9,scent:10,sight:5,herd:[1,1],col:'#5b3d26',pred:1,hp:4,hab:'baer'}
 };
-const YIELD={hirsch:{fleisch:5,fell:1},schwein:{fleisch:4,fell:1},biber:{fleisch:1,pelz:1},gans:{fleisch:1,federn:3}};
-const GOODS={fleisch:['Frisches Fleisch',2],rauch:['Räucherfleisch',5],fell:['Fell',5],pelz:['Biberpelz',9],geweih:['Geweih',7],federn:['Federn',1]};
-const TECH=[
-  {id:'schlitten',n:'Schlitten',d:'Traglast 4 → 10, ein Hirsch passt drauf. Im Winter gleitet er.',m:15,w:2},
-  {id:'spitze',n:'Feuersteinspitze',d:'+10 % Trefferchance, Treffer sind öfter sofort tödlich.',m:20,w:4,key:1},
-  {id:'klinge',n:'Feuersteinklinge',d:'Zerlegen 40 % schneller.',m:20,w:3},
-  {id:'schlingen',n:'Mehr Schlingen',d:'4 statt 2 Schlingen gleichzeitig.',m:20,w:5},
-  {id:'gestell',n:'Räuchergestell',d:'Zweiter Räucherplatz, Räuchern 30 % schneller.',m:30,w:6},
-  {id:'schleuder',n:'Speerschleuder',d:'Reichweite 4 → 6,5 Felder.',m:40,w:8,key:1},
-  {id:'wind',n:'Windgespür',d:'Tiere wittern dich erst auf 30 % kürzere Distanz.',m:35,w:10},
-  {id:'spuren',n:'Spurenlesen',d:'Blutspuren bleiben 3× länger sichtbar, verletztes Wild verendet schneller.',m:30,w:8,key:1}
-];
-const EPOCH=150;
+const YIELD={hirsch:{fleisch:5,fell:1},reh:{fleisch:3,fell:1},schwein:{fleisch:4,fell:1},biber:{fleisch:1,pelz:1},fuchs:{pelz:1},marder:{edel:1},
+  gans:{fleisch:1,federn:3},taube:{fleisch:1,federn:2},wolf:{wolfsfell:1},baer:{fleisch:8,baerfell:1}};
+const GOODS={
+  fleisch:{n:'Frisches Fleisch',p:[2,3]},rauch:{n:'Räucherfleisch',p:[5,7]},fell:{n:'Fell (Hirsch, Reh, Schwein)',p:[5,6]},
+  leder:{n:'Leder',p:[0,16],ep:2},pelz:{n:'Pelz (Biber, Fuchs)',p:[9,10]},edel:{n:'Marderfell',p:[0,18],ep:2},
+  wolfsfell:{n:'Wolfsfell',p:[0,14],ep:2},baerfell:{n:'Bärenfell',p:[0,35],ep:2},geweih:{n:'Geweih & Gehörn',p:[7,8]},federn:{n:'Federn',p:[1,1]}};
+const EP={
+  1:{n:'Steinzeit',cur:'Muscheln',weapon:'Speer',range:3.5,reload:1.4,hit:0,kill:.5,traps:2,trapN:'Schlinge',cap:4,smoke:1,smokeH:16,cut:1,
+     fauna:{hirsch:5,schwein:5,biber:3,gans:7},next:{n:'Bogenzeit',cost:150,ms:'epoche'}},
+  2:{n:'Mittelalter',cur:'Pfennige',weapon:'Bogen',range:5,reload:1.1,hit:.03,kill:.5,traps:3,trapN:'Falle',cap:10,smoke:2,smokeH:12,cut:.6,arrows:1,
+     fauna:{hirsch:4,reh:5,schwein:4,biber:2,fuchs:2,marder:2,gans:6,taube:8,wolf:3,baer:1},next:{n:'Schwarzpulverzeit',cost:400,ms:'epoche2'}}};
+// Technologien: Zahlenfelder wirken als Bonus (range, hit, kill, traps, smoke: addiert; cut, smokeMul, scent, blood, bleed: multipliziert; cap, reload: Maximum)
+const TECH={1:[
+  {id:'schlitten',n:'Schlitten',d:'Traglast 4 → 10, ein Hirsch passt drauf. Im Winter gleitet er.',m:15,w:2,cap:10},
+  {id:'spitze',n:'Feuersteinspitze',d:'+10 % Trefferchance, Treffer sind öfter sofort tödlich.',m:20,w:4,key:1,hit:.1,kill:.2},
+  {id:'klinge',n:'Feuersteinklinge',d:'Zerlegen 40 % schneller.',m:20,w:3,cut:.6},
+  {id:'schlingen',n:'Mehr Schlingen',d:'4 statt 2 Schlingen gleichzeitig.',m:20,w:5,traps:2},
+  {id:'gestell',n:'Räuchergestell',d:'Zweiter Räucherplatz, Räuchern 30 % schneller.',m:30,w:6,smoke:1,smokeMul:.7},
+  {id:'schleuder',n:'Speerschleuder',d:'Reichweite 3,5 → 4,5 Felder.',m:40,w:8,key:1,range:1},
+  {id:'wind',n:'Windgespür',d:'Tiere wittern dich erst auf 30 % kürzere Distanz.',m:35,w:10,scent:.7},
+  {id:'spuren',n:'Spurenlesen',d:'Blutspuren bleiben 3× länger sichtbar, verletztes Wild verendet schneller.',m:30,w:8,key:1,blood:3,bleed:.5}],
+ 2:[
+  {id:'langbogen',n:'Langbogen',d:'Reichweite 5 → 6 Felder, +5 % Treffer.',m:60,w:10,key:1,range:1,hit:.05},
+  {id:'breitkopf',n:'Breitkopfspitzen',d:'Treffer sind öfter sofort tödlich (+20 %).',m:45,w:8,kill:.2},
+  {id:'armbrust',n:'Armbrust',d:'+0,5 Reichweite, sehr durchschlagskräftig (+25 % tödlich), aber langsames Nachladen.',m:110,w:16,req:'langbogen',range:.5,kill:.25,reload:2.6},
+  {id:'hund',n:'Jagdhund',d:'Begleitet dich, warnt vor Wölfen und Bären, wirft sich bei einem Angriff dazwischen und sucht verletztes Wild (H).',m:80,w:12,key:1},
+  {id:'schweisshund',n:'Schweißhund-Ausbildung',d:'Der Hund stellt verletztes Wild und hält es fest, bis du da bist.',m:60,w:14,req:'hund'},
+  {id:'kastenfalle',n:'Kastenfallen',d:'+2 Fallen; fangen auch Fuchs und Marder.',m:45,w:8,traps:2},
+  {id:'pfeilmacher',n:'Pfeilmacherei',d:'Aus 2 Federn werden 10 statt 5 Pfeile.',m:30,w:5},
+  {id:'raeucherkammer',n:'Räucherkammer',d:'Dritter Räucherplatz, Räuchern 30 % schneller.',m:40,w:6,smoke:1,smokeMul:.7},
+  {id:'gerberei',n:'Gerberei',d:'Gerbgrube am Hof: bis zu 3 Felle werden in 2 Tagen zu Leder.',m:70,w:10,key:1},
+  {id:'handkarren',n:'Handkarren',d:'Traglast 14, flott auf Wegen, mühsam im Wald.',m:50,w:6,cap:14},
+  {id:'packpferd',n:'Packpferd',d:'Traglast 20, überall schneller. Futter 3 Pfennige pro Tag; Wild bemerkt dich etwas leichter.',m:120,w:12,cap:20}]};
 const MS=[
-  {id:'erste',n:'Erste Beute'},{id:'hirsch',n:'Erster Rothirsch'},{id:'nachsuche',n:'Erste erfolgreiche Nachsuche'},
-  {id:'alle',n:'Alle vier Arten erlegt'},{id:'m100',n:'100 Muscheln eingetauscht'},{id:'winter',n:'Ersten Winter überstanden'},
-  {id:'epoche',n:'Epochensprung: Bogenzeit'}];
+  {id:'erste',n:'Erste Beute',ep:1},{id:'hirsch',n:'Erster Rothirsch',ep:1},{id:'nachsuche',n:'Erste erfolgreiche Nachsuche',ep:1},
+  {id:'alle',n:'Alle vier Steinzeit-Arten erlegt',ep:1},{id:'m100',n:'100 Muscheln eingetauscht',ep:1},{id:'winter',n:'Ersten Winter überstanden',ep:1},
+  {id:'epoche',n:'Epochensprung: Bogenzeit',ep:1},
+  {id:'hund',n:'Jagdhund angeschafft',ep:2},{id:'reh',n:'Erstes Reh',ep:2},{id:'leder',n:'Erstes Leder gegerbt',ep:2},
+  {id:'wolf',n:'Ersten Wolf erlegt',ep:2},{id:'baer',n:'Einen Bären erlegt',ep:2},{id:'epoche2',n:'Epochensprung: Schwarzpulverzeit',ep:2}];
 const R=Math.random;
 
 /* ---------- Karte ---------- */
 let seed=1602;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const T=new Uint8Array(W*H),shade=new Float32Array(W*H),dW=new Uint8Array(W*H),cover=new Uint8Array(W*H),trees=[];
+const TB=new Uint8Array(W*H),T=new Uint8Array(W*H),shade=new Float32Array(W*H),dW=new Uint8Array(W*H),cover=new Uint8Array(W*H),blocked=new Uint8Array(W*H),trees=[],houses=[];
 const ix=(x,y)=>y*W+x;
+const isWater=t=>t===WASSER||t===FURT||t===BRUECKE;
 {
   const G=8,g=[];for(let i=0;i<(G+1)*(G+1);i++)g.push(rnd());
   const sm=t=>t*t*(3-2*t);
@@ -159,246 +196,378 @@ const ix=(x,y)=>y*W+x;
     const n=vn(x,y)*.8+rnd()*.2;
     let t=n>.56?WALD:n<.33?WIESE:GRAS;
     const rx=29+3.5*Math.sin(y*.22)+1.5*Math.sin(y*.61+1);
-    if(Math.abs(x+.5-rx)<1.3)t=WASSER;
+    if(Math.abs(x+.5-rx)<1.3)t=(y===8||y===31)?FURT:WASSER;
     if(Math.hypot(x+.5-9,y+.5-30)<3.6)t=WASSER;
     if(Math.hypot(x+.5-CAMP.x,y+.5-CAMP.y)<3.2&&t!==WASSER)t=GRAS;
-    T[ix(x,y)]=t;shade[ix(x,y)]=rnd()*.1-.05;
+    TB[ix(x,y)]=t;shade[ix(x,y)]=rnd()*.1-.05;
   }
-  dW.fill(255);const q=[];for(let i=0;i<W*H;i++)if(T[i]===WASSER){dW[i]=0;q.push(i)}
+  dW.fill(255);const q=[];for(let i=0;i<W*H;i++)if(isWater(TB[i])){dW[i]=0;q.push(i)}
   while(q.length){const i=q.shift(),x=i%W,y=i/W|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=W||ny>=H)continue;const j=ix(nx,ny);if(dW[j]>dW[i]+1){dW[j]=dW[i]+1;q.push(j)}}}
-  for(let i=0;i<W*H;i++)if(T[i]!==WASSER&&dW[i]===1&&rnd()<.55)T[i]=SAND;
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=T[ix(x,y)],far=Math.hypot(x+.5-CAMP.x,y+.5-CAMP.y)>3.3;
+  for(let i=0;i<W*H;i++)if(!isWater(TB[i])&&dW[i]===1&&rnd()<.55)TB[i]=SAND;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const t=TB[ix(x,y)],far=Math.hypot(x+.5-CAMP.x,y+.5-CAMP.y)>3.3;
     if(t===WALD){const k=1+(rnd()<.5);for(let j=0;j<k;j++)trees.push({x:x+.2+rnd()*.6,y:y+.2+rnd()*.6,c:rnd()<.55,s:.8+rnd()*.45})}
     else if((t===GRAS||t===WIESE)&&far&&rnd()<.045)trees.push({x:x+.5,y:y+.5,c:rnd()<.3,s:.8+rnd()*.4});
     else if((t===GRAS||t===WIESE)&&far&&rnd()<.07)trees.push({x:x+.3+rnd()*.4,y:y+.3+rnd()*.4,b:1,s:.8+rnd()*.4});
   }
-  for(const t of trees)cover[ix(t.x|0,t.y|0)]=1;
 }
+const roadX=y=>16+Math.round(Math.sin(y*.35)*1.2);
+// Heimatkarte je Epoche: Gelände bleibt, Bewuchs, Wege und Gebäude wechseln
+function buildMap(ep){T.set(TB);blocked.fill(0);houses.length=0;
+  if(ep>=2){
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=ix(x,y);
+      if(Math.hypot(x+.5-11,y+.5-12)<4.3&&!isWater(T[i]))T[i]=ACKER;}
+    for(let y=18;y<H;y++){const x=roadX(y);if(!isWater(T[ix(x,y)]))T[ix(x,y)]=WEG}
+    for(let x=18;x<W;x++){const i=ix(x,17);T[i]=isWater(T[i])?BRUECKE:WEG}
+    for(const[hx,hy,c]of[[13.5,35.5,0],[19.5,34.5,1],[19.5,37.5,0],[13.2,38.4,1],[21.6,36.2,1]]){houses.push({x:hx-.5,y:hy-.5,w:1,d:1,c});const i=ix(hx|0,hy|0);if(T[i]!==WEG){blocked[i]=1;T[i]=GRAS}}
+  }
+  for(const t of trees){const i=ix(t.x|0,t.y|0),tt=T[i];
+    t.gone=ep>=2&&(tt===ACKER||tt===WEG||tt===BRUECKE||blocked[i]||Math.hypot(t.x-CAMP.x,t.y-CAMP.y)<5||(TB[i]===WALD&&Math.hypot(t.x-CAMP.x,t.y-CAMP.y)<8&&(i%3===0)))}
+  cover.fill(0);for(const t of trees)if(!t.gone)cover[ix(t.x|0,t.y|0)]=1}
 const tile=(x,y)=>(x<0||y<0||x>=W||y>=H)?-1:T[ix(x|0,y|0)];
-const land=(x,y)=>{const t=tile(x,y);return t>=0&&t!==WASSER};
+const land=(x,y)=>{const t=tile(x,y);return t>=0&&t!==WASSER&&!blocked[ix(x|0,y|0)]};
 const dw=(x,y)=>dW[ix(x|0,y|0)];
-const okFor=(sp,x,y)=>{if(x<.5||y<.5||x>W-.5||y>H-.5)return false;const t=tile(x,y);
-  if(sp==='biber')return dw(x,y)<=2;
-  if(sp==='gans')return t===WASSER||(dw(x,y)<=4&&t!==WALD);
-  return t!==WASSER};
-const passFor=(sp,x,y)=>{if(x<.2||y<.2||x>W-.2||y>H-.2)return false;const t=tile(x,y);return t!==WASSER||sp==='biber'||sp==='gans'};
+const nearHof=(x,y,r)=>Math.hypot(x-CAMP.x,y-CAMP.y)<r;
+const okFor=(sp,x,y)=>{if(x<.5||y<.5||x>W-.5||y>H-.5)return false;const i=ix(x|0,y|0),t=T[i];if(blocked[i])return false;
+  switch(SP[sp].hab){
+    case'biber':return dw(x,y)<=2&&t!==WEG&&t!==BRUECKE;
+    case'gans':return t===WASSER||(dw(x,y)<=4&&t!==WALD&&t!==WEG);
+    case'feld':return(t===ACKER||t===WIESE||t===GRAS)&&!nearHof(x,y,3.5);
+    case'wald':return t===WALD;
+    case'wolf':return t!==WASSER&&t!==WEG&&!nearHof(x,y,10);
+    case'baer':return(t===WALD||dw(x,y)<=2)&&t!==WASSER&&t!==WEG&&!nearHof(x,y,11);
+    default:return t!==WASSER&&t!==BRUECKE&&!nearHof(x,y,4)}};
+const passFor=(sp,x,y)=>{if(x<.2||y<.2||x>W-.2||y>H-.2)return false;const i=ix(x|0,y|0),t=T[i];if(blocked[i])return false;return t!==WASSER||sp==='biber'||sp==='gans'};
 
 /* ---------- Zustand ---------- */
-let S=null,dirty=1,paused=false,spear=null,acc=0,lastPan=0;
+let S=null,dirty=1,paused=false,shot=null,acc=0,lastPan=0,ended=false;
 const parts=[],flakes=[],logs=[];
-function newState(){return{v:1,day:1,tm:360,speed:1,mu:10,wi:0,nid:1,
+function newState(){return{v:SAVE_V,ep:1,day:1,tm:360,speed:1,mu:10,wi:0,nid:1,arrows:0,dog:null,
   h:{x:CAMP.x+1.2,y:CAMP.y+.9,path:[],fx:1,cd:0,hunt:0,goal:null,moving:0},
-  pirsch:0,carry:[],an:[],carc:[],blood:[],traps:[],queue:[],smoke:[],
-  inv:{fleisch:[],rauch:0,fell:0,pelz:0,geweih:0,federn:0},
-  tech:{},ms:{},killed:{},herds:{},wind:{a:0,s:.5},trapClock:0,earned:0,today:{k:0,s:0,v:0},help:1,done:0,warn:0}}
+  pirsch:0,carry:[],an:[],carc:[],blood:[],traps:[],queue:[],smoke:[],tan:[],craft:[],
+  inv:{fleisch:[],rauch:0,fell:0,leder:0,pelz:0,edel:0,wolfsfell:0,baerfell:0,geweih:0,federn:0},
+  tech:{},ms:{},killed:{},herds:{},wind:{a:0,s:.5},trapClock:0,earned:0,today:{k:0,s:0,v:0},help:1,done:0,warn:0,test:0}}
+function migrate(s){if(!s||!s.v)return null;
+  if(s.v===1){const n=newState();for(const k in n)if(s[k]===undefined)s[k]=n[k];for(const k in n.inv)if(s.inv[k]===undefined)s.inv[k]=0;
+    s.ep=1;s.v=2;if(s.done)s.done=0}
+  return s.v===SAVE_V?s:null}
+const E=()=>EP[S.ep];
+const curN=()=>E().cur;
 const season=()=>Math.floor((S.day-1)/SLEN)%4;
 const dayStart=()=>season()===3?420:360,dayEnd=()=>season()===3?1080:1200;
 const abs=()=>S.day*1440+S.tm;
 const has=k=>!!S.tech[k];
-const cap=()=>has('schlitten')?10:4;
+const actT=()=>TECH[S.ep].filter(t=>S.tech[t.id]);
+const sum=(k,b)=>actT().reduce((v,t)=>v+(t[k]||0),b);
+const mul=k=>actT().reduce((v,t)=>v*(t[k]||1),1);
+const mx=(k,b)=>actT().reduce((v,t)=>Math.max(v,t[k]||0),b);
+const range=()=>sum('range',E().range),hitB=()=>sum('hit',E().hit),killP=()=>sum('kill',E().kill),reload=()=>mx('reload',E().reload);
+const cap=()=>mx('cap',E().cap),maxTraps=()=>sum('traps',E().traps),cutMul=()=>E().cut*mul('cut');
+const smokeSlots=()=>sum('smoke',E().smoke),smokeDur=()=>E().smokeH*60*mul('smokeMul');
+const scentMul=()=>mul('scent'),bloodLife=()=>6*60*mul('blood')*(season()===3?1.5:1),bleedMul=()=>mul('bleed');
+const transport=()=>S.ep>=2&&has('packpferd')?'pferd':S.ep>=2&&has('handkarren')?'karren':cap()>=10?'schlitten':'tragen';
+const TRN={pferd:'Packpferd',karren:'Handkarren',schlitten:'Schlitten',tragen:'zu Fuß'};
 const load=()=>S.carry.reduce((s,c)=>s+SP[c.sp].w,0);
-const range=()=>has('schleuder')?6.5:4;
-const maxTraps=()=>has('schlingen')?4:2;
+const price=k=>GOODS[k].p[S.ep-1];
 const spoilF=()=>[48,30,48,96][season()]*60,spoilC=()=>(season()===3?40:20)*60;
 const hhmm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(Math.floor(m%60)).padStart(2,'0');
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 function newWind(){S.wind={a:R()*Math.PI*2,s:.25+R()*.75}}
-function log(t,c=''){logs.unshift({t,c,ts:performance.now()});if(logs.length>5)logs.pop();drawLog()}
+function log(t,c=''){logs.unshift({t,c});if(logs.length>5)logs.pop();drawLog()}
 function drawLog(){$('log').innerHTML=logs.map(l=>`<div class="${l.c}">${l.t}</div>`).join('')}
 
 /* ---------- Tiere ---------- */
-function spawnDay(){const s=season(),tgt={hirsch:5,schwein:5,biber:3,gans:s===3?0:7};
-  if(s===3)S.an=S.an.filter(a=>a.sp!=='gans');
+function spawnDay(){const s=season(),tgt={...E().fauna};
+  if(s===3){tgt.gans=0;tgt.baer=0;S.an=S.an.filter(a=>a.sp!=='gans'&&a.sp!=='baer')}
   for(const sp in tgt){let have=S.an.filter(a=>a.sp===sp).length,tries=0;
-    while(have<tgt[sp]&&tries++<400){const x=.5+R()*(W-1),y=.5+R()*(H-1);
-      if(!okFor(sp,x,y)||Math.hypot(x-S.h.x,y-S.h.y)<10||Math.hypot(x-CAMP.x,y-CAMP.y)<8)continue;
+    while(have<tgt[sp]&&tries++<500){const x=.5+R()*(W-1),y=.5+R()*(H-1);
+      if(!okFor(sp,x,y)||Math.hypot(x-S.h.x,y-S.h.y)<(SP[sp].pred?13:10)||nearHof(x,y,8))continue;
       const[lo,hi]=SP[sp].herd,n=Math.min(lo+Math.floor(R()*(hi-lo+1)),tgt[sp]-have),hid=S.nid++;S.herds[hid]={x,y};
       for(let k=0;k<n;k++){let ax=x+R()-.5,ay=y+R()-.5;if(!okFor(sp,ax,ay)){ax=x;ay=y}
-        S.an.push({id:S.nid++,sp,x:ax,y:ay,herd:hid,st:'graze',tx:ax,ty:ay,wait:R()*3,fx:R()<.5?1:-1,t:0,dt:R()*.25,m:sp==='hirsch'&&k===0?1:0})}
+        S.an.push({id:S.nid++,sp,x:ax,y:ay,herd:hid,st:SP[sp].pred?'roam':'graze',tx:ax,ty:ay,wait:R()*3,fx:R()<.5?1:-1,t:0,dt:R()*.25,
+          m:(sp==='hirsch'||sp==='reh')&&k===0?1:0,hp:SP[sp].hp||1})}
       have+=n}}
-  const live=new Set(S.an.map(a=>a.herd));for(const k in S.herds)if(!live.has(+k))delete S.herds[k];
-}
+  const live=new Set(S.an.map(a=>a.herd));for(const k in S.herds)if(!live.has(+k))delete S.herds[k]}
 function detect(a){const sp=SP[a.sp],h=S.h,dx=a.x-h.x,dy=a.y-h.y,d=Math.hypot(dx,dy);
   if(d<1.3)return'see';
-  const wx=Math.cos(S.wind.a),wy=Math.sin(S.wind.a),sc=sp.scent*(.4+.6*S.wind.s)*(has('wind')?.7:1);
+  const wx=Math.cos(S.wind.a),wy=Math.sin(S.wind.a),sc=sp.scent*(.4+.6*S.wind.s)*scentMul();
   if(d<sc&&(dx*wx+dy*wy)/d>.55)return'scent';
-  let si=sp.sight*(cover[ix(h.x|0,h.y|0)]?.55:1)*(h.moving?(S.pirsch?.6:1):.45);
+  let si=sp.sight*(cover[ix(h.x|0,h.y|0)]?.55:1)*(h.moving?(S.pirsch?.6:1):.45)*(transport()==='pferd'?1.25:1);
   if(a.sp==='hirsch'&&season()===2)si*=.7;
   return d<si?'see':null}
-function flee(b){b.st='flee';const dx=b.x-S.h.x,dy=b.y-S.h.y,d=Math.hypot(dx,dy)||1;b.vx=dx/d;b.vy=dy/d;b.t=3.5+R()*2.5;if(b.sp==='gans')b.fly=1}
-function alarm(a){for(const b of S.an)if(b.herd===a.herd&&b.st!=='flee')flee(b)}
+function flee(b){b.st='flee';const dx=b.x-S.h.x,dy=b.y-S.h.y,d=Math.hypot(dx,dy)||1;b.vx=dx/d;b.vy=dy/d;b.t=3.5+R()*2.5;if(SP[b.sp].bird)b.fly=1}
+function alarm(a){for(const b of S.an)if(b.herd===a.herd&&b.st!=='flee'&&b.st!=='bayed')flee(b)}
+function packFlee(a){for(const b of S.an)if(b.herd===a.herd){flee(b);b.t=6+R()*3}}
 function removeAn(a){const i=S.an.indexOf(a);if(i>=0)S.an.splice(i,1);if(S.h.hunt===a.id)S.h.hunt=0}
+function settle(a){a.st=SP[a.sp].pred?'roam':'graze';S.herds[a.herd]={x:a.x,y:a.y};a.tx=a.x;a.ty=a.y;a.wait=1}
 function die(a,trail){removeAn(a);let x=a.x,y=a.y;
   if(!land(x,y)){let best=null,bd=9;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const nx=(x|0)+dx,ny=(y|0)+dy;if(land(nx,ny)){const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=[nx+.5,ny+.5]}}}if(best)[x,y]=best}
-  S.carc.push({id:S.nid++,sp:a.sp,x,y,age:0,trail:trail?1:0,m:a.m});
+  S.carc.push({id:S.nid++,sp:a.sp,x,y,age:0,trail:trail?1:0,m:a.m,arrow:a.arrow?1:0});
   const first=!S.killed[a.sp];S.killed[a.sp]=1;S.today.k++;S.wi+=first?4:1;
-  ms('erste');if(a.sp==='hirsch')ms('hirsch');if(Object.keys(S.killed).length===4)ms('alle');dirty=1}
+  if(S.ep===1){ms('erste');if(a.sp==='hirsch')ms('hirsch');if(['hirsch','schwein','biber','gans'].every(k=>S.killed[k]))ms('alle')}
+  else{if(a.sp==='reh')ms('reh');if(a.sp==='wolf')ms('wolf');if(a.sp==='baer')ms('baer')}
+  dirty=1}
+function moveGraze(a,dt){const sp=SP[a.sp];a.wait-=dt;if(a.wait>0)return;
+  const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);
+  if(d<.1){const hd=S.herds[a.herd]||(S.herds[a.herd]={x:a.x,y:a.y});
+    if(R()<.1){hd.x=Math.max(1,Math.min(W-1,hd.x+(R()-.5)*6));hd.y=Math.max(1,Math.min(H-1,hd.y+(R()-.5)*6))}
+    const rr=sp.pred?7:4;for(let k=0;k<12;k++){const tx=hd.x+(R()-.5)*rr,ty=hd.y+(R()-.5)*rr;if(okFor(a.sp,tx,ty)){a.tx=tx;a.ty=ty;break}}
+    a.wait=(sp.pred?.5:1.5)+R()*(sp.pred?2:4);return}
+  const st=Math.min(d,sp.walk*(a.wound?.6:1)*dt),nx=a.x+dx/d*st,ny=a.y+dy/d*st;
+  if(passFor(a.sp,nx,ny)){a.x=nx;a.y=ny}else{a.tx=a.x;a.ty=a.y}
+  a.fx=(dx-dy)>0?1:-1}
+function moveFlee(a,dt){const sp=SP[a.sp];a.t-=dt;const st=sp.flee*(a.wound?.55:1)*dt,nx=a.x+a.vx*st,ny=a.y+a.vy*st;
+  if(a.fly){a.x=nx;a.y=ny;if(a.x<-2||a.y<-2||a.x>W+2||a.y>H+2){removeAn(a);return}
+    if(a.t<=0){if(okFor(a.sp,a.x,a.y)){a.fly=0;settle(a)}else a.t=.6}}
+  else{if(!passFor(a.sp,nx,ny)){const ang=Math.atan2(a.vy,a.vx)+(R()<.5?1:-1)*(.8+R());a.vx=Math.cos(ang);a.vy=Math.sin(ang)}else{a.x=nx;a.y=ny}
+    if(a.t<=0)settle(a)}
+  a.fx=(a.vx-a.vy)>0?1:-1}
+function moveTo(a,tx,ty,v,dt){const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);if(d<.05)return;const st=Math.min(d,v*dt);
+  let nx=a.x+dx/d*st,ny=a.y+dy/d*st;
+  if(!passFor(a.sp,nx,ny)){const ang=Math.atan2(dy,dx)+(a.id%2?1:-1)*1.1;nx=a.x+Math.cos(ang)*st;ny=a.y+Math.sin(ang)*st;if(!passFor(a.sp,nx,ny))return}
+  a.x=nx;a.y=ny;a.fx=(dx-dy)>0?1:-1}
 function updAnimal(a,dt){const sp=SP[a.sp];
   if(a.wound&&abs()>=a.dieAt){die(a,true);return}
+  if(sp.pred){updPred(a,dt);return}
+  if(a.st==='bayed'){const dg=S.dog;if(!dg||dg.st!=='search'||dg.tid!==a.id||dg.hurt)flee(a);else{a.fx=(dg.x-a.x)-(dg.y-a.y)>0?1:-1;return}}
   if(a.st!=='flee'){a.dt-=dt;if(a.dt<=0){a.dt=.25;const r=detect(a);
     if(r==='scent'){alarm(a);if(S.warn<2){S.warn++;log(sp.n+' hat dich gewittert – achte auf den Wind!','w')}}
     else if(r==='see'){if(a.st==='graze'){a.st='alert';a.t=2.5}else if((S.h.moving&&!S.pirsch)||a.t<=0)alarm(a)}
     else if(a.st==='alert'&&a.t<=0)a.st='graze'}}
   if(a.st==='alert'){a.t-=dt;a.fx=(S.h.x-a.x)-(S.h.y-a.y)>0?1:-1;return}
-  let mx=a.x,my=a.y;
-  if(a.st==='flee'){a.t-=dt;const st=sp.flee*(a.wound?.55:1)*dt;const nx=a.x+a.vx*st,ny=a.y+a.vy*st;
-    if(a.fly){a.x=nx;a.y=ny;if(a.x<-2||a.y<-2||a.x>W+2||a.y>H+2){removeAn(a);return}
-      if(a.t<=0){if(okFor('gans',a.x,a.y)){a.fly=0;a.st='graze';S.herds[a.herd]={x:a.x,y:a.y};a.tx=a.x;a.ty=a.y}else a.t=.6}}
-    else{if(!passFor(a.sp,nx,ny)){const ang=Math.atan2(a.vy,a.vx)+(R()<.5?1:-1)*(.8+R());a.vx=Math.cos(ang);a.vy=Math.sin(ang)}else{a.x=nx;a.y=ny}
-      if(a.t<=0){a.st='graze';S.herds[a.herd]={x:a.x,y:a.y};a.tx=a.x;a.ty=a.y;a.wait=1}}
-    a.fx=(a.vx-a.vy)>0?1:-1}
-  else{a.wait-=dt;if(a.wait>0)return;
-    const dx=a.tx-a.x,dy=a.ty-a.y,d=Math.hypot(dx,dy);
-    if(d<.1){const hd=S.herds[a.herd]||(S.herds[a.herd]={x:a.x,y:a.y});
-      if(R()<.1){hd.x=Math.max(1,Math.min(W-1,hd.x+(R()-.5)*6));hd.y=Math.max(1,Math.min(H-1,hd.y+(R()-.5)*6))}
-      for(let k=0;k<12;k++){const tx=hd.x+(R()-.5)*4,ty=hd.y+(R()-.5)*4;if(okFor(a.sp,tx,ty)){a.tx=tx;a.ty=ty;break}}
-      a.wait=1.5+R()*4;return}
-    const st=Math.min(d,sp.walk*(a.wound?.6:1)*dt),nx=a.x+dx/d*st,ny=a.y+dy/d*st;
-    if(passFor(a.sp,nx,ny)){a.x=nx;a.y=ny}else{a.tx=a.x;a.ty=a.y}
-    a.fx=(dx-dy)>0?1:-1}
-  if(a.wound){a.bd=(a.bd||0)+Math.hypot(a.x-mx,a.y-my);if(a.bd>.45){a.bd=0;if(!a.fly)S.blood.push({x:a.x+(R()-.5)*.2,y:a.y+(R()-.5)*.2,age:0})}}
-  if(!a.fly)for(const t of S.traps)if(!t.c&&Math.abs(t.x-a.x)<.45&&Math.abs(t.y-a.y)<.45&&(sp.small||(a.sp==='schwein'&&R()<.005))){
-    t.c={sp:a.sp,age:0,m:a.m};removeAn(a);log(sp.n+' hat sich in einer Schlinge gefangen.','g');dirty=1;return}
-}
+  const mx0=a.x,my0=a.y;
+  if(a.st==='flee')moveFlee(a,dt);else moveGraze(a,dt);
+  if(!S.an.includes(a))return;
+  if(a.wound){a.bd=(a.bd||0)+Math.hypot(a.x-mx0,a.y-my0);if(a.bd>.45){a.bd=0;if(!a.fly)S.blood.push({x:a.x+(R()-.5)*.2,y:a.y+(R()-.5)*.2,age:0})}}
+  if(!a.fly)for(const t of S.traps)if(!t.c&&Math.abs(t.x-a.x)<.45&&Math.abs(t.y-a.y)<.45&&((sp.small&&(!sp.box||has('kastenfalle')))||(a.sp==='schwein'&&R()<.005))){
+    t.c={sp:a.sp,age:0,m:a.m};removeAn(a);log(sp.n+' hat sich in einer '+E().trapN+' gefangen.','g');dirty=1;return}}
+function bold(){return season()===3||S.tm>dayEnd()-240}
+function updPred(a,dt){const sp=SP[a.sp],h=S.h,d=dist(a,h),safe=nearHof(h.x,h.y,4);
+  if(a.st==='flee'){moveFlee(a,dt);return}
+  if(a.st==='charge'){if(d>12||safe){settle(a);return}moveTo(a,h.x,h.y,sp.flee,dt);if(d<.75)attack(a);return}
+  if(a.st==='threat'){a.t-=dt;a.fx=(h.x-a.x)-(h.y-a.y)>0?1:-1;
+    if(a.t<=0){if(d<3.3){a.st='charge';log('Der Bär greift an!','w')}else{settle(a);log('Der Bär lässt von dir ab.')}}return}
+  if(a.st==='stalk'){a.t-=dt;if(safe){settle(a);return}
+    if(d>3)moveTo(a,h.x,h.y,sp.walk*2.2,dt);else a.fx=(h.x-a.x)-(h.y-a.y)>0?1:-1;
+    if(a.t<=0){if(S.dog&&!S.dog.hurt&&R()<.6){packFlee(a);log('Dein Hund verbellt die Wölfe – sie ziehen ab.','g')}
+      else for(const b of S.an)if(b.herd===a.herd&&b.st==='stalk')b.st='charge'}
+    return}
+  a.dt-=dt;if(a.dt<=0){a.dt=.3;
+    if(a.sp==='baer'){if(d<3.2&&!safe){a.st='threat';a.t=2.2;log('Ein Bär richtet sich auf – weich zurück!','w');return}
+      const r=detect(a);if(r&&d>5&&!a.wound&&R()<.5){flee(a)}}
+    else{const r=detect(a);
+      if(r){if(bold()&&!safe){for(const b of S.an)if(b.herd===a.herd&&b.st==='roam'){b.st='stalk';b.t=6+R()*6}
+          if(!S.warnW){S.warnW=1;log('Wölfe schleichen heran – zurück zum Hof oder wehr dich!','w')}return}
+        alarm(a)}
+      if(!a.food){const c=S.carc.find(o=>dist(o,a)<7&&dist(o,h)>5);if(c)a.food=c.id}}}
+  if(a.food){const c=S.carc.find(o=>o.id===a.food);if(!c||dist(c,h)<4){a.food=0;a.eat=0}
+    else{if(dist(a,c)>.5)moveTo(a,c.x,c.y,sp.walk*2,dt);else{a.eat=(a.eat||0)+dt;if(a.eat>12){S.carc.splice(S.carc.indexOf(c),1);a.food=0;a.eat=0;log('Wölfe haben eine liegengelassene Beute gefressen.','w');dirty=1}}}
+    return}
+  moveGraze(a,dt)}
+function attack(a){const dg=S.dog;
+  if(dg&&!dg.hurt){dg.hurt=1;dg.st='follow';packFlee(a);log('Dein Hund wirft sich dazwischen! Er ist verletzt und humpelt heim – du bist in Sicherheit.','w');return}
+  const pen=a.sp==='baer'?12:6;S.mu=Math.max(0,S.mu-pen);const lost=S.carry.length;S.carry=[];packFlee(a);
+  S.injury=`${a.sp==='baer'?'Ein Bär hat':'Die Wölfe haben'} dich verletzt.${lost?' Deine Last ist verloren.':''} Der Bader kostete ${pen} ${curN()}. Der Tag ist für dich vorbei.`;
+  endDay()}
 
-/* ---------- Jäger ---------- */
+/* ---------- Jäger & Hund ---------- */
 function findPath(sx,sy,tx,ty){sx|=0;sy|=0;tx=Math.max(0,Math.min(W-1,Math.floor(tx)));ty=Math.max(0,Math.min(H-1,Math.floor(ty)));
   if(!land(tx,ty)){let best=null,bd=9;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){const x=tx+dx,y=ty+dy;if(land(x,y)){const d=Math.hypot(dx,dy);if(d<bd){bd=d;best=[x,y]}}}if(!best)return null;[tx,ty]=best}
   const N=W*H,g=new Float32Array(N).fill(1e9),f=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),closed=new Uint8Array(N);
   const s=ix(sx,sy),t=ix(tx,ty);g[s]=0;f[s]=Math.hypot(tx-sx,ty-sy);const open=[s];
+  const cost={[WALD]:1.4,[FURT]:2,[WEG]:.8,[BRUECKE]:.8};
   while(open.length){let bi=0;for(let i=1;i<open.length;i++)if(f[open[i]]<f[open[bi]])bi=i;const c=open[bi];open[bi]=open[open.length-1];open.pop();
     if(c===t)break;if(closed[c])continue;closed[c]=1;const cx=c%W,cy=c/W|0;
     for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=cx+dx,ny=cy+dy;if(!land(nx,ny))continue;
       if(dx&&dy&&(!land(cx+dx,cy)||!land(cx,cy+dy)))continue;
-      const n=ix(nx,ny),ng=g[c]+(dx&&dy?1.414:1)*(T[n]===WALD?1.4:1);
-      if(ng<g[n]){g[n]=ng;f[n]=ng+Math.hypot(tx-nx,ty-ny);from[n]=c;open.push(n)}}}
+      const n=ix(nx,ny),ng=g[c]+(dx&&dy?1.414:1)*(cost[T[n]]||1);
+      if(ng<g[n]){g[n]=ng;f[n]=ng+Math.hypot(tx-nx,ty-ny)*.8;from[n]=c;open.push(n)}}}
   if(s!==t&&from[t]<0)return null;
   const p=[];let c=t;while(c!==s&&c>=0){p.push([c%W+.5,(c/W|0)+.5]);c=from[c]}return p.reverse()}
 function goTo(x,y,goal){const p=findPath(S.h.x,S.h.y,x,y);if(!p){log('Dort kommst du nicht hin.');return}S.h.path=p;S.h.goal=goal||null;S.h.hunt=0}
-function throwAt(a){const h=S.h,d=Math.hypot(a.x-h.x,a.y-h.y);h.cd=1.4;h.fx=(a.x-h.x)-(a.y-h.y)>0?1:-1;
-  let p=.88-.45*d/range()+(has('spitze')?.1:0)-(a.st==='flee'?.3:0)-(a.fly?.35:0);p=Math.max(.05,Math.min(.95,p));
-  const hit=R()<p,kill=hit&&(SP[a.sp].small||R()<(has('spitze')?.7:.5));
-  spear={x0:h.x,y0:h.y,x1:a.x+(hit?0:(R()-.5)*1.6),y1:a.y+(hit?0:(R()-.5)*1.6),t:0,id:a.id,hit,kill}}
-function hitChance(a){const d=Math.hypot(a.x-S.h.x,a.y-S.h.y);let p=.88-.45*Math.min(d,range())/range()+(has('spitze')?.1:0)-(a.st==='flee'?.3:0)-(a.fly?.35:0);return Math.round(Math.max(.05,Math.min(.95,p))*100)}
-function resolveSpear(){const a=S.an.find(b=>b.id===spear.id),sp=a&&SP[a.sp];spear=null;if(!a)return;
-  if(spear===null&&!a)return;
-  const s=lastSpear;
-  if(s.kill){die(a,false);log(`Sauberer Treffer: ${sp.n} erlegt.`,'g')}
-  else if(s.hit){a.wound=1;a.dieAt=abs()+(has('spuren')?20:40)+R()*50;alarm(a);log('Getroffen, aber nicht tödlich – folge der Blutspur!','w')}
-  else{alarm(a);log('Daneben!')}}
-let lastSpear=null;
+function hitChance(a){const d=Math.min(dist(a,S.h),range());const p=.88-.45*d/range()+hitB()-(a.st==='flee'||a.st==='charge'?.3:0)-(a.fly?.35:0)+(a.st==='bayed'?.15:0);return Math.max(.05,Math.min(.95,p))}
+function shoot(a){const h=S.h;
+  if(E().arrows){if(S.arrows<=0){log('Keine Pfeile mehr! Schnitze welche aus Federn oder kaufe sie.','w');h.hunt=0;return}S.arrows--}
+  h.cd=reload();h.fx=(a.x-h.x)-(a.y-h.y)>0?1:-1;
+  const hit=R()<hitChance(a),kill=hit&&(SP[a.sp].small||R()<killP());
+  shot={x0:h.x,y0:h.y,x1:a.x+(hit?0:(R()-.5)*1.6),y1:a.y+(hit?0:(R()-.5)*1.6),t:0,id:a.id,hit,kill,arrow:!!E().arrows};dirty=1}
+function resolveShot(s){const a=S.an.find(b=>b.id===s.id);
+  if(s.arrow&&!s.hit&&R()<.5)S.arrows++;
+  if(!a)return;const sp=SP[a.sp];
+  if(sp.pred){
+    if(s.hit){a.hp-=s.kill?2:1;if(s.arrow)a.arrow=1;
+      if(a.hp<=0){die(a,false);log(`${sp.n} erlegt!`,'g');if(a.sp==='wolf')packFlee(a)}
+      else if(a.sp==='baer'){a.st='charge';log('Der Bär ist verletzt und stürmt auf dich zu!','w')}
+      else{packFlee(a);log('Getroffen – das Rudel zieht sich zurück.')}}
+    else{if(a.sp==='baer'&&dist(a,S.h)<5&&a.st!=='charge'){a.st='charge';log('Der Bär stürmt auf dich zu!','w')}else log('Daneben!')}
+    return}
+  if(s.kill){if(s.arrow)a.arrow=1;die(a,false);log(`Sauberer Treffer: ${sp.n} erlegt.`,'g')}
+  else if(s.hit){if(s.arrow)a.arrow=1;if(!a.wound){a.wound=1;a.dieAt=abs()+(40+R()*50)*bleedMul()}if(a.st!=='bayed')alarm(a);
+    log(S.dog&&!S.dog.hurt?'Getroffen, aber nicht tödlich – schnall den Hund (H)!':'Getroffen, aber nicht tödlich – folge der Blutspur!','w')}
+  else{if(a.st!=='bayed')alarm(a);log('Daneben!')}}
 function pickUp(o,fromTrap){const w=SP[o.sp].w;
-  if(load()+w>cap()){log(has('schlitten')?'Zu schwer – bring erst deine Last ins Lager.':'Zu schwer zum Tragen – erforsche den Schlitten.','w');return false}
-  S.carry.push({sp:o.sp,age:o.age,m:o.m});
+  if(load()+w>cap()){log(cap()>=10?'Zu schwer – bring erst deine Last zum Hof.':'Zu schwer zum Tragen – erforsche den Schlitten.','w');return false}
+  S.carry.push({sp:o.sp,age:o.age,m:o.m,arrow:o.arrow});
   if(o.trail){S.wi+=2;ms('nachsuche');log(`Nachsuche erfolgreich: ${SP[o.sp].n} gefunden (+2 Wissen).`,'g')}
-  else if(fromTrap){S.wi+=1;log(`${SP[o.sp].n} aus der Schlinge genommen.`)}
+  else if(fromTrap){S.wi+=1;log(`${SP[o.sp].n} aus der ${E().trapN} genommen.`)}
   dirty=1;return true}
 function updHunter(dt){const h=S.h;h.cd-=dt;
   if(h.hunt){const a=S.an.find(b=>b.id===h.hunt);
     if(!a)h.hunt=0;
-    else{const d=Math.hypot(a.x-h.x,a.y-h.y);
-      if(d<=range()){h.path=[];if(h.cd<=0&&!spear){lastSpear=null;throwAt(a);lastSpear=spear;h.hunt=0}}
+    else{const d=dist(a,h);
+      if(d<=range()){h.path=[];if(h.cd<=0&&!shot){shoot(a);h.hunt=0}}
       else if(d>16){h.hunt=0;h.path=[];log('Das Tier ist zu weit weg.')}
       else{h.rep=(h.rep||0)-dt;if(!h.path.length||h.rep<=0){h.path=findPath(h.x,h.y,a.x,a.y)||[];h.rep=.7}}}}
   h.moving=0;
-  if(h.path.length){const[tx,ty]=h.path[0],dx=tx-h.x,dy=ty-h.y,d=Math.hypot(dx,dy);
-    const l=load(),sled=has('schlitten')&&l>0;
-    let v=2.4*(T[ix(h.x|0,h.y|0)]===WALD?.75:1)*(S.pirsch?.45:1);
-    if(sled)v*=season()===3?1.05:.78;else v*=1-.35*l/cap();
-    if(season()===3&&!sled)v*=.85;
+  if(h.path.length){const[tx,ty]=h.path[0],dx=tx-h.x,dy=ty-h.y,d=Math.hypot(dx,dy),t=T[ix(h.x|0,h.y|0)];
+    const l=load(),tr=transport();
+    let v=2.4*(t===WALD?.75:t===FURT?.5:(t===WEG||t===BRUECKE)?1.25:1)*(S.pirsch?.45:1);
+    if(tr==='pferd')v*=1.15;
+    else if(tr==='karren'&&l>0)v*=t===WALD?.45:(t===WEG||t===BRUECKE)?1.05:.85;
+    else if(tr==='schlitten'&&l>0)v*=season()===3?1.05:.78;
+    else v*=1-.35*l/cap();
+    if(season()===3&&tr!=='schlitten'&&tr!=='pferd')v*=.85;
     const st=Math.min(d,v*dt);if(d>.001){h.x+=dx/d*st;h.y+=dy/d*st;h.fx=(dx-dy)>0?1:-1;h.moving=1}
     if(d-st<.03)h.path.shift()}
   if(h.goal&&!h.path.length){const g=h.goal;h.goal=null;
-    if(g.t==='carc'){const c=S.carc.find(o=>o.id===g.id);if(c&&Math.hypot(c.x-h.x,c.y-h.y)<1.3&&pickUp(c))S.carc.splice(S.carc.indexOf(c),1)}
-    if(g.t==='trap'){const t=S.traps[g.i];if(t&&Math.hypot(t.x-h.x,t.y-h.y)<1.3){
-      if(t.c){if(pickUp(t.c,1))t.c=null}else{S.traps.splice(g.i,1);log('Schlinge abgebaut.')}dirty=1}}}
-  for(const t of S.traps)if(t.c&&Math.hypot(t.x-h.x,t.y-h.y)<.6&&load()+SP[t.c.sp].w<=cap()){if(pickUp(t.c,1))t.c=null}
-  if(S.carry.length&&Math.hypot(h.x-CAMP.x,h.y-CAMP.y)<2.2){
-    for(const c of S.carry)S.queue.push({sp:c.sp,age:c.age,m:c.m,p:0});
-    log(`${S.carry.length===1?'Ein Stück':S.carry.length+' Stück'} Wild zum Zerlegeplatz gebracht.`);S.carry=[];dirty=1}
-}
+    if(g.t==='carc'){const c=S.carc.find(o=>o.id===g.id);if(c&&dist(c,h)<1.3&&pickUp(c))S.carc.splice(S.carc.indexOf(c),1)}
+    if(g.t==='trap'){const t=S.traps[g.i];if(t&&dist(t,h)<1.3){if(t.c){if(pickUp(t.c,1))t.c=null}else{S.traps.splice(g.i,1);log(E().trapN+' abgebaut.')}dirty=1}}}
+  for(const t of S.traps)if(t.c&&dist(t,h)<.6&&load()+SP[t.c.sp].w<=cap()){if(pickUp(t.c,1))t.c=null}
+  if(S.carry.length&&nearHof(h.x,h.y,2.4)){
+    for(const c of S.carry)S.queue.push({sp:c.sp,age:c.age,m:c.m,arrow:c.arrow,p:0});
+    log(`${S.carry.length===1?'Ein Stück':S.carry.length+' Stück'} Wild zum Zerlegeplatz gebracht.`);S.carry=[];dirty=1}}
+function dogCmd(){const dg=S.dog;if(!dg)return;
+  if(dg.hurt){log('Dein Hund ist verletzt und ruht sich heute am Hof aus.');return}
+  if(dg.st==='search'){dg.st='follow';log('Du rufst den Hund zurück.');return}
+  const w=S.an.filter(a=>a.wound&&dist(a,S.h)<30).sort((p,q)=>dist(p,S.h)-dist(q,S.h))[0];
+  const c=!w&&S.carc.filter(o=>o.trail&&dist(o,S.h)<30).sort((p,q)=>dist(p,S.h)-dist(q,S.h))[0];
+  if(w){dg.st='search';dg.tid=w.id;dg.cid=0;log('Der Hund nimmt die Wundfährte auf!')}
+  else if(c){dg.st='search';dg.tid=0;dg.cid=c.id;log('Der Hund nimmt die Fährte auf!')}
+  else log('Der Hund findet keine frische Wundfährte.')}
+function updDog(dt){const dg=S.dog;if(!dg)return;const h=S.h;
+  if(dg.hurt){dg.x=CAMP.x-1.6;dg.y=CAMP.y+1.4;dg.moving=0;return}
+  let tx=h.x-h.fx*.7,ty=h.y+.7,v=Math.max(3,dist(dg,h)*1.6);dg.bark=0;
+  if(dg.st==='search'){const a=dg.tid&&S.an.find(b=>b.id===dg.tid),c=!a&&dg.cid&&S.carc.find(o=>o.id===dg.cid);
+    const tg=a||c;if(!tg){dg.st='follow'}else{tx=tg.x;ty=tg.y;v=5;
+      if(dist(dg,tg)<.9){dg.bark=1;v=a?SP[a.sp].flee*.6:0;
+        if(a&&has('schweisshund')&&a.st!=='bayed'){a.st='bayed';log('Der Hund hat das kranke Stück gestellt – schnell hin!','g')}}
+      for(const b of S.an)if(!SP[b.sp].pred&&b!==a&&b.st!=='flee'&&!b.wound&&dist(b,dg)<2.5)alarm(b)}}
+  const dx=tx-dg.x,dy=ty-dg.y,d=Math.hypot(dx,dy);dg.moving=0;
+  if(d>.25&&v>0){const st=Math.min(d,v*dt);dg.x+=dx/d*st;dg.y+=dy/d*st;dg.fx=(dx-dy)>0?1:-1;dg.moving=1}
+  dg.wt=(dg.wt||0)-dt;if(dg.wt<=0){dg.wt=.5;for(const a of S.an)if(SP[a.sp].pred&&dist(a,h)<10&&!a.warned){a.warned=1;dg.bark=1;log(`Dein Hund knurrt – ${a.sp==='wolf'?'Wölfe':'ein Bär'} in der Nähe!`,'w')}}}
 
 /* ---------- Zeit & Verarbeitung ---------- */
 function yieldOf(q){const y=YIELD[q.sp],bad=q.age>spoilC(),got=[];
-  for(const k in y){if(k==='fleisch'){if(!bad){for(let i=0;i<y[k];i++)S.inv.fleisch.push(q.age);got.push(y[k]+' Fleisch')}}else{S.inv[k]+=y[k];got.push(y[k]+' '+GOODS[k][0])}}
-  if(q.m){S.inv.geweih++;got.push('1 Geweih')}
+  for(const k in y){if(k==='fleisch'){if(!bad){for(let i=0;i<y[k];i++)S.inv.fleisch.push(q.age);got.push(y[k]+' Fleisch')}}else{S.inv[k]+=y[k];got.push(y[k]+' '+GOODS[k].n.replace(/ \(.*\)/,''))}}
+  if(q.m){S.inv.geweih++;got.push(q.sp==='reh'?'1 Gehörn':'1 Geweih')}
+  if(q.arrow&&R()<.7){S.arrows++;got.push('1 Pfeil zurück')}
+  if(q.sp==='wolf'){S.mu+=10;got.push('10 Pfennige Schussgeld vom Vogt')}
   log(`${SP[q.sp].n} zerlegt: ${got.join(', ')}${bad?' (Fleisch war verdorben)':''}.`)}
 function adv(m){const s=season(),sf=spoilF(),sc=spoilC();
   S.inv.fleisch=S.inv.fleisch.map(a=>a+m);const n0=S.inv.fleisch.length;S.inv.fleisch=S.inv.fleisch.filter(a=>a<sf);
-  const lost=n0-S.inv.fleisch.length;if(lost){S.today.v+=lost;log(`${lost} Fleisch verdorben – räuchern oder schneller tauschen!`,'w')}
+  const lost=n0-S.inv.fleisch.length;if(lost){S.today.v+=lost;log(`${lost} Fleisch verdorben – räuchern oder schneller verkaufen!`,'w')}
   for(const c of S.carc)c.age+=m;for(const c of S.carry)c.age+=m;for(const q of S.queue)if(q.p===0)q.age+=m;
   const nc=S.carc.length;S.carc=S.carc.filter(c=>c.age<sc);if(nc>S.carc.length)log('Liegengelassene Beute ist verdorben.','w');
-  for(const t of S.traps)if(t.c){t.c.age+=m;if(t.c.age>sc){t.c=null;log('Ein Fang in der Schlinge ist verdorben.','w')}}
-  S.trapClock+=m;while(S.trapClock>=60){S.trapClock-=60;for(const t of S.traps)if(!t.c){const w=dw(t.x,t.y);
-    if(w<=3&&R()<(s===3?.03:.07))t.c={sp:'biber',age:0};
-    else if(s!==3&&w<=5&&T[ix(t.x|0,t.y|0)]!==WALD&&R()<.05)t.c={sp:'gans',age:0};
-    if(t.c)log(`In einer Schlinge hat sich ein${t.c.sp==='gans'?'e Gans':' Biber'} gefangen.`,'g')}}
-  let mm=m;while(mm>0&&S.queue.length){const q=S.queue[0],dur=SP[q.sp].w*30*(has('klinge')?.6:1),use=Math.min((1-q.p)*dur,mm);q.p+=use/dur;mm-=use;if(q.p>=.999){S.queue.shift();yieldOf(q)}}
-  for(const k of S.smoke)k.p+=m/(16*60*(has('gestell')?.7:1));
+  for(const t of S.traps)if(t.c){t.c.age+=m;if(t.c.age>sc){t.c=null;log('Ein Fang in einer '+E().trapN+' ist verdorben.','w')}}
+  S.trapClock+=m;while(S.trapClock>=60){S.trapClock-=60;for(const t of S.traps)if(!t.c){const w=dw(t.x,t.y),tt=T[ix(t.x|0,t.y|0)],fa=E().fauna;
+    if(fa.biber&&w<=3&&R()<(s===3?.03:.07))t.c={sp:'biber',age:0};
+    else if(s!==3&&w<=5&&tt!==WALD&&R()<.05)t.c={sp:'gans',age:0};
+    else if(S.ep>=2&&has('kastenfalle')&&R()<.06)t.c={sp:(tt===WALD||cover[ix(t.x|0,t.y|0)])&&R()<.6?'marder':'fuchs',age:0};
+    if(t.c)log(`In einer ${E().trapN} hat sich ${t.c.sp==='gans'?'eine Gans':t.c.sp==='biber'?'ein Biber':t.c.sp==='marder'?'ein Marder':'ein Fuchs'} gefangen.`,'g')}}
+  let mm=m;while(mm>0&&S.queue.length){const q=S.queue[0],dur=SP[q.sp].w*30*cutMul(),use=Math.min((1-q.p)*dur,mm);q.p+=use/dur;mm-=use;if(q.p>=.999){S.queue.shift();yieldOf(q)}}
+  for(const k of S.smoke)k.p+=m/smokeDur();
   if(S.smoke.some(k=>k.p>=1)){for(const k of S.smoke)if(k.p>=1)S.inv.rauch+=k.n;S.smoke=S.smoke.filter(k=>k.p<1);log('Räucherfleisch ist fertig.','g')}
-  const life=(has('spuren')?18:6)*60*(s===3?1.5:1);for(const b of S.blood)b.age+=m;S.blood=S.blood.filter(b=>b.age<life);
+  for(const k of S.tan)k.p+=m/(48*60);
+  if(S.tan.some(k=>k.p>=1)){for(const k of S.tan)if(k.p>=1)S.inv.leder+=k.n;S.tan=S.tan.filter(k=>k.p<1);ms('leder');log('Leder ist fertig gegerbt.','g')}
+  let cm=m;while(cm>0&&S.craft.length){const k=S.craft[0],use=Math.min((1-k.p)*120,cm);k.p+=use/120;cm-=use;if(k.p>=.999){S.craft.shift();S.arrows+=k.n;log(`${k.n} neue Pfeile geschnitzt.`)}}
+  for(const b of S.blood)b.age+=m;const bl=bloodLife();S.blood=S.blood.filter(b=>b.age<bl);
   dirty=1}
-function endDay(){const h=S.h,old=season(),sum={...S.today},d0=S.day;
-  if(S.carry.length){for(const c of S.carry)S.queue.push({sp:c.sp,age:c.age,m:c.m,p:0});S.carry=[]}
-  h.x=CAMP.x+1.2;h.y=CAMP.y+.9;h.path=[];h.hunt=0;h.goal=null;spear=null;
+function endDay(){const h=S.h,old=season(),sum={...S.today},d0=S.day,inj=S.injury;S.injury='';ended=true;
+  if(S.carry.length){for(const c of S.carry)S.queue.push({sp:c.sp,age:c.age,m:c.m,arrow:c.arrow,p:0});S.carry=[]}
+  h.x=CAMP.x+1.2;h.y=CAMP.y+.9;h.path=[];h.hunt=0;h.goal=null;shot=null;
   for(const a of[...S.an])if(a.wound)die(a,true);
   const rest=1440-S.tm;S.day++;const night=rest+dayStart();
   for(let k=0;k<night;k+=30)adv(Math.min(30,night-k));
-  S.tm=dayStart();newWind();
-  for(const a of[...S.an]){a.st='graze';if(a.fly){a.fly=0;if(!okFor(a.sp,a.x,a.y))removeAn(a)}a.tx=a.x;a.ty=a.y}
+  S.tm=dayStart();newWind();S.dusk=0;S.warnW=0;
+  for(const a of[...S.an]){a.st=SP[a.sp].pred?'roam':'graze';a.warned=0;a.food=0;if(a.fly){a.fly=0;if(!okFor(a.sp,a.x,a.y))removeAn(a)}a.tx=a.x;a.ty=a.y}
+  let up='';if(S.ep>=2&&has('packpferd')){const f=Math.min(3,S.mu);S.mu-=f;up=`<li>Futter fürs Packpferd: ${f} ${curN()}</li>`}
+  if(S.dog){S.dog.hurt=0;S.dog.st='follow';S.dog.x=h.x-.8;S.dog.y=h.y+.6}
   const ns=season();let note='';
-  if(ns!==old){note=['Der Frühling ist da – die Gänse kehren zurück.','Sommer: Fleisch verdirbt jetzt schneller.','Herbst: Brunftzeit – Hirsche sind unaufmerksamer.','Winter: Kurze Tage, Gänse sind fort, Fleisch hält länger. Mit Schlitten bist du im Schnee schnell.'][ns];
+  if(ns!==old){note=['Der Frühling ist da – die Gänse kehren zurück'+(S.ep>=2?', die Bären erwachen.':'.'),'Sommer: Fleisch verdirbt jetzt schneller.','Herbst: Brunftzeit – Hirsche sind unaufmerksamer.',
+      'Winter: Kurze Tage, Gänse sind fort, Fleisch hält länger.'+(S.ep>=2?' Bären halten Winterruhe, aber hungrige Wölfe werden mutig.':' Mit Schlitten bist du im Schnee schnell.')][ns];
     if(old===3&&ns===0)ms('winter')}
   spawnDay();S.today={k:0,s:0,v:0};S.warn=0;centerOn(h.x,h.y);save();
-  overlay(`<h2>Tag ${d0} ist vorbei</h2><ul><li>Erlegt: ${sum.k}</li><li>Eingetauscht: ${sum.s} Muscheln</li><li>Verdorben: ${sum.v} Fleisch</li></ul>
-    <p>Über Nacht wurde weiter zerlegt und geräuchert.${note?'<br><b>'+note+'</b>':''}</p>
+  overlay(`<h2>Tag ${d0} ist vorbei</h2>${inj?`<p class="warn">${inj}</p>`:''}<ul><li>Erlegt: ${sum.k}</li><li>Verkauft: ${sum.s} ${curN()}</li><li>Verdorben: ${sum.v} Fleisch</li>${up}</ul>
+    <p>Über Nacht wurde weiter verarbeitet.${note?'<br><b>'+note+'</b>':''}</p>
     <button class="btn" data-a="close">Tag ${S.day} beginnen</button>`)}
 
 /* ---------- Aktionen ---------- */
 function ms(id){if(S.ms[id])return;S.ms[id]=S.day;const m=MS.find(x=>x.id===id);log(`Meilenstein: ${m.n} (Tag ${S.day})`,'g');
-  try{const b=JSON.parse(localStorage.getItem('jagd_best_v1')||'{}');if(!b[id]||S.day<b[id]){b[id]=S.day;localStorage.setItem('jagd_best_v1',JSON.stringify(b))}}catch(e){}dirty=1}
+  if(!S.test)try{const b=JSON.parse(localStorage.getItem('jagd_best_v1')||'{}');if(!b[id]||S.day<b[id]){b[id]=S.day;localStorage.setItem('jagd_best_v1',JSON.stringify(b))}}catch(e){}dirty=1}
 function bests(){try{return JSON.parse(localStorage.getItem('jagd_best_v1')||'{}')}catch(e){return{}}}
-function sell(k,all){const pr=GOODS[k][1];let n=k==='fleisch'?S.inv.fleisch.length:S.inv[k];if(!n)return;n=all?n:1;
+function sell(k,all){const pr=price(k);let n=k==='fleisch'?S.inv.fleisch.length:S.inv[k];if(!n||!pr)return;n=all?n:1;
   if(k==='fleisch'){S.inv.fleisch.sort((a,b)=>b-a);S.inv.fleisch.splice(0,n)}else S.inv[k]-=n;
-  S.mu+=n*pr;S.earned+=n*pr;S.today.s+=n*pr;if(S.earned>=100)ms('m100');dirty=1}
-function smoke(){const free=(has('gestell')?2:1)-S.smoke.length;if(free<=0||!S.inv.fleisch.length)return;
+  S.mu+=n*pr;S.earned+=n*pr;S.today.s+=n*pr;if(S.ep===1&&S.earned>=100)ms('m100');dirty=1}
+function smoke(){if(S.smoke.length>=smokeSlots()||!S.inv.fleisch.length)return;
   S.inv.fleisch.sort((a,b)=>b-a);const n=Math.min(4,S.inv.fleisch.length);S.inv.fleisch.splice(0,n);S.smoke.push({n,p:0});log(`${n} Fleisch hängen im Rauch.`);dirty=1}
-function research(id){const t=TECH.find(x=>x.id===id);if(S.tech[id]||S.mu<t.m||S.wi<t.w)return;S.mu-=t.m;S.wi-=t.w;S.tech[id]=1;log(`Erforscht: ${t.n}.`,'g');dirty=1}
-const keysDone=()=>TECH.filter(t=>t.key).every(t=>S.tech[t.id]);
-function epoch(){if(!keysDone()||S.mu<EPOCH||S.done)return;S.mu-=EPOCH;S.done=1;ms('epoche');save();const b=bests().epoche;
-  overlay(`<h2>Bogenzeit erreicht!</h2><p class="big">Tag ${S.day}</p><p>Deine Bestzeit: Tag ${b||S.day}.</p>
-  <p>Im fertigen Spiel verwandelt sich jetzt die Heimatkarte: Pfeil und Bogen, Handkarren, Packpferd, Rehwild, Füchse und Marder. Dieser Prototyp endet hier – du kannst aber weiterjagen.</p>
+function tan(){if(!has('gerberei')||S.tan.length||!S.inv.fell)return;const n=Math.min(3,S.inv.fell);S.inv.fell-=n;S.tan.push({n,p:0});log(`${n} Felle liegen in der Gerbgrube.`);dirty=1}
+function craft(){if(S.inv.federn<2||S.craft.length>=2)return;S.inv.federn-=2;S.craft.push({n:has('pfeilmacher')?10:5,p:0});dirty=1}
+function buyArrows(){if(S.mu<12)return;S.mu-=12;S.arrows+=10;log('10 Pfeile beim Pfeilmacher im Dorf gekauft.');dirty=1}
+function research(id){const t=TECH[S.ep].find(x=>x.id===id);if(!t||S.tech[id]||S.mu<t.m||S.wi<t.w||(t.req&&!S.tech[t.req]))return;S.mu-=t.m;S.wi-=t.w;S.tech[id]=1;log(`Erforscht: ${t.n}.`,'g');
+  if(id==='hund'){S.dog={x:S.h.x-.8,y:S.h.y+.6,st:'follow',fx:1,hurt:0};ms('hund');log('Ein junger Jagdhund folgt dir jetzt. Mit H schickst du ihn auf die Wundfährte.')}
+  dirty=1}
+const keysDone=()=>TECH[S.ep].filter(t=>t.key).every(t=>S.tech[t.id]);
+function epoch(){const nx=E().next;if(!keysDone()||S.mu<nx.cost)return;
+  if(S.ep===1){S.mu-=nx.cost;ms(nx.ms);toEpoch2();return}
+  if(S.done)return;S.mu-=nx.cost;S.done=1;ms(nx.ms);save();const b=bests()[nx.ms];
+  overlay(`<h2>Schwarzpulverzeit erreicht!</h2><p class="big">Tag ${S.day}</p>${S.test?'<p>Testmodus: keine Bestzeit gespeichert.</p>':`<p>Deine Bestzeit: Tag ${b||S.day}.</p>`}
+  <p>Im fertigen Spiel kommen jetzt Vorderlader, Damwild, Fasan und Hase dazu – und jeder Schuss ist laut. Dieser Prototyp endet hier, du kannst aber weiterjagen.</p>
   <button class="btn" data-a="close">Weiterjagen</button> <button class="btn" data-a="new">Neues Spiel</button>`)}
-function placeTrap(){const h=S.h;if(S.traps.length>=maxTraps()){log(`Alle ${maxTraps()} Schlingen sind gestellt. Klick auf eine leere Schlinge baut sie ab.`);return}
-  if(Math.hypot(h.x-CAMP.x,h.y-CAMP.y)<3){log('Nicht direkt am Lager – hier kommt kein Tier vorbei.');return}
-  if(S.traps.some(t=>Math.hypot(t.x-h.x,t.y-h.y)<1.5)){log('Hier steht schon eine Schlinge.');return}
-  S.traps.push({x:h.x,y:h.y,c:null});log(dw(h.x,h.y)<=4?'Schlinge gestellt – gute Stelle nahe am Wasser.':'Schlinge gestellt. Nahe am Wasser fängt sie besser.');dirty=1}
+function toEpoch2(){S.ep=2;buildMap(2);S.an=[];S.herds={};S.carc=[];S.blood=[];S.traps=[];S.arrows=20;S.carry=[];
+  const h=S.h;h.x=CAMP.x+1.2;h.y=CAMP.y+.9;h.path=[];h.hunt=0;h.goal=null;spawnDay();centerOn(h.x,h.y);save();
+  overlay(`<h2>Das Mittelalter beginnt</h2><p>Aus deinem Lager ist ein Hof geworden. Ein Weg führt ins Dorf, eine Brücke über den Fluss, um den Hof liegen Felder.</p><ul>
+  <li><b>Bogen statt Speer:</b> Reichweite 5 Felder, schnelleres Nachladen. Jeder Schuss kostet einen Pfeil. Pfeile schnitzt du aus Federn oder kaufst sie.</li>
+  <li><b>Neue Tiere:</b> Reh, Fuchs, Baummarder und Ringeltauben. Muscheln sind jetzt Pfennige.</li>
+  <li class="warn">Gefahr: Wölfe werden am Abend und im Winter mutig und schleichen sich an. Am Hof bist du sicher. Einem Bären kommst du besser nicht zu nahe.</li>
+  <li><b>Liegengelassene Beute</b> lockt Wölfe an.</li>
+  <li><b>Neue Forschung:</b> Jagdhund, Langbogen, Gerberei, Handkarren, Packpferd und mehr.</li></ul>
+  <button class="btn" data-a="close">Auf zur Jagd</button>`)}
+function placeTrap(){const h=S.h,tn=E().trapN;if(S.traps.length>=maxTraps()){log(`Alle ${maxTraps()} Fallen sind gestellt. Klick auf eine leere Falle baut sie ab.`);return}
+  if(nearHof(h.x,h.y,3)){log('Nicht direkt am Hof – hier kommt kein Tier vorbei.');return}
+  if(S.traps.some(t=>dist(t,h)<1.5)){log('Hier steht schon eine Falle.');return}
+  S.traps.push({x:h.x,y:h.y,c:null});log(dw(h.x,h.y)<=4?`${tn} gestellt – gute Stelle nahe am Wasser.`:`${tn} gestellt.${S.ep>=2&&has('kastenfalle')?' Im Wald gehen Marder hinein.':' Nahe am Wasser fängt sie besser.'}`);dirty=1}
 function save(){try{localStorage.setItem('jagd_save_v1',JSON.stringify(S))}catch(e){}}
-function load0(){try{const s=JSON.parse(localStorage.getItem('jagd_save_v1'));if(s&&s.v===1)return s}catch(e){}return null}
+function load0(){try{return migrate(JSON.parse(localStorage.getItem('jagd_save_v1')))}catch(e){return null}}
 function overlay(html){$('ovc').innerHTML=html;$('ov').hidden=false;paused=true;const b=$('ovc').querySelector('button');if(b)b.focus()}
 function closeOv(){$('ov').hidden=true;paused=false}
 function help(){overlay(`<h2>So jagst du</h2><ul>
   <li><b>Klick auf den Boden:</b> hingehen. Ziehen oder Pfeiltasten verschieben die Karte, Mausrad zoomt.</li>
-  <li><b>Klick auf ein Tier:</b> Der Jäger schleicht heran und wirft den Speer, sobald es im Kreis (Reichweite) ist.</li>
+  <li><b>Klick auf ein Tier:</b> Der Jäger schleicht heran und ${S.ep>=2?'schießt':'wirft'}, sobald es im Kreis (Reichweite) ist.</li>
   <li><b>Wind:</b> Der Pfeil oben zeigt, wohin er weht. Deine Witterung treibt als helle Fäden mit – erreicht sie ein Tier, flieht es.</li>
   <li><b>Sichert ein Tier (!):</b> stehen bleiben. Pirschen (P) ist langsam, aber unauffälliger. Wald und Büsche geben Deckung.</li>
-  <li><b>Angeschossenes Wild</b> flieht und blutet. Folge der roten Spur – es verendet bald.</li>
-  <li><b>Beute anklicken</b> zum Aufnehmen, im Lager wird sie zerlegt. Frisches Fleisch verdirbt: räuchern oder tauschen.</li>
-  <li><b>Schlingen (T)</b> fangen Biber und Gänse, am besten nahe am Wasser.</li>
-  <li><b>Ziel:</b> die drei Schlüsseltechnologien und ${EPOCH} Muscheln für den Epochensprung – in möglichst wenigen Spieltagen.</li></ul>
+  <li><b>Angeschossenes Wild</b> flieht und blutet. Folge der roten Spur – oder schick den Hund (H).</li>
+  <li><b>Beute anklicken</b> zum Aufnehmen, am Hof wird sie zerlegt. Frisches Fleisch verdirbt: räuchern oder verkaufen.</li>
+  <li><b>Fallen (T)</b> fangen Biber und Gänse, am besten nahe am Wasser.</li>
+  ${S.ep>=2?'<li class="warn">Wölfe (rot markiert) sind abends und im Winter gefährlich, Bären immer aus der Nähe. Am Hof bist du sicher.</li>':''}
+  <li><b>Ziel:</b> die Schlüsseltechnologien und genug ${curN()} für den Epochensprung – in möglichst wenigen Spieltagen.</li></ul>
   <button class="btn" data-a="close">Los geht's</button>`);S.help=0}
+function newGame(test){S=newState();S.help=0;buildMap(1);newWind();
+  if(test){S.test=1;S.mu=60;S.wi=20;toEpoch2()}else{spawnDay();centerOn(S.h.x,S.h.y);closeOv();save();log('Ein neuer Jäger zieht ins Lager.')}
+  logs.length=0;drawLog()}
 function act(k,v){
   if(k==='tab'){tab=v;for(const b of document.querySelectorAll('#tabs button'))b.setAttribute('aria-selected',b.dataset.a==='tab:'+v);dirty=1}
   else if(k==='close')closeOv();
   else if(!S)return;
   else if(k==='pirsch'){S.pirsch=S.pirsch?0:1}
   else if(k==='trap'){if(!paused)placeTrap()}
+  else if(k==='dog'){if(!paused)dogCmd()}
   else if(k==='speed'){S.speed=S.speed===1?3:1}
   else if(k==='center')centerOn(S.h.x,S.h.y);
   else if(k==='end'){if(!paused)endDay()}
   else if(k==='help')help();
   else if(k==='sell1')sell(v,0);else if(k==='sellall')sell(v,1);
-  else if(k==='smoke')smoke();else if(k==='tech')research(v);else if(k==='epoch')epoch();
-  else if(k==='new'){S=newState();S.help=0;newWind();spawnDay();centerOn(S.h.x,S.h.y);logs.length=0;drawLog();closeOv();save();log('Ein neuer Jäger zieht ins Lager.')}
+  else if(k==='smoke')smoke();else if(k==='tan')tan();else if(k==='craft')craft();else if(k==='buy')buyArrows();
+  else if(k==='tech')research(v);else if(k==='epoch')epoch();
+  else if(k==='new')newGame(false);else if(k==='test')newGame(true);
   ui();dirty=1}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const[k,v]=b.dataset.a.split(':');act(k,v)});
 
@@ -407,21 +576,33 @@ const cv=$('cv'),ctx=cv.getContext('2d');let vw=1,vh=1,dpr=1,Z=1;const cam={x:0,
 function resize(){const r=$('stage').getBoundingClientRect();vw=Math.max(1,r.width);vh=Math.max(1,r.height);dpr=Math.min(2,devicePixelRatio||1);cv.width=vw*dpr;cv.height=vh*dpr;cv.style.width=vw+'px';cv.style.height=vh+'px'}
 const ro=new ResizeObserver(resize);ro.observe($('stage'));resize();
 const iso=(x,y)=>[(x-y)*TW/2,(x+y)*TH/2];
+const P3=(x,y,z)=>{const[a,b]=iso(x,y);return[a,b-z]};
 const toScr=(x,y)=>{const[a,b]=iso(x,y);return[(a-cam.x)*Z+vw/2,(b-cam.y)*Z+vh/2]};
 const toTile=(px,py)=>{const a=((px-vw/2)/Z+cam.x)/(TW/2),b=((py-vh/2)/Z+cam.y)/(TH/2);return[(a+b)/2,(b-a)/2]};
 function clampCam(){cam.x=Math.max(-H*TW/2,Math.min(W*TW/2,cam.x));cam.y=Math.max(0,Math.min((W+H)*TH/2,cam.y))}
 function centerOn(x,y){[cam.x,cam.y]=iso(x,y);clampCam()}
 const PAL=[
-  {g:'#86b84e',m:'#a9c75e',f:'#5d9842',s:'#dcc98d',w:'#3d7ea6',c:'#2f6b2a',d:'#5f9e3c'},
-  {g:'#78a843',m:'#c1bb5c',f:'#4f8735',s:'#dcc489',w:'#367599',c:'#2a6226',d:'#4f8f33'},
-  {g:'#959e4b',m:'#c4a455',f:'#7a7d37',s:'#d6bf86',w:'#3c6f8c',c:'#2d5a29',d:'#c7752c'},
-  {g:'#e8eef0',m:'#dfe7eb',f:'#d0dbe0',s:'#e4e4dc',w:'#a2c2d2',c:'#2c4f33',d:'#7b6a58'}];
+  {g:'#86b84e',m:'#a9c75e',f:'#5d9842',s:'#dcc98d',w:'#3d7ea6',c:'#2f6b2a',d:'#5f9e3c',fu:'#6fa6c4',we:'#b59a6a',ac:'#8e6c44'},
+  {g:'#78a843',m:'#c1bb5c',f:'#4f8735',s:'#dcc489',w:'#367599',c:'#2a6226',d:'#4f8f33',fu:'#66a0bf',we:'#bc9f6c',ac:'#cdb357'},
+  {g:'#959e4b',m:'#c4a455',f:'#7a7d37',s:'#d6bf86',w:'#3c6f8c',c:'#2d5a29',d:'#c7752c',fu:'#6d9bb3',we:'#a98d60',ac:'#a1804c'},
+  {g:'#e8eef0',m:'#dfe7eb',f:'#d0dbe0',s:'#e4e4dc',w:'#a2c2d2',c:'#2c4f33',d:'#7b6a58',fu:'#bcd3de',we:'#d6d3c8',ac:'#e2e6e4'}];
 function el(x,y,rx,ry){ctx.beginPath();ctx.ellipse(x,y,Math.abs(rx),Math.abs(ry),0,0,7);ctx.fill()}
 function poly(...p){ctx.beginPath();ctx.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);ctx.closePath();ctx.fill()}
 function ln(x0,y0,x1,y1){ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x1,y1);ctx.stroke()}
 function diamond(a,b){ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(a+TW/2,b+TH/2);ctx.lineTo(a,b+TH);ctx.lineTo(a-TW/2,b+TH/2);ctx.closePath()}
 function visible(a,b,m=80){const sx=(a-cam.x)*Z+vw/2,sy=(b-cam.y)*Z+vh/2;return sx>-m*Z&&sx<vw+m*Z&&sy>-m*1.5*Z&&sy<vh+m*Z}
-
+// Haus als Quader mit Satteldach (First entlang x)
+function house(x,y,w,d,h,rh,wl,wr,r1,r2,beams){
+  const A=P3(x,y+d,0),B=P3(x+w,y+d,0),C=P3(x+w,y,0);
+  ctx.fillStyle=wl;poly(A[0],A[1],B[0],B[1],B[0],B[1]-h,A[0],A[1]-h);
+  ctx.fillStyle=wr;poly(B[0],B[1],C[0],C[1],C[0],C[1]-h,B[0],B[1]-h);
+  if(beams){ctx.strokeStyle='#4a3222';ctx.lineWidth=1.6;for(let k=0;k<=3;k++){const p=P3(x+w*k/3,y+d,0);ln(p[0],p[1],p[0],p[1]-h)}const m0=P3(x,y+d,h*.5),m1=P3(x+w,y+d,h*.5);ln(m0[0],m0[1],m1[0],m1[1]);
+    const q=P3(x+w,y+d/2,0);ln(q[0],q[1],q[0],q[1]-h)}
+  const D0=P3(x+w*.4,y+d,0),D1=P3(x+w*.58,y+d,0);ctx.fillStyle='#3a2616';poly(D0[0],D0[1],D1[0],D1[1],D1[0],D1[1]-h*.6,D0[0],D0[1]-h*.6);
+  const R0=P3(x-.12,y+d/2,h+rh),R1=P3(x+w+.12,y+d/2,h+rh),E0=P3(x-.12,y+d+.18,h-3),E1=P3(x+w+.12,y+d+.18,h-3),F0=P3(x-.12,y-.18,h-3),F1=P3(x+w+.12,y-.18,h-3);
+  ctx.fillStyle=r2;poly(F0[0],F0[1],F1[0],F1[1],R1[0],R1[1],R0[0],R0[1]);
+  const G1=P3(x+w,y,h),G2=P3(x+w,y+d,h),G3=P3(x+w,y+d/2,h+rh);ctx.fillStyle=wr;poly(G1[0],G1[1],G2[0],G2[1],G3[0],G3[1]);
+  ctx.fillStyle=r1;poly(E0[0],E0[1],E1[0],E1[1],R1[0],R1[1],R0[0],R0[1])}
 function drawTree(t,P,s3){const[a,b]=iso(t.x,t.y),s=t.s;
   if(t.b){ctx.fillStyle='rgba(0,0,0,.16)';el(a+2,b,9*s,3.5*s);ctx.fillStyle=s3===3?'#c9d4d8':s3===2?'#8e8a3c':'#3f7a30';el(a,b-5*s,9*s,6*s);ctx.fillStyle=s3===3?'#f4f8fa':'rgba(255,255,200,.18)';el(a-2*s,b-8*s,5*s,3*s);return}
   ctx.fillStyle='rgba(0,0,0,.2)';el(a+5*s,b+1,12*s,4.5*s);
@@ -431,70 +612,112 @@ function drawTree(t,P,s3){const[a,b]=iso(t.x,t.y),s=t.s;
   else{ctx.strokeStyle='#5a3b22';ctx.lineWidth=3*s;ln(a,b,a,b-16*s);
     if(s3===3){ctx.lineWidth=1.5*s;ln(a,b-12*s,a-8*s,b-24*s);ln(a,b-14*s,a+7*s,b-26*s);ln(a,b-16*s,a+1*s,b-30*s);ln(a-4*s,b-18*s,a-9*s,b-21*s)}
     else{ctx.fillStyle=P.d;el(a-6*s,b-20*s,9*s,8*s);el(a+6*s,b-21*s,9*s,8*s);el(a,b-28*s,10*s,9*s);ctx.fillStyle='rgba(255,255,210,.16)';el(a-3*s,b-30*s,6*s,5*s)}}}
+function drawFire(a,b,now){ctx.fillStyle='#7d7a72';for(let i=0;i<7;i++){const an=i/7*Math.PI*2;el(a+Math.cos(an)*8,b+Math.sin(an)*4,2.4,1.6)}
+  ctx.strokeStyle='#4a2f1a';ctx.lineWidth=2.4;ln(a-5,b+2,a+5,b-2);ln(a-5,b-2,a+5,b+2);
+  const fl=Math.sin(now/90)*1.5+Math.sin(now/57);if(S.tm>dayEnd()-120||S.tm<dayStart()+60){ctx.fillStyle='rgba(255,170,60,.18)';el(a,b-2,40,20)}
+  ctx.fillStyle='#e8662a';poly(a-5,b,a+5,b,a+fl*.6,b-16-fl);ctx.fillStyle='#ffd36a';poly(a-2.5,b-1,a+2.5,b-1,a-fl*.4,b-11-fl*.5)}
+function smokePuffs(x,y,now,on){for(let k=0;k<4;k++){const t=((now/1600+k/4)%1),sx=x+Math.sin(t*6+k)*4,sy=y-t*50;ctx.fillStyle=`rgba(220,220,215,${(on?.4:.25)*(1-t)})`;el(sx,sy,4+t*8,3+t*6)}}
 function drawCamp(now){const[a,b]=iso(CAMP.x,CAMP.y);
   ctx.fillStyle='rgba(60,40,20,.25)';el(a,b+4,46,18);
-  // Zelt
   ctx.fillStyle='rgba(0,0,0,.2)';el(a-16,b+4,20,7);
   ctx.fillStyle='#b98d5b';poly(a-36,b+2,a-4,b+8,a-20,b-38);ctx.fillStyle='#93693d';poly(a-20,b-38,a-4,b+8,a-12,b+6);
   ctx.fillStyle='#3a2616';poly(a-22,b+5,a-14,b+7,a-18,b-10);
   ctx.strokeStyle='#4a2f1a';ctx.lineWidth=1.6;ln(a-20,b-38,a-26,b-46);ln(a-20,b-38,a-14,b-47);ln(a-20,b-38,a-20,b-48);
   ctx.strokeStyle='#7a5530';ctx.lineWidth=1;ln(a-31,b-6,a-10,b-1);ln(a-27,b-16,a-12,b-12);
-  // Felle
-  if(S.inv.fell+S.inv.pelz>0){ctx.fillStyle='#7b5533';el(a-34,b+14,8,3);if(S.inv.fell+S.inv.pelz>2){ctx.fillStyle='#6a4529';el(a-32,b+11,7,2.6)}}
-  // Feuer
-  ctx.fillStyle='#7d7a72';for(let i=0;i<7;i++){const an=i/7*Math.PI*2;el(a+Math.cos(an)*8,b+10+Math.sin(an)*4,2.4,1.6)}
-  ctx.strokeStyle='#4a2f1a';ctx.lineWidth=2.4;ln(a-5,b+12,a+5,b+8);ln(a-5,b+8,a+5,b+12);
-  const fl=Math.sin(now/90)*1.5+Math.sin(now/57)*1;const night=S.tm>dayEnd()-120||S.tm<dayStart()+60;
-  if(night){ctx.fillStyle='rgba(255,170,60,.18)';el(a,b+8,40,20)}
-  ctx.fillStyle='#e8662a';poly(a-5,b+10,a+5,b+10,a+fl*.6,b-6-fl);ctx.fillStyle='#ffd36a';poly(a-2.5,b+9,a+2.5,b+9,a-fl*.4,b-1-fl*.5);
-  // Räuchergestell
+  if(S.inv.fell+S.inv.pelz>0){ctx.fillStyle='#7b5533';el(a-34,b+14,8,3)}
+  drawFire(a,b+10,now);
   ctx.strokeStyle='#5a3b22';ctx.lineWidth=2;const rx=a+24,ry=b-2;ln(rx-10,ry+6,rx-10,ry-20);ln(rx+10,ry+2,rx+10,ry-24);ln(rx-12,ry-18,rx+12,ry-22);
   for(let k=0;k<S.smoke.length;k++){ctx.fillStyle=k?'#7a2f22':'#8e3a2a';for(let j=0;j<3;j++)ctx.fillRect(rx-7+j*6+k*2,ry-17-j*.7+k*3,3,9)}
-  if(S.smoke.length){ctx.fillStyle='#ffd36a';el(rx,ry+5,3,1.5)}
-  if(S.smoke.length||1){for(let k=0;k<4;k++){const t=((now/1600+k/4)%1),sx=(S.smoke.length?rx:a)+Math.sin(t*6+k)*4,sy=(S.smoke.length?ry:b)-10-t*50;ctx.fillStyle=`rgba(220,220,215,${.35*(1-t)})`;el(sx,sy,4+t*8,3+t*6)}}
-  // Zerlegeplatz
-  if(S.queue.length){ctx.fillStyle=SP[S.queue[0].sp].col;el(a+10,b+22,9,3.5);ctx.strokeStyle='#3a2616';ctx.lineWidth=1.4;ln(a+4,b+22,a+1,b+26);ln(a+8,b+23,a+6,b+27)}}
-function drawHunter(now){const h=S.h,[a,b]=iso(h.x,h.y),step=h.moving?Math.sin(now/(S.pirsch?160:90))*3:0;
-  if(has('schlitten')&&S.carry.length){const sx=a-h.fx*18,sy=b-1;ctx.fillStyle='rgba(0,0,0,.2)';el(sx,sy+2,13,3.5);ctx.strokeStyle='#5a3b22';ctx.lineWidth=2;ln(sx-13,sy+1,sx+13,sy+1);ln(sx+13,sy+1,sx+16,sy-3);
-    ctx.fillStyle='#8b6a45';ctx.fillRect(sx-11,sy-4,22,4);ctx.fillStyle=SP[S.carry[0].sp].col;el(sx,sy-8,10,5);ctx.strokeStyle='#4a3020';ctx.lineWidth=1;ln(sx+10*h.fx,sy-3,a,b-12)}
+  smokePuffs(S.smoke.length?rx:a,(S.smoke.length?ry:b)-10,now,S.smoke.length);
+  if(S.queue.length){ctx.fillStyle=SP[S.queue[0].sp].col;el(a+10,b+22,9,3.5)}}
+function drawYard(now){const[a,b]=iso(CAMP.x,CAMP.y);
+  ctx.fillStyle='rgba(90,60,30,.22)';el(a,b+2,52,22);
+  drawFire(a+2,b+8,now);
+  if(S.queue.length){ctx.fillStyle='#6b4a2b';ctx.fillRect(a+16,b+12,22,4);ctx.fillStyle=SP[S.queue[0].sp].col;el(a+27,b+10,10,3.5)}
+  if(has('gerberei')){const[g,h]=iso(CAMP.x+1.8,CAMP.y-1.2);ctx.fillStyle='#4a3524';el(g,h,14,6);ctx.fillStyle=S.tan.length?'#7a5a32':'#5d4630';el(g,h,10,4);ctx.strokeStyle='#5a3b22';ctx.lineWidth=2;ln(g-14,h,g-14,h-14);ln(g+14,h,g+14,h-14);ln(g-15,h-13,g+15,h-13);if(S.inv.fell+S.tan.length){ctx.fillStyle='#8a6038';ctx.fillRect(g-8,h-13,7,10);ctx.fillRect(g+2,h-13,7,9)}}}
+function drawHofHouses(now){
+  house(13.4,13.2,2.4,1.7,22,16,'#ece0c4','#d9c9a6','#b48a4e','#9c7440',1);
+  house(18.4,13.2,1.1,1.1,15,9,'#a89e8e','#938a7b','#6e6458','#5c5349',0);
+  const c=P3(18.95,13.75,30);ctx.fillStyle='#5c5349';ctx.fillRect(c[0]-3,c[1]-8,6,10);smokePuffs(c[0],c[1]-10,now,S.smoke.length);
+  if(S.dog){house(14.4,18.1,.6,.6,7,5,'#8a6440','#755434','#5a3b22','#4a3020',0)}
+  if(has('packpferd')){const[a,b]=iso(19.6,16.2);ctx.strokeStyle='#6b4a2b';ctx.lineWidth=2;ln(a-20,b,a+20,b-10);ln(a-20,b-6,a+20,b-16);for(const o of[-20,0,20])ln(a+o,b-o/4+2,a+o,b-o/4-16)}}
+function drawVillage(h){house(h.x,h.y,h.w,h.d,16,11,'#e6d7b8','#cfbf9c',h.c?'#9a4434':'#b48a4e',h.c?'#7e3529':'#9c7440',1)}
+function drawHunter(now){const h=S.h,[a,b]=iso(h.x,h.y),step=h.moving?Math.sin(now/(S.pirsch?160:90))*3:0,tr=transport(),med=S.ep>=2;
+  if(tr==='pferd'){const sx=a-h.fx*22,sy=b-2;ctx.fillStyle='rgba(0,0,0,.22)';el(sx,sy+2,15,4);ctx.save();ctx.translate(sx,sy);ctx.scale(h.fx,1);
+    ctx.strokeStyle='#3a2414';ctx.lineWidth=2.6;const sw=h.moving?Math.sin(now/110)*3:0;for(const[x,i]of[[-9,0],[-6,1],[7,0],[10,1]])ln(x,-14,x+(i?sw:-sw),0);
+    ctx.fillStyle='#7a5232';el(0,-19,13,7);poly(9,-22,13,-24,19,-35,15,-37);el(19,-35,5,3);ctx.fillStyle='#3a2414';poly(9,-24,15,-36,12,-37,7,-25);
+    if(S.carry.length){ctx.fillStyle=SP[S.carry[0].sp].col;el(-2,-28,10,5)}else{ctx.fillStyle='#a07a4a';ctx.fillRect(-8,-27,12,6)}
+    ctx.restore();ctx.strokeStyle='#4a3020';ctx.lineWidth=1;ln(sx+16*h.fx,sy-30,a,b-16)}
+  else if((tr==='schlitten'||tr==='karren')&&S.carry.length){const sx=a-h.fx*18,sy=b-1;ctx.fillStyle='rgba(0,0,0,.2)';el(sx,sy+2,13,3.5);
+    if(tr==='karren'){ctx.fillStyle='#8b6a45';poly(sx-12,sy-10,sx+12,sy-14,sx+12,sy-4,sx-12,sy);ctx.strokeStyle='#4a3020';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(sx,sy-2,5,5,0,0,7);ctx.stroke();ctx.fillStyle=SP[S.carry[0].sp].col;el(sx,sy-14,10,5)}
+    else{ctx.strokeStyle='#5a3b22';ctx.lineWidth=2;ln(sx-13,sy+1,sx+13,sy+1);ln(sx+13,sy+1,sx+16,sy-3);ctx.fillStyle='#8b6a45';ctx.fillRect(sx-11,sy-4,22,4);ctx.fillStyle=SP[S.carry[0].sp].col;el(sx,sy-8,10,5)}
+    ctx.strokeStyle='#4a3020';ctx.lineWidth=1;ln(sx+10*h.fx,sy-5,a,b-12)}
   ctx.fillStyle='rgba(0,0,0,.25)';el(a,b,7,3);
   ctx.save();ctx.translate(a,b);ctx.scale(h.fx,S.pirsch?.8:1);
-  ctx.strokeStyle='#4a3020';ctx.lineWidth=2.6;ln(-2,-10,-2-step*.6,0);ln(2,-10,2+step*.6,0);
-  if(S.carry.length&&!has('schlitten')){ctx.fillStyle=SP[S.carry[0].sp].col;el(-6,-21,6,6)}
-  ctx.fillStyle='#8a6038';poly(-5,-23,5,-23,7,-9,-7,-9);ctx.fillStyle='#6f4a2a';ctx.fillRect(-6,-14,12,2);
-  ctx.strokeStyle='#d29a6c';ctx.lineWidth=2.2;ln(4,-20,8,-14);
-  if(h.cd<.9){ctx.strokeStyle='#6b4b2b';ctx.lineWidth=1.6;ln(-6,-4,13,-38);ctx.fillStyle='#9a958c';poly(11,-36,15,-35,15,-42)}
-  ctx.fillStyle='#d29a6c';el(0,-27,4.2,4.2);ctx.fillStyle='#3a2616';ctx.beginPath();ctx.arc(0,-28,4.4,Math.PI,0);ctx.fill();el(-3,-26,1.6,3);
+  ctx.strokeStyle=med?'#3e2f22':'#4a3020';ctx.lineWidth=2.6;ln(-2,-10,-2-step*.6,0);ln(2,-10,2+step*.6,0);
+  if(S.carry.length&&tr==='tragen'){ctx.fillStyle=SP[S.carry[0].sp].col;el(-6,-21,6,6)}
+  ctx.fillStyle=med?'#4f6b3a':'#8a6038';poly(-5,-23,5,-23,7,-9,-7,-9);ctx.fillStyle=med?'#3b2a1c':'#6f4a2a';ctx.fillRect(-6,-14,12,2);
+  if(med){ctx.fillStyle='#6b4a2b';ctx.fillRect(-8,-24,3,12);ctx.strokeStyle='#e8e0c8';ctx.lineWidth=1;for(let k=0;k<3;k++)ln(-7+k,-24,-7+k,-27)}
+  ctx.strokeStyle='#d29a6c';ctx.lineWidth=2.2;ln(4,-20,8,-15);
+  if(med){ctx.strokeStyle='#5a3b22';ctx.lineWidth=2;ctx.beginPath();ctx.arc(6,-19,10,-1.25,1.25);ctx.stroke();ctx.strokeStyle='#e8e0c8';ctx.lineWidth=.8;const t=h.cd>0?0:3;ln(9.2-t,-28.5,9.2-t,-9.5)}
+  else if(h.cd<.9){ctx.strokeStyle='#6b4b2b';ctx.lineWidth=1.6;ln(-6,-4,13,-38);ctx.fillStyle='#9a958c';poly(11,-36,15,-35,15,-42)}
+  ctx.fillStyle='#d29a6c';el(0,-27,4.2,4.2);
+  if(med){ctx.fillStyle='#3f5a30';ctx.beginPath();ctx.arc(0,-28,5,Math.PI*.9,Math.PI*2.05);ctx.fill();poly(-5,-28,-3,-22,-7,-23)}
+  else{ctx.fillStyle='#3a2616';ctx.beginPath();ctx.arc(0,-28,4.4,Math.PI,0);ctx.fill();el(-3,-26,1.6,3)}
   ctx.restore()}
+function drawDog(now){const dg=S.dog;if(!dg)return;const[a,b]=iso(dg.x,dg.y),sw=dg.moving?Math.sin(now/60)*2.5:0;
+  ctx.fillStyle='rgba(0,0,0,.2)';el(a,b,7,2.5);ctx.save();ctx.translate(a,b);ctx.scale(dg.fx||1,1);
+  ctx.strokeStyle='#4a3020';ctx.lineWidth=1.8;legs([-5,-3,3,5],-6,sw);ctx.fillStyle='#8a5a30';el(0,-8,7,3.5);ctx.fillStyle='#efe6d4';el(2,-7,3,2);
+  ctx.fillStyle='#8a5a30';el(7,-12,3.4,2.6);poly(9,-12,12,-10.5,9,-10);ctx.fillStyle='#5a3a20';poly(5.5,-14,7.5,-14,6,-9);
+  ctx.strokeStyle='#8a5a30';ctx.lineWidth=1.8;const wag=Math.sin(now/80)*3;ln(-6,-9,-10,-13+wag);
+  ctx.restore();
+  if(dg.hurt){ctx.fillStyle='#b01e14';ctx.fillRect(a-1,b-20,2,6);ctx.fillRect(a-3,b-18,6,2)}
+  if(dg.bark){ctx.fillStyle='#fff6dd';el(a+10,b-22,13,7);ctx.fillStyle='#3a2616';ctx.font='bold 9px sans-serif';ctx.fillText('Wuff!',a+1,b-19)}}
 function legs(xs,top,swing){for(let i=0;i<xs.length;i++){const s=(i%2?1:-1)*swing;ln(xs[i],top,xs[i]+s,0)}}
-function drawAnimal(a,now,hov){const[a0,b0]=iso(a.x,a.y),sp=SP[a.sp],mv=a.st==='flee'||(a.st==='graze'&&a.wait<=0);
-  const sw=mv?Math.sin(now/(a.st==='flee'?55:140)+a.id)*3:0,lift=a.fly?20+Math.sin(now/130+a.id)*2:0;
-  ctx.fillStyle='rgba(0,0,0,.22)';el(a0,b0,a.sp==='hirsch'?11:a.sp==='schwein'?9:6,3);
+function drawAnimal(a,now,hov){const[a0,b0]=iso(a.x,a.y),sp=SP[a.sp],mv=a.st==='flee'||a.st==='charge'||a.st==='stalk'||((a.st==='graze'||a.st==='roam')&&a.wait<=0);
+  const sw=mv?Math.sin(now/(a.st==='flee'||a.st==='charge'?55:140)+a.id)*3:0,lift=a.fly?20+Math.sin(now/130+a.id)*2:0;
+  const big=a.sp==='baer'?14:a.sp==='hirsch'?11:a.sp==='schwein'||a.sp==='wolf'?9:a.sp==='reh'?8:6;
+  ctx.fillStyle='rgba(0,0,0,.22)';el(a0,b0,big,3);
+  if(sp.pred){ctx.strokeStyle=a.st==='stalk'||a.st==='charge'||a.st==='threat'?'rgba(220,40,20,.95)':'rgba(220,40,20,.5)';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(a0,b0,big+4,5,0,0,7);ctx.stroke()}
   const wet=tile(a.x,a.y)===WASSER&&!a.fly;
   ctx.save();ctx.translate(a0,b0-lift);
-  if(hov){ctx.strokeStyle='rgba(255,240,200,.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,lift,14,6,0,0,7);ctx.stroke()}
-  ctx.scale(a.fx,1);if(wet){ctx.beginPath();ctx.rect(-30,-50,60,48);ctx.clip()}
+  if(hov){ctx.strokeStyle='rgba(255,240,200,.9)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,lift,big+3,6,0,0,7);ctx.stroke()}
+  ctx.scale(a.fx,1);if(wet){ctx.beginPath();ctx.rect(-30,-60,60,58);ctx.clip()}
   ctx.strokeStyle='#3a2414';ctx.lineWidth=2;
-  if(a.sp==='hirsch'){legs([-8,-5,6,9],-11,sw);ctx.fillStyle=sp.col;el(0,-15,11,5.5);poly(6,-18,10,-20,16,-29,12,-31);el(16,-30,4.6,2.6);
+  if(a.sp==='hirsch'||a.sp==='reh'){const s=a.sp==='reh'?.75:1;ctx.scale(s,s);
+    legs([-8,-5,6,9],-11,sw);ctx.fillStyle=sp.col;el(0,-15,11,5.5);poly(6,-18,10,-20,16,-29,12,-31);el(16,-30,4.6,2.6);
     ctx.fillStyle='#b98a60';el(0,-12,8,2);ctx.fillStyle='#eadcc4';el(-10,-15,2.4,3);ctx.fillStyle=sp.col;poly(13,-32,15,-36,16,-32);
-    if(a.m){ctx.strokeStyle='#e0cfa5';ctx.lineWidth=1.4;for(const o of[0,3]){ln(13+o,-33,10+o,-43);ln(10+o,-43,7+o,-50);ln(11+o,-39,15+o,-42);ln(9+o,-46,12+o,-50)}}}
+    if(a.m){ctx.strokeStyle='#e0cfa5';ctx.lineWidth=1.4;
+      if(a.sp==='hirsch')for(const o of[0,3]){ln(13+o,-33,10+o,-43);ln(10+o,-43,7+o,-50);ln(11+o,-39,15+o,-42);ln(9+o,-46,12+o,-50)}
+      else for(const o of[0,2.5]){ln(14+o,-33,13+o,-40);ln(13.5+o,-37,16+o,-38)}}}
   else if(a.sp==='schwein'){legs([-6,-3,4,7],-5,sw*.7);ctx.fillStyle=sp.col;el(0,-8,10,6);ctx.fillStyle='#2f241d';el(-1,-12.5,8,2.4);
     ctx.fillStyle=sp.col;poly(7,-12,15,-7,15,-4,7,-3);ctx.fillStyle='#2b2019';el(15,-5.5,1.3,1.9);ctx.fillStyle=sp.col;poly(8,-12,10,-16,11,-11);
     ctx.strokeStyle='#e8dcc4';ctx.lineWidth=1;ln(13,-5,14,-8)}
   else if(a.sp==='biber'){ctx.fillStyle='#3b2a1c';el(-9,-1.5,4.5,1.6);ctx.fillStyle=sp.col;el(0,-5,7,4.5);el(6,-6.5,3.6,3);ctx.fillStyle='#e8dcc4';ctx.fillRect(8.6,-5.2,1.2,1.6);ctx.fillStyle='#111';el(7,-7.6,.7,.7)}
+  else if(a.sp==='fuchs'){ctx.lineWidth=1.6;legs([-4,-2,3,5],-5,sw*.8);ctx.fillStyle=sp.col;el(0,-7,7,3.2);el(-9,-6,5,2.4);ctx.fillStyle='#f2ece0';el(-13,-6,1.8,1.6);el(5,-6,2.4,1.8);
+    ctx.fillStyle=sp.col;el(7,-9,3.2,2.4);poly(9,-9,13,-8,9,-7.5);poly(5.5,-10.5,6.5,-14,8,-10.5);ctx.fillStyle='#2a1a10';el(13,-8.3,.8,.8)}
+  else if(a.sp==='marder'){ctx.lineWidth=1.4;legs([-4,-2,3,5],-3.5,sw*.6);ctx.fillStyle=sp.col;el(0,-5.5,8,2.4);el(-11,-5,4.5,1.8);ctx.fillStyle='#e8c25a';el(6,-5,2.2,1.6);ctx.fillStyle=sp.col;el(8,-7,2.6,2);poly(7,-8.5,8,-10.5,9,-8.5)}
+  else if(a.sp==='wolf'){legs([-7,-4,5,8],-8,sw);ctx.fillStyle=sp.col;el(0,-11,10,4.5);ctx.fillStyle='#5f5b54';el(-1,-14,7,2);ctx.fillStyle=sp.col;poly(-9,-12,-16,-6,-14,-5,-8,-10);
+    el(10,-14,4,3.2);poly(12,-14,17,-12.5,12,-11.5);poly(8,-16,9,-21,11,-16);ctx.fillStyle='#d8d2c6';el(5,-9,3,2);ctx.fillStyle='#e8c84a';el(11.5,-14.5,.8,.7)}
+  else if(a.sp==='baer'){const up=a.st==='threat';if(up){ctx.fillStyle=sp.col;el(0,-18,8,14);el(2,-34,6,5.5);poly(5,-35,11,-33,5,-31);el(-2,-38,1.8,1.8);el(5,-39,1.8,1.8);ctx.strokeStyle=sp.col;ctx.lineWidth=4;ln(-5,-24,-11,-32);ln(5,-24,11,-31)}
+    else{ctx.lineWidth=4;ctx.strokeStyle='#3a2414';legs([-9,-5,6,10],-9,sw*.6);ctx.fillStyle=sp.col;el(0,-14,14,8);el(-2,-19,8,5);el(13,-14,5,4.2);poly(16,-14,21,-12.5,16,-11.5);el(11,-18,1.8,1.8);ctx.fillStyle='#1a1008';el(20.5,-12.8,1,1)}}
   else{if(a.fly){const fl=Math.sin(now/70+a.id)*9;ctx.fillStyle='#8e8a80';poly(-3,-7,4,-7,0,-7-fl)}
-    else{ctx.lineWidth=1.4;ctx.strokeStyle='#d07a32';if(!wet)legs([-1,2],-3,sw*.5)}
-    ctx.fillStyle=sp.col;el(0,-6,7,4);poly(-6,-7,-10,-9,-6,-4);ctx.fillStyle='#d8d4c8';el(1,-4.5,5,2);
-    ctx.strokeStyle='#5b5850';ctx.lineWidth=2.4;ln(4,-8,8,-15);ctx.fillStyle='#5b5850';el(8.6,-16,2.4,1.8);ctx.fillStyle='#e08a3a';poly(10,-17,13.5,-16,10,-15.2)}
+    else{ctx.lineWidth=1.4;ctx.strokeStyle=a.sp==='taube'?'#c05a6a':'#d07a32';if(!wet)legs([-1,2],-3,sw*.5)}
+    if(a.sp==='taube'){ctx.fillStyle=sp.col;el(0,-5,5,3);el(4,-8,2.2,2);ctx.fillStyle='#f2f2f2';el(3,-6.5,1.2,.9);ctx.fillStyle='#e0a060';poly(6,-8.5,7.8,-8,6,-7.5);ctx.fillStyle='#6d7280';poly(-4,-6,-8,-6,-4,-4)}
+    else{ctx.fillStyle=sp.col;el(0,-6,7,4);poly(-6,-7,-10,-9,-6,-4);ctx.fillStyle='#d8d4c8';el(1,-4.5,5,2);
+      ctx.strokeStyle='#5b5850';ctx.lineWidth=2.4;ln(4,-8,8,-15);ctx.fillStyle='#5b5850';el(8.6,-16,2.4,1.8);ctx.fillStyle='#e08a3a';poly(10,-17,13.5,-16,10,-15.2)}}
   ctx.restore();
-  if(a.st==='alert'){ctx.fillStyle='#fff6dd';el(a0,b0-44-lift,5.5,6.5);ctx.fillStyle='#c8431e';ctx.fillRect(a0-1,b0-49-lift,2,6);ctx.fillRect(a0-1,b0-41.5-lift,2,2)}
+  const top=a.sp==='baer'?(a.st==='threat'?54:36):a.sp==='hirsch'?44:30;
+  if(a.st==='alert'||a.st==='stalk'||a.st==='charge'||a.st==='threat'){const red=sp.pred;ctx.fillStyle=red?'#c8431e':'#fff6dd';el(a0,b0-top-lift,5.5,6.5);ctx.fillStyle=red?'#fff6dd':'#c8431e';ctx.fillRect(a0-1,b0-top-5-lift,2,6);ctx.fillRect(a0-1,b0-top+2.5-lift,2,2)}
   if(a.wound){ctx.fillStyle='#b01e14';el(a0,b0-18-lift,2,2)}}
-function drawCarc(c,now){const[a,b]=iso(c.x,c.y),sp=SP[c.sp],s=c.sp==='hirsch'?1:c.sp==='schwein'?.85:.55;
+function drawCarc(c,now){const[a,b]=iso(c.x,c.y),sp=SP[c.sp],s=c.sp==='baer'?1.3:c.sp==='hirsch'?1:c.sp==='schwein'||c.sp==='wolf'?.85:c.sp==='reh'?.75:.55;
   ctx.fillStyle='rgba(0,0,0,.2)';el(a,b+1,12*s,3.5*s);ctx.fillStyle=sp.col;el(a,b-3*s,11*s,4*s);ctx.strokeStyle='#3a2414';ctx.lineWidth=1.6;ln(a-4*s,b-1,a-7*s,b+4*s);ln(a+3*s,b-1,a+7*s,b+3*s);
   if(c.m){ctx.strokeStyle='#e0cfa5';ctx.lineWidth=1.3;ln(a+10*s,b-5,a+16,b-12);ln(a+13,b-8,a+12,b-13)}
   const j=Math.sin(now/250)*2;ctx.fillStyle='#fff3d0';poly(a-4,b-24+j,a+4,b-24+j,a,b-18+j)}
-function drawTrap(t,now){const[a,b]=iso(t.x,t.y);ctx.strokeStyle='#5a3b22';ctx.lineWidth=2;ln(a,b,a,b-12);ctx.strokeStyle='#c8b48a';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(a+5,b-1,5,2.2,0,0,7);ctx.stroke();ln(a,b-10,a+4,b-2);
-  if(t.c){const s=.55;ctx.fillStyle=SP[t.c.sp].col;el(a+6,b-3,8*s,4*s);const j=Math.sin(now/250)*2;ctx.fillStyle='#ffd36a';poly(a-4,b-26+j,a+4,b-26+j,a,b-20+j)}}
+function drawTrap(t,now){const[a,b]=iso(t.x,t.y);
+  if(S.ep>=2&&has('kastenfalle')){ctx.fillStyle='#7a5a38';poly(a-8,b-2,a+6,b-6,a+10,b-1,a-4,b+3);ctx.fillStyle='#8f6c45';poly(a-8,b-2,a-8,b-10,a+6,b-14,a+6,b-6);ctx.fillStyle='#6b4e30';poly(a+6,b-6,a+6,b-14,a+10,b-9,a+10,b-1)}
+  else{ctx.strokeStyle='#5a3b22';ctx.lineWidth=2;ln(a,b,a,b-12);ctx.strokeStyle='#c8b48a';ctx.lineWidth=1.2;ctx.beginPath();ctx.ellipse(a+5,b-1,5,2.2,0,0,7);ctx.stroke();ln(a,b-10,a+4,b-2)}
+  if(t.c){ctx.fillStyle=SP[t.c.sp].col;el(a+6,b-3,4.5,2.4);const j=Math.sin(now/250)*2;ctx.fillStyle='#ffd36a';poly(a-4,b-26+j,a+4,b-26+j,a,b-20+j)}}
 function light(){const m=S.tm,st=dayStart(),en=dayEnd();let c=null,al=0;
   if(m<st+70){c='255,150,80';al=.2*(1-(m-st)/70)}
   else if(m>en-150){const t=(m-(en-150))/150;if(t<.55){c='255,130,60';al=.2*t/.55}else{c='35,40,95';al=.18+.25*(t-.55)/.45}}
@@ -505,27 +728,32 @@ function draw(now){const P=PAL[season()],s3=season();
   ctx.setTransform(dpr*Z,0,0,dpr*Z,dpr*(vw/2-cam.x*Z),dpr*(vh/2-cam.y*Z));
   for(let i=0;i<W;i++){const[a,b]=iso(i,H),[c,d]=iso(i+1,H);ctx.fillStyle='#4e3a28';poly(a,b,c,d,c,d+16,a,b+16)}
   for(let j=0;j<H;j++){const[a,b]=iso(W,j),[c,d]=iso(W,j+1);ctx.fillStyle='#634a33';poly(a,b,c,d,c,d+16,a,b+16)}
-  const col=[P.g,P.m,P.f,P.w,P.s];
+  const col=[P.g,P.m,P.f,P.w,P.s,P.fu,P.we,P.ac,P.w];
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=ix(x,y),t=T[i],[a,b]=iso(x,y);if(!visible(a,b+TH/2,64))continue;
     ctx.fillStyle=col[t];diamond(a,b);ctx.fill();const sh=shade[i];ctx.fillStyle=sh>0?`rgba(255,255,225,${sh})`:`rgba(0,25,0,${-sh})`;ctx.fill();
-    if(t===WASSER&&s3!==3){ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1;const o=Math.sin(now/800+x*1.3+y)*7;ln(a-8+o,b+14,a+2+o,b+14);ln(a+4-o,b+20,a+12-o,b+20)}}
-  for(const b0 of S.blood){const[a,b]=iso(b0.x,b0.y),life=(has('spuren')?18:6)*60*(s3===3?1.5:1);ctx.fillStyle=`rgba(150,15,10,${.85*(1-b0.age/life)})`;el(a,b,2.6,1.3);el(a+3,b+1,1.4,.8)}
+    if((t===WASSER||t===BRUECKE)&&s3!==3){ctx.strokeStyle='rgba(255,255,255,.28)';ctx.lineWidth=1;const o=Math.sin(now/800+x*1.3+y)*7;ln(a-8+o,b+14,a+2+o,b+14);ln(a+4-o,b+20,a+12-o,b+20)}
+    else if(t===FURT){ctx.fillStyle='#8f8a80';for(let k=0;k<4;k++)el(a-12+k*8,b+12+(k%2)*6,3,1.6)}
+    else if(t===ACKER&&s3!==3){ctx.strokeStyle=s3===1?'rgba(120,90,30,.35)':'rgba(60,40,20,.3)';ctx.lineWidth=1;for(let k=1;k<4;k++){ln(a-TW/2+k*8,b+TH/2-k*4,a+k*8,b+TH-k*4)}}
+    else if(t===WEG){ctx.strokeStyle='rgba(80,60,30,.25)';ctx.lineWidth=1;ln(a-10,b+12,a+10,b+20);ln(a-6,b+10,a+14,b+18)}
+    if(t===BRUECKE){ctx.fillStyle='#8a6440';ctx.beginPath();ctx.moveTo(a-TW/2+8,b+TH/2-4);ctx.lineTo(a+8,b+4);ctx.lineTo(a+TW/2-8,b+TH/2+4);ctx.lineTo(a-8,b+TH-4);ctx.closePath();ctx.fill();
+      ctx.strokeStyle='#6b4a2b';ctx.lineWidth=1;for(let k=1;k<5;k++)ln(a-TW/2+8+k*8,b+TH/2-4+k*4-8,a-TW/2+8+k*8+8,b+TH/2-4+k*4)}}
+  for(const b0 of S.blood){const[a,b]=iso(b0.x,b0.y),life=bloodLife();ctx.fillStyle=`rgba(150,15,10,${.85*(1-b0.age/life)})`;el(a,b,2.6,1.3);el(a+3,b+1,1.4,.8)}
   const h=S.h;
   if(hov&&hov.k==='an'||h.hunt){const[a,b]=iso(h.x,h.y),r=range()*Math.SQRT2;ctx.strokeStyle='rgba(255,245,210,.75)';ctx.lineWidth=1.5;ctx.setLineDash([6,5]);ctx.beginPath();ctx.ellipse(a,b,r*TW/2,r*TH/2,0,0,7);ctx.stroke();ctx.setLineDash([])}
   if(h.path.length){const[x,y]=h.path[h.path.length-1],[a,b]=iso(x,y);ctx.strokeStyle='rgba(255,245,210,.8)';ctx.lineWidth=2;ln(a-5,b-2.5,a+5,b+2.5);ln(a-5,b+2.5,a+5,b-2.5)}
-  const wx=Math.cos(S.wind.a),wy=Math.sin(S.wind.a);
   for(const p of parts){const[a,b]=iso(p.x,p.y);ctx.fillStyle=`rgba(255,250,225,${(has('wind')?.55:.32)*(1-p.t/p.l)})`;el(a,b-10,2.2,1.4)}
   const objs=[];
-  for(const t of trees){const[a,b]=iso(t.x,t.y);if(visible(a,b))objs.push([t.x+t.y,0,t])}
-  objs.push([CAMP.x+CAMP.y,1]);for(const t of S.traps)objs.push([t.x+t.y,2,t]);for(const c of S.carc)objs.push([c.x+c.y,3,c]);
-  for(const a of S.an)objs.push([a.x+a.y+(a.fly?6:0),4,a]);objs.push([h.x+h.y,5]);objs.sort((p,q)=>p[0]-q[0]);
-  for(const o of objs){if(o[1]===0)drawTree(o[2],P,s3);else if(o[1]===1)drawCamp(now);else if(o[1]===2)drawTrap(o[2],now);else if(o[1]===3)drawCarc(o[2],now);else if(o[1]===4)drawAnimal(o[2],now,hov&&hov.o===o[2]);else drawHunter(now)}
+  for(const t of trees){if(t.gone)continue;const[a,b]=iso(t.x,t.y);if(visible(a,b))objs.push([t.x+t.y,0,t])}
+  if(S.ep>=2){objs.push([CAMP.x+CAMP.y,6]);objs.push([30.6,7]);for(const hs of houses)objs.push([hs.x+hs.w+hs.y+hs.d,8,hs])}else objs.push([CAMP.x+CAMP.y,1]);
+  for(const t of S.traps)objs.push([t.x+t.y,2,t]);for(const c of S.carc)objs.push([c.x+c.y,3,c]);
+  for(const a of S.an)objs.push([a.x+a.y+(a.fly?6:0),4,a]);objs.push([h.x+h.y,5]);if(S.dog)objs.push([S.dog.x+S.dog.y,9]);objs.sort((p,q)=>p[0]-q[0]);
+  for(const o of objs){switch(o[1]){case 0:drawTree(o[2],P,s3);break;case 1:drawCamp(now);break;case 2:drawTrap(o[2],now);break;case 3:drawCarc(o[2],now);break;
+    case 4:drawAnimal(o[2],now,hov&&hov.o===o[2]);break;case 5:drawHunter(now);break;case 6:drawYard(now);break;case 7:drawHofHouses(now);break;case 8:drawVillage(o[2]);break;case 9:drawDog(now)}}
   {const[a,b]=iso(h.x,h.y);ctx.strokeStyle='rgba(255,240,200,.55)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(a,b,10,4.5,0,0,7);ctx.stroke()}
-  if(spear){const t=spear.t,x=spear.x0+(spear.x1-spear.x0)*t,y=spear.y0+(spear.y1-spear.y0)*t,[a,b]=iso(x,y),[c,d]=iso(spear.x1,spear.y1),[e,f]=iso(spear.x0,spear.y0),lift=Math.sin(Math.PI*t)*26+16;
-    const ang=Math.atan2(d-f,c-e);ctx.strokeStyle='#6b4b2b';ctx.lineWidth=1.8;ln(a-Math.cos(ang)*12,b-lift-Math.sin(ang)*12,a+Math.cos(ang)*10,b-lift+Math.sin(ang)*10)}
+  if(shot){const t=shot.t,x=shot.x0+(shot.x1-shot.x0)*t,y=shot.y0+(shot.y1-shot.y0)*t,[a,b]=iso(x,y),[c,d]=iso(shot.x1,shot.y1),[e,f]=iso(shot.x0,shot.y0),lift=Math.sin(Math.PI*t)*(shot.arrow?12:26)+16;
+    const ang=Math.atan2(d-f,c-e),L=shot.arrow?8:12;ctx.strokeStyle=shot.arrow?'#3a2616':'#6b4b2b';ctx.lineWidth=shot.arrow?1.2:1.8;ln(a-Math.cos(ang)*L,b-lift-Math.sin(ang)*L,a+Math.cos(ang)*L,b-lift+Math.sin(ang)*L)}
   ctx.setTransform(dpr,0,0,dpr,0,0);light();
-  if(s3===3){ctx.fillStyle='rgba(255,255,255,.8)';for(const f of flakes)el(f.x*vw,f.y*vh,1.6,1.6)}
-  void wx;void wy}
+  if(s3===3){ctx.fillStyle='rgba(255,255,255,.8)';for(const f of flakes)el(f.x*vw,f.y*vh,1.6,1.6)}}
 
 /* ---------- Eingabe ---------- */
 function pick(px,py){let best=null,bd=1e9;
@@ -535,18 +763,20 @@ function pick(px,py){let best=null,bd=1e9;
   S.traps.forEach((t,i)=>{const[sx,sy]=toScr(t.x,t.y);const d=Math.hypot(px-sx,py-(sy-6*Z));if(d<Math.max(16,14*Z)&&d<bd){bd=d;best={k:'trap',o:t,i}}});
   return best}
 function click(px,py){if(paused||!S)return;const p=pick(px,py),h=S.h;
-  if(p&&p.k==='an'){const a=p.o,d=Math.hypot(a.x-h.x,a.y-h.y);h.goal=null;
-    if(d<=range()){h.path=[];if(h.cd<=0&&!spear){throwAt(a);lastSpear=spear}}else{h.hunt=a.id;h.path=findPath(h.x,h.y,a.x,a.y)||[];h.rep=.7}return}
+  if(p&&p.k==='an'){const a=p.o,d=dist(a,h);h.goal=null;
+    if(d<=range()){h.path=[];if(h.cd<=0&&!shot)shoot(a)}else{h.hunt=a.id;h.path=findPath(h.x,h.y,a.x,a.y)||[];h.rep=.7}return}
   if(p&&p.k==='carc'){goTo(p.o.x,p.o.y,{t:'carc',id:p.o.id});return}
   if(p&&p.k==='trap'){goTo(p.o.x,p.o.y,{t:'trap',i:p.i});return}
   const[x,y]=toTile(px,py);if(x<0||y<0||x>=W||y>=H)return;goTo(x,y)}
 let down=null;const keys={};
-cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,drag:false,id:e.pointerId};cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,cx:cam.x,cy:cam.y,drag:false};cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
   if(down){const dx=e.clientX-down.x,dy=e.clientY-down.y;if(Math.hypot(dx,dy)>7)down.drag=true;if(down.drag){cam.x=down.cx-dx/Z;cam.y=down.cy-dy/Z;clampCam();lastPan=performance.now()}}
   if(!S)return;hov=pick(px,py);const tip=$('tip');
-  if(hov&&!down?.drag){let t='';if(hov.k==='an'){const a=hov.o,d=Math.hypot(a.x-S.h.x,a.y-S.h.y);t=`${SP[a.sp].n}${a.m?' (Hirsch)':''}${a.wound?' – verletzt':''} · ${d<=range()?'Treffer ca. '+hitChance(a)+' %':'außer Reichweite – Klick zum Anschleichen'}`}
-    else if(hov.k==='carc')t=`${SP[hov.o.sp].n} aufnehmen (Last ${SP[hov.o.sp].w})`;else t=hov.o.c?`Schlinge: ${SP[hov.o.c.sp].n} gefangen`:'Leere Schlinge – Klick baut sie ab';
+  if(hov&&!down?.drag){let t='';if(hov.k==='an'){const a=hov.o,sp=SP[a.sp],d=dist(a,S.h);
+      const tag=sp.pred?(a.sp==='baer'?' – gefährlich, Abstand halten!':' – abends und im Winter gefährlich'):'';
+      t=`${sp.n}${a.m?(a.sp==='reh'?' (Bock)':' (Hirsch)'):''}${a.wound?' – verletzt':''}${tag} · ${d<=range()?'Treffer ca. '+Math.round(hitChance(a)*100)+' %':'außer Reichweite – Klick zum Anschleichen'}`}
+    else if(hov.k==='carc')t=`${SP[hov.o.sp].n} aufnehmen (Last ${SP[hov.o.sp].w})`;else t=hov.o.c?`${E().trapN}: ${SP[hov.o.c.sp].n} gefangen`:`Leere ${E().trapN} – Klick baut sie ab`;
     tip.textContent=t;tip.style.display='block';tip.style.left=Math.min(px+14,vw-tip.offsetWidth-6)+'px';tip.style.top=(py+16)+'px'}else tip.style.display='none'});
 cv.addEventListener('pointerup',e=>{if(down&&!down.drag){const r=cv.getBoundingClientRect();click(e.clientX-r.left,e.clientY-r.top)}down=null});
 cv.addEventListener('pointerleave',()=>{hov=null;$('tip').style.display='none'});
@@ -555,7 +785,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientR
 addEventListener('keydown',e=>{if(e.target.closest('input,textarea'))return;const k=e.key.toLowerCase();
   if(['arrowup','arrowdown','arrowleft','arrowright','w','a','s','d'].includes(k)){keys[k]=1;e.preventDefault();return}
   if(k==='escape'&&!$('ov').hidden){closeOv();return}
-  if(k===' '){e.preventDefault();act('center')}else if(k==='p')act('pirsch');else if(k==='t')act('trap');else if(k==='f')act('speed');else if(k==='n')act('end')});
+  if(k===' '){e.preventDefault();act('center')}else if(k==='p')act('pirsch');else if(k==='t')act('trap');else if(k==='h')act('dog');else if(k==='f')act('speed');else if(k==='n')act('end')});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeOv()});
 
@@ -563,14 +793,14 @@ $('ov').addEventListener('click',e=>{if(e.target===$('ov'))closeOv()});
 let tab='lager',last=performance.now(),pbHold=false;
 $('panel').addEventListener('pointerdown',()=>pbHold=true);addEventListener('pointerup',()=>setTimeout(()=>pbHold=false,50));
 for(let i=0;i<90;i++)flakes.push({x:Math.random(),y:Math.random(),v:.03+Math.random()*.05});
-function tick(dt){S.tm+=dt*MPS;acc+=dt*MPS;if(acc>=5){adv(acc);acc=0}
-  updHunter(dt);for(const a of[...S.an])updAnimal(a,dt);
-  if(spear){spear.t+=dt/.32;if(spear.t>=1){const s=spear;lastSpear=s;resolveSpear()}}
+function tick(dt){ended=false;S.tm+=dt*MPS;acc+=dt*MPS;if(acc>=5){adv(acc);acc=0}
+  updHunter(dt);updDog(dt);for(const a of[...S.an]){if(ended)return;if(S.an.includes(a))updAnimal(a,dt)}if(ended)return;
+  if(shot){shot.t+=dt/(shot.arrow?.22:.32);if(shot.t>=1){const s=shot;shot=null;resolveShot(s)}}
   const wx=Math.cos(S.wind.a),wy=Math.sin(S.wind.a),v=.6+1.4*S.wind.s;
-  if(R()<dt*9){const sc=9*(.4+.6*S.wind.s)*(has('wind')?.7:1);parts.push({x:S.h.x+(R()-.5)*.3,y:S.h.y+(R()-.5)*.3,vx:wx*v+(R()-.5)*.3,vy:wy*v+(R()-.5)*.3,t:0,l:sc/v})}
+  if(R()<dt*9){const sc=9*(.4+.6*S.wind.s)*scentMul();parts.push({x:S.h.x+(R()-.5)*.3,y:S.h.y+(R()-.5)*.3,vx:wx*v+(R()-.5)*.3,vy:wy*v+(R()-.5)*.3,t:0,l:sc/v})}
   for(const p of parts){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt}for(let i=parts.length-1;i>=0;i--)if(parts[i].t>parts[i].l)parts.splice(i,1);
   if(S.tm>=dayEnd()-60&&!S.dusk){S.dusk=1;log('Die Dämmerung naht – bring deine Beute heim.','w')}
-  if(S.tm>=dayEnd()){S.dusk=0;endDay()}}
+  if(S.tm>=dayEnd())endDay()}
 function loop(now){const rdt=Math.min(.05,(now-last)/1000);last=now;
   if(S){if(!paused)tick(rdt*S.speed);
     const ps=600*rdt/Z;if(keys.arrowleft||keys.a)cam.x-=ps;if(keys.arrowright||keys.d)cam.x+=ps;if(keys.arrowup||keys.w)cam.y-=ps;if(keys.arrowdown||keys.s)cam.y+=ps;
@@ -582,42 +812,53 @@ function loop(now){const rdt=Math.min(.05,(now-last)/1000);last=now;
 const bar=p=>`<div class="bar"><i style="width:${Math.round(Math.min(1,p)*100)}%"></i></div>`;
 const dirs=['O','SO','S','SW','W','NW','N','NO'];
 function ui(){if(!S)return;
+  $('hEp').textContent=E().n+(S.test?' · Testmodus':' · Prototyp');
   $('hDay').textContent='Tag '+S.day;$('hSeason').textContent=SEAS[season()];$('hTime').textContent=hhmm(S.tm);
   $('hClock').firstElementChild.style.width=Math.round(Math.max(0,Math.min(1,(S.tm-dayStart())/(dayEnd()-dayStart())))*100)+'%';
   const wx=Math.cos(S.wind.a),wy=Math.sin(S.wind.a),sx=wx-wy,sy=(wx+wy)/2,ang=Math.atan2(sy,sx);
   $('hWind').style.transform=`rotate(${ang*180/Math.PI+90}deg)`;$('hWindT').textContent=`${S.wind.s<.45?'schwach':S.wind.s<.75?'mäßig':'stark'} nach ${dirs[((Math.round(ang/(Math.PI/4))%8)+8)%8]}`;
-  $('hMu').textContent=S.mu;$('hWi').textContent=S.wi;$('hLoad').textContent=load()+'/'+cap();
-  $('bP').setAttribute('aria-pressed',!!S.pirsch);$('bT').firstChild.textContent=`Schlinge ${S.traps.length}/${maxTraps()}`;$('bF').firstChild.textContent=`Tempo ${S.speed}×`;
+  $('hCur').textContent=curN();$('hMu').textContent=S.mu;$('hWi').textContent=S.wi;$('hLoad').textContent=load()+'/'+cap();
+  $('hArr').hidden=!E().arrows;$('hArrN').textContent=S.arrows;
+  $('bP').setAttribute('aria-pressed',!!S.pirsch);$('bT').firstChild.textContent=`${E().trapN} ${S.traps.length}/${maxTraps()}`;$('bF').firstChild.textContent=`Tempo ${S.speed}×`;
+  $('bH').hidden=!S.dog;if(S.dog)$('bH').firstChild.textContent=S.dog.hurt?'Hund verletzt':S.dog.st==='search'?'Hund rufen':'Hund schnallen';
   if((dirty||Date.now()%1000<260)&&!pbHold){dirty=0;panel()}}
 function panel(){let h='';
-  if(tab==='lager'){
-    h+=`<h3>Beim Jäger</h3><p class="mute">Traglast ${load()}/${cap()}${has('schlitten')?' · mit Schlitten':''}</p>`;
-    h+=S.carry.length?S.carry.map(c=>`<div class="row"><span>${SP[c.sp].n}</span><span class="mute">Last ${SP[c.sp].w}</span></div>`).join(''):'<p class="mute">Nichts dabei. Bring Beute zum Lager, dort wird sie abgeladen.</p>';
+  if(tab==='lager'){const c=curN();
+    h+=`<h3>Beim Jäger</h3><p class="mute">Traglast ${load()}/${cap()} · ${TRN[transport()]}</p>`;
+    h+=S.carry.length?S.carry.map(c=>`<div class="row"><span>${SP[c.sp].n}</span><span class="mute">Last ${SP[c.sp].w}</span></div>`).join(''):`<p class="mute">Nichts dabei. Bring Beute zum ${S.ep>=2?'Hof':'Lager'}, dort wird sie abgeladen.</p>`;
     h+=`<h3>Zerlegeplatz</h3>`+(S.queue.length?S.queue.map((q,i)=>`<div class="row"><span>${SP[q.sp].n}</span>${i?'<span class="mute">wartet</span>':bar(q.p)}</div>`).join(''):'<p class="mute">Leer.</p>');
-    const slots=has('gestell')?2:1;
+    const slots=smokeSlots();
     h+=`<h3>Räucherplätze</h3>`+S.smoke.map(k=>`<div class="row"><span>${k.n} Fleisch</span>${bar(k.p)}</div>`).join('')+
-      (S.smoke.length<slots?`<div class="row"><span class="mute">${slots-S.smoke.length} Platz frei · 16 h</span><button class="sm" data-a="smoke" ${S.inv.fleisch.length?'':'disabled'}>Räuchern</button></div>`:'');
+      (S.smoke.length<slots?`<div class="row"><span class="mute">${slots-S.smoke.length} frei · ${Math.round(smokeDur()/60)} h</span><button class="sm" data-a="smoke" ${S.inv.fleisch.length?'':'disabled'}>Räuchern</button></div>`:'');
+    if(S.ep>=2&&has('gerberei'))h+=`<h3>Gerbgrube</h3>`+(S.tan.length?S.tan.map(k=>`<div class="row"><span>${k.n} Felle</span>${bar(k.p)}</div>`).join(''):
+      `<div class="row"><span class="mute">Bis zu 3 Felle · 2 Tage</span><button class="sm" data-a="tan" ${S.inv.fell?'':'disabled'}>Gerben</button></div>`);
+    if(S.ep>=2){h+=`<h3>Pfeile</h3><p class="mute">Im Köcher: ${S.arrows}. Verfehlte Pfeile findest du oft wieder.</p>`+S.craft.map(k=>`<div class="row"><span>${k.n} Pfeile</span>${bar(k.p)}</div>`).join('')+
+      `<div class="row"><span>Schnitzen: 2 Federn → ${has('pfeilmacher')?10:5} Pfeile (2 h)</span><button class="sm" data-a="craft" ${S.inv.federn>=2&&S.craft.length<2?'':'disabled'}>Schnitzen</button></div>
+      <div class="row"><span>Im Dorf kaufen: 10 Pfeile</span><span class="mute">12</span><button class="sm" data-a="buy" ${S.mu>=12?'':'disabled'}>Kaufen</button></div>`}
     const oldest=S.inv.fleisch.length?Math.max(...S.inv.fleisch):0;
-    h+=`<h3>Vorräte & Tauschplatz</h3><p class="mute">Preise in Muscheln. Insgesamt eingetauscht: ${S.earned}.</p>`;
-    for(const k in GOODS){const n=k==='fleisch'?S.inv.fleisch.length:S.inv[k];
-      h+=`<div class="row"><span>${GOODS[k][0]} <b>${n}</b>${k==='fleisch'&&n?`<br><span class="mute">ältestes verdirbt in ${Math.max(0,Math.round((spoilF()-oldest)/60))} h</span>`:''}</span><span class="mute">${GOODS[k][1]}</span>
+    h+=`<h3>Vorräte & ${S.ep>=2?'Dorfmarkt':'Tauschplatz'}</h3><p class="mute">Preise in ${c}.</p>`;
+    for(const k in GOODS){if((GOODS[k].ep||1)>S.ep)continue;const n=k==='fleisch'?S.inv.fleisch.length:S.inv[k];
+      h+=`<div class="row"><span>${GOODS[k].n} <b>${n}</b>${k==='fleisch'&&n?`<br><span class="mute">ältestes verdirbt in ${Math.max(0,Math.round((spoilF()-oldest)/60))} h</span>`:''}</span><span class="mute">${price(k)}</span>
       <button class="sm" data-a="sell1:${k}" ${n?'':'disabled'}>1</button><button class="sm" data-a="sellall:${k}" ${n?'':'disabled'}>Alle</button></div>`}}
   else if(tab==='forschung'){
-    h+=`<p class="mute">Kosten: Muscheln + Wissen. Wissen gibt es für Beute, neue Arten und Nachsuchen.</p>`;
-    for(const t of TECH){const d=S.tech[t.id],ok=S.mu>=t.m&&S.wi>=t.w;
-      h+=`<div class="tech${d?' done':''}"><h4>${t.n}${t.key?'<span class="key">Schlüssel</span>':''}</h4><p>${t.d}</p><div class="tf"><span class="cost">${t.m} Muscheln · ${t.w} Wissen</span>${d?'<b>Erforscht</b>':`<button class="sm" data-a="tech:${t.id}" ${ok?'':'disabled'}>Erforschen</button>`}</div></div>`}
-    const kd=TECH.filter(t=>t.key);
-    h+=`<div class="ep"><h3>Epochensprung: Bogenzeit</h3><p>${kd.map(t=>`<span class="${S.tech[t.id]?'ok':''}">${S.tech[t.id]?'✓':'○'} ${t.n}</span>`).join('<br>')}<br><span class="${S.mu>=EPOCH?'ok':''}">${S.mu>=EPOCH?'✓':'○'} ${EPOCH} Muscheln</span></p>
-      <button class="btn" data-a="epoch" ${keysDone()&&S.mu>=EPOCH&&!S.done?'':'disabled'}>${S.done?'Erreicht':'In die Bogenzeit'}</button></div>`}
+    h+=`<p class="mute">${E().n}: Kosten in ${curN()} + Wissen. Wissen gibt es für Beute, neue Arten und Nachsuchen.</p>`;
+    for(const t of TECH[S.ep]){const d=S.tech[t.id],rq=t.req&&!S.tech[t.req],ok=S.mu>=t.m&&S.wi>=t.w&&!rq;
+      h+=`<div class="tech${d?' done':''}"><h4>${t.n}${t.key?'<span class="key">Schlüssel</span>':''}</h4><p>${t.d}${rq?` <i>Benötigt: ${TECH[S.ep].find(x=>x.id===t.req).n}.</i>`:''}</p><div class="tf"><span class="cost">${t.m} ${curN()} · ${t.w} Wissen</span>${d?'<b>Erforscht</b>':`<button class="sm" data-a="tech:${t.id}" ${ok?'':'disabled'}>Erforschen</button>`}</div></div>`}
+    const kd=TECH[S.ep].filter(t=>t.key),nx=E().next,fin=S.ep===2&&S.done;
+    h+=`<div class="ep"><h3>Epochensprung: ${nx.n}</h3><p>${kd.map(t=>`<span class="${S.tech[t.id]?'ok':''}">${S.tech[t.id]?'✓':'○'} ${t.n}</span>`).join('<br>')}<br><span class="${S.mu>=nx.cost?'ok':''}">${S.mu>=nx.cost?'✓':'○'} ${nx.cost} ${curN()}</span></p>
+      <button class="btn" data-a="epoch" ${keysDone()&&S.mu>=nx.cost&&!fin?'':'disabled'}>${fin?'Erreicht':'In die '+nx.n}</button></div>`}
   else{const b=bests();
-    h+=`<h3>Meilensteine</h3><p class="mute">Gemessen in Spieltagen. Bestzeiten bleiben in diesem Browser gespeichert.</p>`;
-    h+=MS.map(m=>`<div class="row"><span>${m.n}</span><span>${S.ms[m.id]?'Tag '+S.ms[m.id]:'–'}</span><span class="mute">Best: ${b[m.id]?'Tag '+b[m.id]:'–'}</span></div>`).join('');
-    h+=`<h3>Spiel</h3><p class="mute">Gespeichert wird automatisch am Ende jedes Tages.</p><div class="tf"><button class="sm" data-a="help">Anleitung</button><button class="sm" data-a="new">Neues Spiel</button></div>`}
+    h+=`<h3>Meilensteine</h3><p class="mute">Gemessen in Spieltagen. Bestzeiten bleiben in diesem Browser gespeichert${S.test?' (nicht im Testmodus)':''}.</p>`;
+    for(const ep of[1,2]){h+=`<h4>${EP[ep].n}</h4>`+MS.filter(m=>m.ep===ep).map(m=>`<div class="row"><span>${m.n}</span><span>${S.ms[m.id]?'Tag '+S.ms[m.id]:'–'}</span><span class="mute">Best: ${b[m.id]?'Tag '+b[m.id]:'–'}</span></div>`).join('')}
+    h+=`<h3>Spiel</h3><p class="mute">Gespeichert wird automatisch am Ende jedes Tages.</p><div class="tf"><button class="sm" data-a="help">Anleitung</button><button class="sm" data-a="new">Neues Spiel</button></div>
+    <h3>Testmodus</h3><p class="mute">Startet ein neues Spiel direkt im Mittelalter, mit 60 Pfennigen und 20 Wissen. Bestzeiten werden dabei nicht gespeichert; dein bisheriger Spielstand wird überschrieben.</p>
+    <button class="sm" data-a="test">Im Mittelalter starten</button>`}
   $('pbody').innerHTML=h}
-function start(d){S=(d&&d.v===1)?d:(load0()||newState());
+function start(d){S=migrate(d&&d.v?d:null)||load0()||newState();
+  buildMap(S.ep);
   if(!S.an.length){newWind();spawnDay()}
   centerOn(S.h.x,S.h.y);window.claude?.hot?.snapshot?.(()=>S);
-  if(S.help)help();else log(`Willkommen zurück – Tag ${S.day}.`);
+  if(S.help)help();else log(`Willkommen zurück – Tag ${S.day}, ${E().n}.`);
   ui();requestAnimationFrame(loop);setInterval(ui,250)}
 const hot=window.claude?.hot;hot?.ready?hot.ready(start):start(hot?.data??{});
 }

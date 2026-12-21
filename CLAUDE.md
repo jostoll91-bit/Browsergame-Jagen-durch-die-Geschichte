@@ -22,7 +22,8 @@ Browserspiel „Jagen durch die Geschichte“: isometrisches Jagd- und Wirtschaf
 
 ## Aktueller Code
 
-- `prototyp/index.html`: Steinzeit-Prototyp in einer Datei, Canvas 2D, ohne Abhängigkeiten. Wird nicht mehr groß ausgebaut, sondern in Phase 2 in ein Vite + TypeScript + Phaser 3 Projekt übertragen.
+- `prototyp/index.html`: Prototyp mit Steinzeit und Mittelalter in einer Datei, Canvas 2D, ohne Abhängigkeiten. Spieldaten (Tiere, Waren, Epochen, Technologien) stehen gesammelt oben im Skript. Speicherstand-Version: `SAVE_V` (aktuell 2, mit Migration von 1).
+- Vor Epoche 3 soll der Prototyp in ein Vite + TypeScript + Phaser 3 Projekt übertragen werden (Phase 2).
 
 ## Arbeitsweise
 

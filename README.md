@@ -4,7 +4,7 @@ Ein isometrisches Jagd- und Wirtschaftsspiel für den Browser im Look von Anno 1
 
 ## Aktueller Stand
 
-Spielbarer Prototyp der Steinzeit (eine HTML-Datei, Platzhaltergrafik):
+Spielbarer Prototyp mit zwei Epochen, Steinzeit und Mittelalter (eine HTML-Datei, Platzhaltergrafik):
 
 - Heimatkarte mit Wald, Wiesen, Fluss und See, Lager mit Zelt, Feuer und Räuchergestell
 - Rothirsch, Wildschwein, Biber, Graugans mit Rudelverhalten
@@ -14,7 +14,9 @@ Spielbarer Prototyp der Steinzeit (eine HTML-Datei, Platzhaltergrafik):
 - Zerlegen, Räuchern, Verderb, Tauschplatz (Muscheln)
 - 8 Technologien, 3 Schlüsseltechnologien, Epochensprung
 - Tagesablauf, Jahreszeiten, Meilensteine und Bestzeiten in Spieltagen
-- Speichern im Browser (localStorage)
+- Mittelalter: Bogen und Pfeile, Jagdhund, Wölfe und Bären als Gefahr, Reh, Fuchs, Marder, Taube, Hof mit Weg, Brücke und Feldern, Gerberei, Handkarren, Packpferd
+- Testmodus: direkt im Mittelalter starten (Reiter „Ziele“)
+- Speichern im Browser (localStorage, versioniert)
 
 ## Starten
 
@@ -22,7 +24,7 @@ Online spielen: https://jostoll91-bit.github.io/Browsergame-Jagen-durch-die-Gesc
 
 Oder lokal `prototyp/index.html` im Browser öffnen. Es wird kein Build und kein Server benötigt.
 
-Steuerung: Klick auf Boden = gehen, Klick auf Tier = anschleichen und werfen, Ziehen/Pfeiltasten = Karte verschieben, Mausrad = Zoom, `P` Pirschen, `T` Schlinge, `F` Tempo, `N` Tag beenden, Leertaste = zum Jäger.
+Steuerung: Klick auf Boden = gehen, Klick auf Tier = anschleichen und werfen, Ziehen/Pfeiltasten = Karte verschieben, Mausrad = Zoom, `P` Pirschen, `T` Falle, `H` Hund, `F` Tempo, `N` Tag beenden, Leertaste = zum Jäger.
 
 ## Dokumentation
 
@@ -34,7 +36,7 @@ Steuerung: Klick auf Boden = gehen, Klick auf Tier = anschleichen und werfen, Zi
 
 ```
 index.html            Startseite, leitet zum Spiel weiter (GitHub Pages)
-prototyp/index.html   Steinzeit-Prototyp (alles in einer Datei)
+prototyp/index.html   Prototyp Steinzeit + Mittelalter (alles in einer Datei)
 docs/konzept.md       Spielkonzept
 docs/projektplan.md   Projektplan
 ```

@@ -1,6 +1,6 @@
-# Jagdspiel – Konzept (Entwurf v0.1)
+# Jagdspiel – Konzept (Entwurf v0.2)
 
-Stand: 21.12.2026 · Arbeitsfassung liegt als Claude Doc; diese Datei ist ein Export.
+Stand: 21.12.2026 · Diese Datei im Repository ist die gültige Fassung.
 
 > Arbeitstitel offen. Dieser Entwurf ist die Diskussionsgrundlage – offene Entscheidungen stehen am Ende.
 
@@ -58,12 +58,38 @@ Spielzeit läuft während der Verarbeitung weiter – der Spieler entscheidet: w
 | Epoche | Waffen & Fallen | Transport | Typische Tierwelt | Besonderheit |
 | --- | --- | --- | --- | --- |
 | 1. Steinzeit (Start) | Speer, Speerschleuder, Fallgrube, Schlinge | Tragen, von Menschen gezogener Schlitten | Auerochse, Wisent, Elch, Wildpferd, Rothirsch, Wildschwein, Biber, Gänse, Wolf, Bär | Lager mit Feuer, Tauschplatz statt Markt |
-| 2. Pfeil & Bogen (Mittelalter) | Langbogen, Armbrust, Schlinge, Kastenfalle, Netz, Hunde | Handkarren, Packpferd | Rotwild, Rehwild, Wildschwein, Biber, Fuchs, Marder, Gänse, Tauben, Wolf | Dorfmarkt, erste Räucherei/Gerberei |
+| 2. Pfeil & Bogen (Mittelalter) | Bogen, Langbogen, Armbrust, Schlinge, Kastenfalle, Jagdhund | Schlitten, Handkarren, Packpferd | Rotwild, Rehwild, Wildschwein, Biber, Fuchs, Marder, Gänse, Tauben; Wolf und Bär als Gefahr | Hof, Weg, Brücke, Felder, Dorfmarkt, Gerberei |
 | 3. Frühes Schwarzpulver | Lunten-/Radschloss, Steinschloss-Vorderlader | Reitpferd, Pferdekarren | + Damwild, Fasan, Hase | Laut! Schuss vertreibt Wild im Umkreis |
 | 4. Moderne Schwarzpulverwaffen (19. Jh.) | Perkussion, Hinterlader, Drilling | Pferdewagen | Wolf und Biber werden selten | Handelsstadt, Konservierung, Jagdhunde-Zucht |
 | 5. Heute | Repetierer mit Optik, Wildkamera, Kühlzelle | Quad/ATV, Geländewagen mit Anhänger | + Mufflon, Waschbär, Marderhund, Nilgans; Biber und Wolf kehren zurück | Wildbretvermarktung, moderne Verarbeitung |
 
 Alle Epochen spielen auf derselben Heimatkarte. Beim Epochensprung verwandelt sie sich: Landschaft, Gebäude und Tierwelt ändern sich, das Gelände bleibt vertraut. Die Fauna orientiert sich lose an der mitteleuropäischen Geschichte (z. B. Aussterben des Auerochsen, Rückkehr von Biber und Wolf).
+
+### Reichweiten (Spielwerte in Feldern)
+
+Nach dem ersten Test wurde die Steinzeit-Reichweite gesenkt, damit spätere Epochen spürbar besser werden. Die Trefferchance sinkt zur maximalen Reichweite hin.
+
+| Epoche | Waffe | Reichweite | Besonderheit |
+| --- | --- | --- | --- |
+| 1 | Speer → Speerschleuder | 3,5 → 4,5 | langsames Nachladen |
+| 2 | Bogen → Langbogen → Armbrust | 5 → 6 → 6,5 | Pfeile als Verbrauchsgut; Armbrust sehr tödlich, lädt langsam |
+| 3 | Vorderlader | ca. 7 | laut: Schuss vertreibt Wild im Umkreis |
+| 4 | Hinterlader, Drilling | ca. 9 | schneller zweiter Schuss |
+| 5 | Repetierer mit Zielfernrohr | ca. 12 | Optik erhöht Reichweite und Treffer |
+
+### Mittelalter im Detail (im Prototyp umgesetzt)
+
+- **Heimatkarte verwandelt:** Lager → Hof mit Fachwerkhaus und Räucherkammer; Felder um den Hof; Weg ins Dorf (Süden) und Weg mit Brücke über den Fluss (Osten). In beiden Epochen gibt es zwei Furten.
+- **Bogen und Pfeile:** Jeder Schuss kostet einen Pfeil. Verfehlte Pfeile findet man zu 50 % wieder, Pfeile im Wild zu 70 % beim Zerlegen. Pfeile schnitzen (2 Federn → 5 Pfeile, mit Pfeilmacherei 10) oder im Dorf kaufen. Gänse und Tauben liefern Federn.
+- **Jagdhund:** warnt vor Wölfen und Bären, wirft sich bei einem Angriff dazwischen (danach für den Tag verletzt), sucht auf Befehl (H) verletztes Wild. Mit Schweißhund-Ausbildung stellt er das Stück, bis der Jäger da ist. Im Suchmodus scheucht er anderes Wild auf.
+- **Gefahr Wölfe:** Rudel aus 3 Wölfen. Tagsüber scheu; ab vier Stunden vor Einbruch der Dunkelheit und im Winter schleichen sie sich an und greifen an. Am Hof ist man sicher. Liegengelassene Beute lockt sie an und wird gefressen. Treffer vertreiben das Rudel; Schussgeld 10 Pfennige pro Wolf.
+- **Gefahr Bär:** einzeln, an Wasser und im Wald, im Winter in Winterruhe. Kommt man ihm näher als 3 Felder, richtet er sich auf; wer nicht zurückweicht, wird angegriffen. Verletzte Bären greifen an. Braucht mehrere Treffer, Bärenfell ist sehr wertvoll.
+- **Angriff:** Ohne Hund endet der Tag sofort, die Last ist verloren und der Bader kostet Geld (Wolf 6, Bär 12 Pfennige).
+- **Neue Tiere:** Reh (Bock mit Gehörn), Fuchs, Baummarder (meist über Kastenfallen), Ringeltaube (Schwärme auf Feldern).
+- **Gerberei:** Gerbgrube am Hof, bis zu 3 Felle → Leder in 2 Tagen (6 → 16 Pfennige).
+- **Transport:** Schlitten bleibt Grundausstattung (10). Handkarren 14 (schnell auf Wegen, langsam im Wald), Packpferd 20 (überall schneller, 3 Pfennige Futter pro Tag, Wild bemerkt dich leichter).
+- **Schlüsseltechnologien:** Langbogen, Jagdhund, Gerberei + 400 Pfennige → Schwarzpulverzeit (im Prototyp das Ende).
+- **Testmodus:** Neues Spiel direkt im Mittelalter (ohne Bestzeiten), damit man die Epoche ohne Steinzeit testen kann.
 
 ### Transportmittel
 
@@ -73,8 +99,8 @@ Das Transportmittel bestimmt, wie viel Beute pro Tag heimkommt und wie weit man 
 | --- | --- | --- | --- | --- |
 | Tragen (zu Fuß) | ab 1 | 1 Stück Niederwild oder ein Reh | langsam, überall | – |
 | Schlitten, vom Jäger gezogen | 1 | ein Hirsch | sehr langsam, schwer im Dickicht | ermüdet den Jäger |
-| Handkarren | 2 | 2–3 Stück Rehwild | langsam, nur auf Pfaden | bleibt im Wald stecken |
-| Packpferd / Reitpferd | 2–3 | hoch | schnell, geländegängig | Futterkosten, kann scheuen |
+| Handkarren | 2 | 14 (4 Rehe) | flott auf Wegen, mühsam im Wald | Wald bremst stark |
+| Packpferd / Reitpferd | 2–3 | 20 | schnell, geländegängig | Futterkosten, Wild bemerkt dich leichter |
 | Pferdewagen | 3–4 | sehr hoch | mittel, nur auf Wegen | Futterkosten, Wege nötig |
 | Quad/ATV mit Wildwanne | 5 | hoch | sehr schnell, geländegängig | laut, Treibstoff |
 | Geländewagen mit Anhänger | 5 | sehr hoch | schnell, nur Wege und Feldwege | laut, Treibstoff |
@@ -140,10 +166,13 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 | Plattform | Browser |
 | Populationssystem | Nein, zu komplex |
 | Transport | Eigene Progression vom gezogenen Schlitten über Pferde bis zu Quad/ATV |
+| Gefahren | Ab dem Mittelalter Wölfe und Bären, denen man ausweicht oder sich stellt |
+| Laufende Kosten | Pferde brauchen Futter (umgesetzt); Treibstoff für Fahrzeuge folgt |
+| Jahreszeit-Länge | 7 Spieltage (vorerst) |
 
 ## 12. Offene Fragen
 
 1. Welche Meilensteine zählen für die Bestzeiten?
 2. Grafikstil: eher Pixel-Art wie das Original oder ein gemalter Look?
-3. Transport: Sollen Pferde Futter und Fahrzeuge Treibstoff als laufende Kosten verbrauchen?
-4. Wie lang ist eine Jahreszeit (z. B. 7 Spieltage)?
+3. Hat das Mittelalter genug Tiefe? Mögliche Ergänzungen: Ansitzleiter, Lockrufe, Aufträge vom Grundherrn (Wildbret für ein Fest), Jagdrecht/Wilderei.
+4. Sollen Wölfe und Bären auch schon in der Steinzeit vorkommen?
