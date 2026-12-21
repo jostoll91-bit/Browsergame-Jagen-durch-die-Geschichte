@@ -17,7 +17,7 @@ Grundsatz: in kleinen, spielbaren Schritten vorgehen. Jede Phase endet mit etwas
 
 ## Phase 1 – Testen
 
-Der Prototyp ist inzwischen deutlich gewachsen (eine Datei, ca. 600 Zeilen sehr dichter Code, rund 100 KB). Vor Epoche 3 sollte Phase 2 (sauberes Projekt) kommen, sonst wird er schwer wartbar.
+Der Prototyp ist inzwischen deutlich gewachsen (eine Datei, rund 870 Zeilen sehr dichter Code, ca. 80 KB). Vor Epoche 3 sollte Phase 2 (sauberes Projekt) kommen, sonst wird er schwer wartbar.
 
 
 Beim Spielen notieren:
