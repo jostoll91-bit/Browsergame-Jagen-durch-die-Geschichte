@@ -159,8 +159,8 @@ export function toEpoch(ep: number) {
 const TEST_START: Record<number, [number, number]> = { 2: [60, 20], 3: [150, 30], 4: [300, 40], 5: [500, 50] };
 
 /** Neues Spiel; im Testmodus direkt in einer späteren Epoche mit Startkapital (ohne Bestzeiten). */
-export function newGame(testEpoch = 0) {
-  G.s = newState(); G.s.help = 0;
+export function newGame(testEpoch = 0, tutorial = false) {
+  G.s = newState(); G.s.help = 0; G.s.tut = tutorial && testEpoch < 2 ? 0 : -1;
   buildMap(1); newWind();
   if (testEpoch >= 2) { G.s.test = 1; [G.s.mu, G.s.wi] = TEST_START[testEpoch]; toEpoch(testEpoch); }
   else { spawnDay(); if (G.store) saveState(G.store, G.s); emit({ type: 'center' }); log('Ein neuer Jäger zieht ins Lager.'); }

@@ -7,6 +7,7 @@ import {
 import { FURT, T, WALD, dw, findPath, isRoad, ix, nearHof } from './map';
 import { alarm, die, packFlee, removeAnimal, scareAround } from './animals';
 import { milestone } from './progress';
+import { TUT_HUNT } from './tutorial';
 import type { Animal, Carried, Goal } from './types';
 
 export const PROTECTED_FINE = 250;
@@ -33,7 +34,8 @@ export function shoot(a: Animal) {
     s.arrows--;
   }
   h.cd = reload(); h.fx = (a.x - h.x) - (a.y - h.y) > 0 ? 1 : -1;
-  const hit = R() < hitChance(a), kill = hit && (!!SP[a.sp].small || birdFree(a) || R() < killChance());
+  const assist = !!a.tut && s.tut === TUT_HUNT; // beim ersten Mal soll es klappen
+  const hit = assist || R() < hitChance(a), kill = hit && (assist || !!SP[a.sp].small || birdFree(a) || R() < killChance());
   const gun = E().loud > 0;
   G.shot = {
     x0: h.x, y0: h.y, x1: a.x + (hit ? 0 : (R() - 0.5) * 1.6), y1: a.y + (hit ? 0 : (R() - 0.5) * 1.6),

@@ -56,3 +56,19 @@ export function showEvent(e: GameEvent) {
       <button class="btn" data-a="close">Weiterjagen</button> <button class="btn" data-a="new">Neues Spiel</button>`);
   }
 }
+
+/** Begrüßung beim allerersten Start und bei „Neues Spiel“: mit oder ohne geführten ersten Tag. */
+export function showWelcome(replacing: boolean) {
+  showOverlay(`<h2>${replacing ? 'Neues Spiel' : 'Willkommen, Jäger!'}</h2>
+    <p>Du beginnst in der Steinzeit mit einem Speer und einem kleinen Lager. Jage, verarbeite deine Beute, forsche – und bring deine Familie Epoche für Epoche bis in die heutige Zeit.</p>
+    ${replacing ? '<p class="warn">Der aktive Spielplatz wird überschrieben.</p>' : ''}
+    <p>Spielst du zum ersten Mal? Dann begleitet dich ein <b>geführter erster Tag</b> Schritt für Schritt.</p>
+    <div class="tf"><button class="btn" data-a="newgo:1">Mit geführtem ersten Tag</button><button class="btn" data-a="newgo:0">Ohne Anleitung</button>
+    ${replacing ? '<button class="btn" data-a="close">Abbrechen</button>' : ''}</div>`);
+}
+
+/** Rückfrage vor Aktionen, die etwas überschreiben oder löschen. */
+export function showConfirm(title: string, text: string, action: string, label: string) {
+  showOverlay(`<h2>${title}</h2><p>${text}</p>
+    <div class="tf"><button class="btn" data-a="${action}">${label}</button><button class="btn" data-a="close">Abbrechen</button></div>`);
+}

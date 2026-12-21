@@ -14,6 +14,8 @@ Alle fünf Epochen sind spielbar (Platzhaltergrafik): Steinzeit, Mittelalter, Fr
 - Aufträge mit Geldbonus, Zerlegen, Räuchern, Gerben, Kühlung, Handel
 - Transport wählbar: zu Fuß, Schlitten, Handkarren, Packpferd, Pferdekarren, Pferdewagen, Geländewagen, Quad
 - Forschung je Epoche, Schlüsseltechnologien, Meilensteine und Bestzeiten in Spieltagen, Ziel „Meisterjäger“
+- Geführter erster Tag für neue Spieler, Bedienung auch auf Handy und Tablet, Übersichtskarte
+- 3 Spielplätze, Sicherungsdatei (Spielstand und Bestzeiten) zum Umziehen auf ein anderes Gerät
 - Testmodus: direkt in jeder Epoche starten (Reiter „Ziele“)
 
 ## Starten
@@ -35,7 +37,9 @@ npm test        # Tests der Spiellogik
 npm run build   # Typprüfung und fertige Seite in spiel/dist
 ``` Es wird kein Build und kein Server benötigt.
 
-Steuerung: Klick auf Boden = gehen, Klick auf Tier = anschleichen und schießen, Ziehen/Pfeiltasten = Karte verschieben, Mausrad = Zoom, `P` Pirschen, `T` Falle, `B` Ansitz bauen, `L` Locken, `H` Hund, `F` Tempo, `N` Tag beenden, Leertaste = zum Jäger.
+Auf dem Handy: Tippen statt Klicken, mit einem Finger ziehen verschiebt die Karte, zwei Finger zoomen; „Menü“ öffnet Lager, Revier, Forschung und Ziele.
+
+Steuerung am PC: Klick auf Boden = gehen, Klick auf Tier = anschleichen und schießen, Ziehen/Pfeiltasten = Karte verschieben, Mausrad = Zoom, `P` Pirschen, `T` Falle, `B` Ansitz bauen, `L` Locken, `H` Hund, `F` Tempo, `N` Tag beenden, `M` Übersichtskarte, Leertaste = zum Jäger.
 
 ## Dokumentation
 

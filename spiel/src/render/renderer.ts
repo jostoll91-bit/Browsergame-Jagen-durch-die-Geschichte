@@ -3,6 +3,7 @@ import { G, bloodLife, dayStart, has, range, scentMul, season, sunset } from '..
 import { ACKER, BRUECKE, CAMP, FURT, GLEIS, H, STRASSE, W, WASSER, WEG, T, houses, ix, shade, trees } from '../core/map';
 import type { Animal } from '../core/types';
 import { TH, TW, cam, iso, onScreen, view } from './camera';
+import { hint } from './hints';
 import {
   PAL, drawAnimal, drawCamp, drawCarcass, drawDog, drawHofHouses, drawHunter, drawKirrung, drawStand, drawTrap, drawTree,
   drawVillageHouse, drawYard, el, ln, poly, setContext,
@@ -108,6 +109,11 @@ export function render(now: number) {
   objs.sort((p, q) => p[0] - q[0]);
   for (const [, draw] of objs) draw();
 
+  if (hint.on) { // Zielmarkierung: hüpfender Pfeil mit Ring
+    const [a, b] = iso(hint.x, hint.y), j = Math.sin(now / 200) * 5;
+    c.strokeStyle = 'rgba(232,165,74,.95)'; c.lineWidth = 2.5; c.beginPath(); c.ellipse(a, b, 18, 9, 0, 0, 7); c.stroke();
+    c.fillStyle = '#e8a54a'; poly(a - 9, b - 62 + j, a + 9, b - 62 + j, a, b - 46 + j); c.fillRect(a - 3, b - 74 + j, 6, 13);
+  }
   const sh = G.shot;
   if (sh?.gun) {
     const [x0, y0] = iso(sh.x0, sh.y0), [x1, y1] = iso(sh.x1, sh.y1), t = sh.t;
@@ -127,5 +133,18 @@ export function render(now: number) {
     for (const a of s.an) { const [x, y] = iso(a.x, a.y); c.fillStyle = 'rgba(255,220,140,.75)'; el(x, y - 8, 8, 5); }
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
   } else { c.setTransform(dpr, 0, 0, dpr, 0, 0); light(); }
+  // Ziel außerhalb des Bildes: Pfeil am Rand zeigt die Richtung
+  if (hint.on) {
+    const [a, b] = iso(hint.x, hint.y), sx = (a - cam.x) * zoom + view.w / 2, sy = (b - cam.y) * zoom + view.h / 2, m = 36;
+    if (sx < m || sy < m || sx > view.w - m || sy > view.h - m) {
+      const cx = view.w / 2, cy = view.h / 2, ang = Math.atan2(sy - cy, sx - cx);
+      const k = Math.min((view.w / 2 - m) / Math.abs(Math.cos(ang) || 1e-6), (view.h / 2 - m) / Math.abs(Math.sin(ang) || 1e-6));
+      const px = cx + Math.cos(ang) * k, py = cy + Math.sin(ang) * k;
+      c.save(); c.translate(px, py); c.rotate(ang);
+      c.fillStyle = '#e8a54a'; c.strokeStyle = '#1c130b'; c.lineWidth = 2;
+      c.beginPath(); c.moveTo(16, 0); c.lineTo(-10, -12); c.lineTo(-4, 0); c.lineTo(-10, 12); c.closePath(); c.fill(); c.stroke();
+      c.restore();
+    }
+  }
   if (sea === 3) { c.fillStyle = 'rgba(255,255,255,.8)'; for (const f of flakes) el(f.x * view.w, f.y * view.h, 1.6, 1.6); }
 }

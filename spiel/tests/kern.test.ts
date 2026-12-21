@@ -113,7 +113,7 @@ describe('Tage und Epochen', () => {
     endDay();
     expect(G.s.day).toBe(2);
     expect(ev.some((e: any) => e.type === 'dayEnd')).toBe(true);
-    expect((G.store as MemoryStore).data.has(SAVE_KEY)).toBe(true);
+    expect((G.store as MemoryStore).data.has('jagen_platz_1')).toBe(true);
   });
   it('Epochensprung verwandelt die Karte und gibt Pfeile', () => {
     setup({ ep: 1, mu: 200 });

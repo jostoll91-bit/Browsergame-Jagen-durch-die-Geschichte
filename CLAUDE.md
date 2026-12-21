@@ -29,7 +29,9 @@ Browserspiel „Jagen durch die Geschichte“: isometrisches Jagd- und Wirtschaf
   - `src/ui/`: Kopfzeile, Seitenleiste, Dialoge, Eingabe.
   - `tests/`: Vitest. Neue Spielmechaniken bekommen einen Test.
   - `src/core/revier.ts`: Aufträge, Ansitze, Lockrufe, Kirrungen.
-  - Spielstand-Version `SAVE_V` in `core/data.ts` (aktuell 4); `core/state.ts` migriert ältere Stände, auch die des Prototyps.
+  - `src/core/tutorial.ts` + `src/ui/tutorial.ts`: geführter erster Tag (Logik bzw. Texte/Schritte). `state.tut` = aktueller Schritt, -1 = aus.
+  - Spielstand-Version `SAVE_V` in `core/data.ts` (aktuell 5); `core/state.ts` migriert ältere Stände (auch die des Prototyps), verwaltet 3 Speicherplätze und die Sicherungsdatei (Export/Import).
+  - Mit `#debug` in der Adresse ist der Zustand als `window.__G` erreichbar – nur für automatische Browser-Tests.
   - Technik-Effekte wirken nur in ihrer Epoche; was in späteren Epochen selbstverständlich ist, steht in `epochen.json` unter `base` bzw. in den Grundwerten.
 - `prototyp/index.html`: eingefrorener Prototyp, nur noch zum Vergleich. Nicht mehr ändern.
 - `.github/workflows/pages.yml`: testet, baut und veröffentlicht auf GitHub Pages.
@@ -48,7 +50,7 @@ Version 1.0 ist erreicht, wenn die Kriterien Z1–Z10 in `docs/projektplan.md` e
 
 ## Arbeitsweise
 
-- Kleine, spielbare Schritte; nach jeder Änderung müssen `npm test` und `npm run build` (in `spiel/`) durchlaufen und das Spiel im Browser starten.
+- Kleine, spielbare Schritte; nach jeder Änderung müssen `npm test` und `npm run build` (in `spiel/`) durchlaufen und das Spiel im Browser starten – am PC und in Handy-Breite (390 px).
 - Balancing-Werte gehören in Daten (später JSON), nicht verstreut in den Code.
 - Wenn sich Mechaniken oder Entscheidungen ändern: `docs/konzept.md` und `docs/projektplan.md` mitpflegen.
 - Speicherstände tragen eine Versionsnummer; alte Stände müssen weiter laden oder sauber verworfen werden.

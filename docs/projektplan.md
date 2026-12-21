@@ -31,7 +31,7 @@ Die Zahlen in Z2 sind ein Vorschlag und werden nach der ersten Simulation festge
 | 2b | Aufträge mit Geldbonus, Ansitzleiter/Hochsitz, Lockrufe | – | erledigt |
 | 5–6 | Epochen 3–5: Frühe Neuzeit, 19. Jahrhundert, Heute, Meisterjäger | Z1 | erledigt, wird getestet |
 | **A** | **Simulation und Balancing:** Bot-Jäger spielt im Schnelldurchlauf, misst Spieltage je Epoche, Einnahmequellen und Forschungskäufe; danach Werte in den JSON-Dateien anpassen; deine Test-Issues einarbeiten | Z1, Z2, Z3 | als Nächstes |
-| **B** | **Bedienung und Einstieg:** geführter erster Tag, Handy/Tablet (Touch, Knopfleiste, Zoom), Übersichtskarte, mehrere Spielstände mit Export/Import | Z4, Z5, Z8 | offen |
+| **B** | **Bedienung und Einstieg:** geführter erster Tag (8 Schritte, Übungs-Wildschwein, Zielmarkierung), Handy/Tablet (Tippen, Zoomen mit zwei Fingern, Menü als ausklappbares Blatt, Knopfleiste zum Wischen), Übersichtskarte (M), 3 Spielplätze, Sicherungsdatei mit Spielstand und Bestzeiten | Z4, Z5, Z8 | umgesetzt, wird getestet |
 | **C** | **Lokale Bestenliste:** Durchläufe mit Namen speichern, Rangliste nach Spieltagen, Export/Import | Z8 | offen |
 | **D** | **Sound:** Ambiente je Epoche/Jahreszeit, Effekte, Tierlaute; Lautstärke und Stummschalten | Z6 | offen |
 | **E** | **Mehr Tiefe** (nach Bedarf aus den Tests): Wetter, Tierverhalten nach Tageszeit, Jagdbuch und Trophäenwand, Ereignisse (Treibjagd, Wilderer, Schweinepest), Übergangstexte zwischen den Epochen | Spielspaß | offen |

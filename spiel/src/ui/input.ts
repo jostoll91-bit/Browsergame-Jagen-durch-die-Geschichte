@@ -10,8 +10,14 @@ import { endDay, epochJump, newGame } from '../core/day';
 import type { Animal, Carcass, GoodId, Spot, Trap, TransportId } from '../core/types';
 import { cam, centerOn, clampCam, toScreen, toTile, view, zoomAt } from '../render/camera';
 import { hover } from '../render/renderer';
-import { closeOverlay, overlayOpen, showHelp, ui } from './overlay';
-import { panelState, renderPanel, updateHud, type Tab } from './panel';
+import { closeOverlay, overlayOpen, showConfirm, showHelp, showOverlay, showWelcome, ui } from './overlay';
+import { tutorialAction } from './tutorial';
+import { EP } from '../core/data';
+import { buildMap } from '../core/map';
+import { SLOTS, activeSlot, deleteSlot, exportData, importData, loadSlot, saveState, setActiveSlot } from '../core/state';
+import { log } from '../core/game';
+import { minimapToCam } from '../render/minimap';
+import { openPanel, panelState, renderPanel, updateHud, type Tab } from './panel';
 
 const $ = (id: string) => document.getElementById(id)!;
 export const keys: Record<string, boolean> = {};
@@ -81,7 +87,7 @@ function tooltip(p: Pick): string {
 }
 
 /** Knöpfe und Tasten. Gibt true zurück, wenn sich etwas geändert hat. */
-export function action(k: string, v?: string) {
+export function action(k: string, v?: string, w?: string) {
   const s = G.s;
   switch (k) {
     case 'tab': panelState.tab = v as Tab; break;
@@ -109,9 +115,59 @@ export function action(k: string, v?: string) {
     case 'buy': buyAmmo(); break;
     case 'tech': research(v!); break;
     case 'epoch': epochJump(); break;
-    case 'new': closeOverlay(); newGame(0); break;
-    case 'test': closeOverlay(); newGame(+v!); break;
+    case 'new': showWelcome(true); break;
+    case 'newgo': closeOverlay(); newGame(0, v === '1'); afterLoad(); break;
+    case 'test': closeOverlay(); newGame(+v!); afterLoad(); break;
+    case 'tut': tutorialAction(v!); break;
+    case 'menu': openPanel(); break;
+    case 'menuclose': openPanel(false); break;
+    case 'mini': document.getElementById('miniwrap')!.classList.toggle('off'); break;
+    case 'slot': slotAction(v!, +w!); break;
+    case 'slotgo': slotAction(v!, +w!, true); break;
+    case 'export': exportFile(); break;
+    case 'import': (document.getElementById('importFile') as HTMLInputElement).click(); break;
   }
+  updateHud(); renderPanel();
+}
+
+/** Nach dem Laden oder Starten: Karte zur Epoche bauen, Kamera auf den Jäger. */
+function afterLoad() { buildMap(G.s.ep); centerOn(G.s.h.x, G.s.h.y); hover.animal = null; }
+
+function slotAction(kind: string, n: number, confirmed = false) {
+  const store = G.store;
+  if (!store || n < 1 || n > SLOTS) return;
+  if (kind === 'save') { saveState(store, G.s, n); setActiveSlot(store, n); log(`Spiel in Platz ${n} gesichert – dort wird jetzt weitergespeichert.`, 'g'); return; }
+  if (kind === 'load') {
+    if (!confirmed) { showConfirm(`Platz ${n} laden?`, 'Fortschritt seit Beginn des heutigen Spieltags geht verloren, wenn du ihn nicht vorher sicherst.', `slotgo:load:${n}`, 'Laden'); return; }
+    const st = loadSlot(store, n);
+    closeOverlay();
+    if (!st) { log('Dieser Platz ist leer oder beschädigt.', 'w'); return; }
+    G.s = st; setActiveSlot(store, n); afterLoad(); log(`Platz ${n} geladen: ${EP[st.ep].n}, Tag ${st.day}.`, 'g');
+    return;
+  }
+  if (kind === 'del') {
+    if (!confirmed) { showConfirm(`Platz ${n} löschen?`, 'Das lässt sich nicht rückgängig machen.', `slotgo:del:${n}`, 'Löschen'); return; }
+    closeOverlay(); deleteSlot(store, n); log(`Platz ${n} gelöscht.`);
+  }
+}
+
+function exportFile() {
+  if (!G.store) return;
+  const blob = new Blob([exportData(G.store, G.s)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `jagen-spielstand-${EP[G.s.ep].n.replace(/[^A-Za-zÄÖÜäöüß0-9]+/g, '-')}-tag-${G.s.day}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  log('Sicherungsdatei erstellt.', 'g');
+}
+
+async function importFile(file: File) {
+  if (!G.store) return;
+  const r = importData(G.store, await file.text());
+  if ('error' in r) { showOverlay(`<h2>Laden nicht möglich</h2><p>${r.error}</p><button class="btn" data-a="close">OK</button>`); return; }
+  G.s = r.state; saveState(G.store, G.s, activeSlot(G.store)); afterLoad();
+  log(`Sicherung geladen: ${EP[G.s.ep].n}, Tag ${G.s.day} (in Platz ${activeSlot(G.store)}).`, 'g');
   updateHud(); renderPanel();
 }
 
@@ -120,29 +176,67 @@ export function bindInput(cv: HTMLCanvasElement) {
   document.addEventListener('click', e => {
     const b = (e.target as HTMLElement).closest('[data-a]') as HTMLElement | null;
     if (!b) return;
-    const [k, v] = (b.dataset.a || '').split(':');
-    action(k, v);
+    const [k, v, w] = (b.dataset.a || '').split(':');
+    action(k, v, w);
   });
-  cv.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, drag: false }; cv.setPointerCapture(e.pointerId); });
+  // Mehrere Finger: zwei Finger = Zoomen und Verschieben, ein Finger/Maus = Ziehen oder Tippen
+  const pts = new Map<number, { x: number; y: number }>();
+  let pinch: { d: number; mx: number; my: number } | null = null;
+  let tipTimer = 0;
+  const local = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] as const; };
+  const showTip = (p: Pick, px: number, py: number) => {
+    const tip = $('tip'), text = tooltip(p);
+    if (!text) { tip.style.display = 'none'; return; }
+    tip.textContent = text; tip.style.display = 'block';
+    tip.style.left = Math.max(6, Math.min(px + 14, view.w - tip.offsetWidth - 6)) + 'px'; tip.style.top = Math.min(py + 16, view.h - 40) + 'px';
+  };
+  cv.addEventListener('pointerdown', e => {
+    cv.setPointerCapture(e.pointerId);
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) {
+      const [p1, p2] = [...pts.values()];
+      pinch = { d: Math.hypot(p1.x - p2.x, p1.y - p2.y), mx: (p1.x + p2.x) / 2, my: (p1.y + p2.y) / 2 };
+      down = null;
+    } else if (pts.size === 1) down = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, drag: false };
+  });
   cv.addEventListener('pointermove', e => {
-    const r = cv.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    const [px, py] = local(e);
+    if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pinch && pts.size === 2) {
+      const [p1, p2] = [...pts.values()], d = Math.hypot(p1.x - p2.x, p1.y - p2.y), mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+      const r = cv.getBoundingClientRect();
+      cam.x -= (mx - pinch.mx) / view.zoom; cam.y -= (my - pinch.my) / view.zoom; clampCam();
+      if (pinch.d > 10) zoomAt(mx - r.left, my - r.top, d / pinch.d);
+      pinch = { d, mx, my }; camState.lastPan = performance.now();
+      return;
+    }
     if (down) {
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
-      if (Math.hypot(dx, dy) > 7) down.drag = true;
+      if (Math.hypot(dx, dy) > (e.pointerType === 'touch' ? 12 : 7)) down.drag = true;
       if (down.drag) { cam.x = down.cx - dx / view.zoom; cam.y = down.cy - dy / view.zoom; clampCam(); camState.lastPan = performance.now(); }
     }
-    const p = pick(px, py), tip = $('tip');
+    if (e.pointerType === 'touch') return; // auf dem Handy gibt es kein Darüberfahren
+    const p = pick(px, py);
     hover.animal = p?.k === 'an' ? p.o : null;
-    const text = down?.drag ? '' : tooltip(p);
-    if (text) {
-      tip.textContent = text; tip.style.display = 'block';
-      tip.style.left = Math.min(px + 14, view.w - tip.offsetWidth - 6) + 'px'; tip.style.top = (py + 16) + 'px';
-    } else tip.style.display = 'none';
+    if (down?.drag) $('tip').style.display = 'none'; else showTip(p, px, py);
   });
-  cv.addEventListener('pointerup', e => {
-    if (down && !down.drag) { const r = cv.getBoundingClientRect(); click(e.clientX - r.left, e.clientY - r.top); }
-    down = null;
-  });
+  const end = (e: PointerEvent) => {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (down && !down.drag && e.type === 'pointerup') {
+      const [px, py] = local(e);
+      if (e.pointerType === 'touch') { // beim Tippen kurz zeigen, was man getroffen hat
+        const p = pick(px, py);
+        hover.animal = p?.k === 'an' ? p.o : null;
+        showTip(p, px, py);
+        clearTimeout(tipTimer); tipTimer = window.setTimeout(() => { $('tip').style.display = 'none'; hover.animal = null; }, 1800);
+      }
+      click(px, py);
+    }
+    if (!pts.size) down = null;
+  };
+  cv.addEventListener('pointerup', end);
+  cv.addEventListener('pointercancel', end);
   cv.addEventListener('pointerleave', () => { hover.animal = null; $('tip').style.display = 'none'; });
   cv.addEventListener('wheel', e => {
     e.preventDefault();
@@ -154,11 +248,22 @@ export function bindInput(cv: HTMLCanvasElement) {
     const k = e.key.toLowerCase();
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = true; e.preventDefault(); return; }
     if (k === 'escape' && overlayOpen()) { closeOverlay(); return; }
-    const map: Record<string, string> = { ' ': 'center', p: 'pirsch', t: 'trap', h: 'dog', f: 'speed', n: 'end', b: 'stand', l: 'lure' };
+    const map: Record<string, string> = { ' ': 'center', p: 'pirsch', t: 'trap', h: 'dog', f: 'speed', n: 'end', b: 'stand', l: 'lure', m: 'mini' };
     if (map[k]) { if (k === ' ') e.preventDefault(); action(map[k]); }
   });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
   $('ov').addEventListener('click', e => { if (e.target === $('ov')) closeOverlay(); });
+  const mini = $('mini') as HTMLCanvasElement;
+  mini.addEventListener('pointerdown', e => {
+    const r = mini.getBoundingClientRect();
+    [cam.x, cam.y] = minimapToCam(e.clientX - r.left, e.clientY - r.top, r.width); clampCam(); camState.lastPan = performance.now();
+    e.stopPropagation();
+  });
+  ($('importFile') as HTMLInputElement).addEventListener('change', e => {
+    const inp = e.target as HTMLInputElement, f = inp.files?.[0];
+    if (f) importFile(f);
+    inp.value = '';
+  });
   $('panel').addEventListener('pointerdown', () => { panelState.hold = true; });
   addEventListener('pointerup', () => setTimeout(() => { panelState.hold = false; }, 50));
 }

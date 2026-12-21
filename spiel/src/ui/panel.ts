@@ -7,6 +7,7 @@ import {
 import { arrowsPerCraft, bests, canResearch } from '../core/progress';
 import { canJump } from '../core/day';
 import { callReady, callsNow, contractBonus, contractValue, have } from '../core/revier';
+import { SLOTS, activeSlot, slotInfo } from '../core/state';
 
 const $ = (id: string) => document.getElementById(id)!;
 export type Tab = 'lager' | 'revier' | 'forschung' | 'ziele';
@@ -14,7 +15,14 @@ export const panelState = { tab: 'lager' as Tab, dirty: true, hold: false };
 
 const bar = (p: number) => `<div class="bar"><i style="width:${Math.round(Math.min(1, p) * 100)}%"></i></div>`;
 const DIRS = ['O', 'SO', 'S', 'SW', 'W', 'NW', 'N', 'NO'];
-const btn = (a: string, label: string, ok = true) => `<button class="sm" data-a="${a}" ${ok ? '' : 'disabled'}>${label}</button>`;
+const btn = (a: string, label: string, ok = true, cls = '') => `<button class="sm${cls ? ' ' + cls : ''}" data-a="${a}" ${ok ? '' : 'disabled'}>${label}</button>`;
+
+/** Seitenleiste auf dem Handy ein-/ausklappen (auf großen Bildschirmen ist sie immer sichtbar). */
+export function openPanel(open?: boolean) {
+  const p = $('panel'), o = open ?? !p.classList.contains('open');
+  p.classList.toggle('open', o);
+  $('bM').setAttribute('aria-expanded', String(o));
+}
 
 export function updateHud() {
   const s = G.s, ammo = E().ammo;
@@ -73,7 +81,7 @@ function lager() {
     const n = k === 'fleisch' ? s.inv.fleisch.length : s.inv[k];
     if ((GOODS[k].ep || 1) > s.ep || (!price(k) && !n)) continue;
     h += `<div class="row"><span>${GOODS[k].n} <b>${n}</b>${k === 'fleisch' && n ? `<br><span class="mute">ältestes verdirbt in ${Math.max(0, Math.round((spoilFresh() - oldest) / 60))} h</span>` : ''}</span>
-      <span class="mute">${price(k) || '–'}</span>${btn('sell1:' + k, '1', n > 0 && price(k) > 0)}${btn('sellall:' + k, 'Alle', n > 0 && price(k) > 0)}</div>`;
+      <span class="mute">${price(k) || '–'}</span>${btn('sell1:' + k, '1', n > 0 && price(k) > 0, 'sell')}${btn('sellall:' + k, 'Alle', n > 0 && price(k) > 0, 'sell')}</div>`;
   }
   return h;
 }
@@ -128,15 +136,26 @@ function forschung() {
 
 function ziele() {
   const s = G.s, b = bests();
-  let h = `<h3>Meilensteine</h3><p class="mute">Gemessen in Spieltagen. Bestzeiten bleiben in diesem Browser gespeichert${s.test ? ' (nicht im Testmodus)' : ''}.</p>`;
+  let h = '';
+  h += `<h3>Spielstände</h3><p class="mute">Gespeichert wird automatisch am Ende jedes Tages – in den aktiven Platz.</p>`;
+  const act = G.store ? activeSlot(G.store) : 1;
+  for (let n = 1; n <= SLOTS; n++) {
+    const info = G.store ? slotInfo(G.store, n) : null;
+    const desc = info ? `${EP[info.ep].n}, Tag ${info.day}${info.test ? ' (Test)' : ''}${info.savedAt ? ' · ' + new Date(info.savedAt).toLocaleDateString('de-DE') : ''}` : 'leer';
+    h += `<div class="row"><span><b>Platz ${n}</b>${n === act ? ' <span class="key">aktiv</span>' : ''}<br><span class="mute">${desc}</span></span>
+      ${n === act ? '' : btn(`slot:load:${n}`, 'Laden', !!info)}${n === act ? '' : btn(`slot:save:${n}`, 'Hierhin')}${n === act ? '' : btn(`slot:del:${n}`, 'Löschen', !!info)}</div>`;
+  }
+  h += `<div class="tf" style="margin-top:8px">${btn('export', 'Als Datei sichern')}${btn('import', 'Datei laden')}</div>
+    <p class="mute">Die Datei enthält den aktuellen Spielstand und deine Bestzeiten – damit kannst du auf ein anderes Gerät umziehen.</p>
+    <h3>Spiel</h3>
+    <div class="tf">${btn('help', 'Anleitung')}${btn('new', 'Neues Spiel')}</div>
+    <h3>Testmodus</h3><p class="mute">Startet ein neues Spiel direkt in einer späteren Epoche, mit etwas Startkapital. Bestzeiten werden dabei nicht gespeichert. Tipp: vorher einen freien Spielplatz wählen („Hierhin“), sonst wird der aktive überschrieben.</p>
+    <div class="tf">${[2, 3, 4, 5].map(e => btn('test:' + e, EP[e].n)).join('')}</div>`;
+  h += `<h3>Meilensteine</h3><p class="mute">Gemessen in Spieltagen. Bestzeiten bleiben in diesem Browser gespeichert${s.test ? ' (nicht im Testmodus)' : ''}.</p>`;
   for (let ep = 1; ep <= LAST_EPOCH; ep++) {
     h += `<h4>${EP[ep].n}</h4>` + MS.filter(m => m.ep === ep).map(m =>
       `<div class="row"><span>${m.n}</span><span>${s.ms[m.id] ? 'Tag ' + s.ms[m.id] : '–'}</span><span class="mute">Best: ${b[m.id] ? 'Tag ' + b[m.id] : '–'}</span></div>`).join('');
   }
-  h += `<h3>Spiel</h3><p class="mute">Gespeichert wird automatisch am Ende jedes Tages.</p>
-    <div class="tf">${btn('help', 'Anleitung')}${btn('new', 'Neues Spiel')}</div>
-    <h3>Testmodus</h3><p class="mute">Startet ein neues Spiel direkt in einer späteren Epoche, mit etwas Startkapital. Bestzeiten werden dabei nicht gespeichert; dein bisheriger Spielstand wird überschrieben.</p>
-    <div class="tf">${[2, 3, 4, 5].map(e => btn('test:' + e, EP[e].n)).join('')}</div>`;
   return h;
 }
 

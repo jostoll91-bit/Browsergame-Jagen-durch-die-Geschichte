@@ -47,6 +47,7 @@ export interface Animal {
   warned?: number; food?: number; eat?: number;
   lure?: { x: number; y: number; until: number };
   lured?: number;
+  tut?: number; // Übungswild des geführten ersten Tages
 }
 export interface Carried { sp: SpeciesId; age: number; m: number; arrow?: number; trail?: number }
 export interface Carcass extends Carried { id: number; x: number; y: number; trail: number }
@@ -76,6 +77,7 @@ export interface GameState {
   herds: Record<number, { x: number; y: number }>; wind: { a: number; s: number };
   trapClock: number; earned: number; today: { k: number; s: number; v: number };
   help: number; done: number; warn: number; test: number;
+  tut: number; // Schritt des geführten ersten Tages, -1 = fertig oder übersprungen
   warnW?: number; dusk?: number; injury?: string;
 }
 

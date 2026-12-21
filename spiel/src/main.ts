@@ -14,10 +14,14 @@ import { loadState, newState } from './core/state';
 import { centerOn, view } from './render/camera';
 import { initRenderer, render, updateEffects } from './render/renderer';
 import { bindInput, updateCamera } from './ui/input';
-import { showEvent, showHelp, ui } from './ui/overlay';
+import { showEvent, showWelcome, ui } from './ui/overlay';
+import { updateTutorial } from './ui/tutorial';
+import { drawMinimap } from './render/minimap';
 import { panelState, renderPanel, updateHud } from './ui/panel';
 
 const $ = (id: string) => document.getElementById(id)!;
+// Für automatische Tests: mit #debug in der Adresse ist der Spielzustand von außen lesbar
+if (location.hash === '#debug') (window as unknown as { __G: typeof G }).__G = G;
 const cv = $('cv') as HTMLCanvasElement, ctx = cv.getContext('2d')!;
 
 // Speicher: localStorage, falls verfügbar (in manchen Umgebungen gesperrt)
@@ -43,13 +47,14 @@ const ro = new ResizeObserver(resize);
 ro.observe($('stage'));
 resize();
 
-G.s = (G.store && loadState(G.store)) || newState();
+const loaded = G.store && loadState(G.store);
+G.s = loaded || newState();
 buildMap(G.s.ep);
 if (!G.s.an.length) { newWind(); spawnDay(); }
 initRenderer(ctx);
 bindInput(cv);
 centerOn(G.s.h.x, G.s.h.y);
-if (G.s.help) showHelp();
+if (!loaded) showWelcome(false); // allererster Start: mit oder ohne geführten ersten Tag
 else G.listeners.forEach(l => l({ type: 'log', text: `Willkommen zurück – Tag ${G.s.day}, ${E().n}.` }));
 
 let last = performance.now();
@@ -67,8 +72,11 @@ requestAnimationFrame(frame);
 
 // Oberfläche regelmäßig auffrischen (Fortschrittsbalken, Uhr)
 let lastPanel = 0;
+const mini = $('mini') as HTMLCanvasElement;
 setInterval(() => {
   updateHud();
+  updateTutorial();
+  if (!$('miniwrap').classList.contains('off')) drawMinimap(mini);
   const now = Date.now();
   if ((panelState.dirty || now - lastPanel > 1000) && !panelState.hold) { panelState.dirty = false; lastPanel = now; renderPanel(); }
 }, 250);
