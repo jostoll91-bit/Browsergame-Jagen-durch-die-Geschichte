@@ -598,13 +598,21 @@ function carcass(o: Carcass, now: number) {
 }
 export function drawTrap(t: Trap, now: number) {
   const [a, b] = iso(t.x, t.y);
-  if (has('kastenfalle')) {
-    c.fillStyle = '#7a5a38'; poly(a - 8, b - 2, a + 6, b - 6, a + 10, b - 1, a - 4, b + 3);
-    c.fillStyle = '#8f6c45'; poly(a - 8, b - 2, a - 8, b - 10, a + 6, b - 14, a + 6, b - 6);
-    c.fillStyle = '#6b4e30'; poly(a + 6, b - 6, a + 6, b - 14, a + 10, b - 9, a + 10, b - 1);
-  } else {
-    c.strokeStyle = '#5a3b22'; c.lineWidth = 2; ln(a, b, a, b - 12);
-    c.strokeStyle = '#c8b48a'; c.lineWidth = 1.2; c.beginPath(); c.ellipse(a + 5, b - 1, 5, 2.2, 0, 0, 7); c.stroke(); ln(a, b - 10, a + 4, b - 2);
+  if (has('kastenfalle')) { // Holzkasten mit hochgeklappter Falltür und dunkler Öffnung
+    shadow(a + 1, b + 1, 11, 3.5, .2);
+    c.fillStyle = '#7a5a38'; poly(a - 9, b - 2, a + 5, b - 7, a + 10, b - 2, a - 4, b + 3);
+    c.fillStyle = '#9a7548'; poly(a - 9, b - 2, a - 9, b - 11, a + 5, b - 16, a + 5, b - 7);
+    c.fillStyle = '#6b4e30'; poly(a + 5, b - 7, a + 5, b - 16, a + 10, b - 11, a + 10, b - 2);
+    c.fillStyle = '#2a1d12'; poly(a + 6, b - 6, a + 6, b - 13, a + 9, b - 10.5, a + 9, b - 3.5); // Öffnung
+    c.fillStyle = '#b08a58'; poly(a + 5, b - 16, a + 10, b - 11, a + 12, b - 19, a + 7, b - 24); // Klappe offen
+    c.strokeStyle = '#4a3020'; c.lineWidth = 0.8; ln(a - 5, b - 12.5, a + 1, b - 15); ln(a - 5, b - 8, a + 1, b - 10.5); // Bretter
+  } else { // Schlinge: gebogene Rute, Schnur, Schlaufe am Boden, zwei Pflöcke
+    shadow(a + 3, b + 1, 8, 2.5, .15);
+    c.strokeStyle = '#5a3b22'; c.lineWidth = 1.8;
+    c.beginPath(); c.moveTo(a - 6, b + 1); c.quadraticCurveTo(a - 6, b - 16, a + 6, b - 14); c.stroke(); // Rute
+    c.strokeStyle = '#d8c49a'; c.lineWidth = 1; ln(a + 6, b - 14, a + 6, b - 3); // Schnur
+    c.lineWidth = 1.3; c.beginPath(); c.ellipse(a + 6, b - 1, 4.5, 2, 0, 0, 7); c.stroke(); // Schlaufe
+    c.strokeStyle = '#4a3020'; c.lineWidth = 1.6; ln(a + 1, b + 1, a + 1, b - 4); ln(a + 11, b - 1, a + 11, b - 6); // Pflöcke
   }
-  if (t.c) { c.fillStyle = SP[t.c.sp].col; el(a + 6, b - 3, 4.5, 2.4); marker(a, b - 2, now, '#ffd36a'); }
+  if (t.c) { c.fillStyle = SP[t.c.sp].col; el(a + 6, b - 2, 4.5, 2.4); marker(a, b - 6, now, '#ffd36a'); }
 }

@@ -62,4 +62,6 @@ for (let ep = 1; ep <= 5; ep++) {
 }
 const heute = runs.map(r => r.heute).filter(Boolean) as number[];
 const meister = runs.map(r => r.meister).filter(Boolean) as number[];
+const std = runs.map(r => r.sekunden / 3600);
+console.log(`\nSpielzeit bei Tempo 1× (ohne Menüs): Median ${med(std).toFixed(1)} Stunden (${Math.min(...std).toFixed(1)}–${Math.max(...std).toFixed(1)}), je Spieltag ${(med(runs.map(r => r.sekunden / r.tage)) / 60).toFixed(1)} Minuten.`);
 console.log(`\nGesamt: „Heute“ erreicht in ${heute.length}/${n} Durchläufen, Median Tag ${heute.length ? med(heute) : '–'}; Meisterjäger in ${meister.length}/${n}, Median Tag ${meister.length ? med(meister) : '–'}.`);

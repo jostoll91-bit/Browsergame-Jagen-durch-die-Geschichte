@@ -23,7 +23,10 @@ export interface EpochReport {
   einnahmen: Record<string, number>; auftraege: number; forschung: { id: string; tag: number; key: boolean }[];
   strecke: Record<string, number>; angriffe: number; schuesse: number; verdorben: number;
 }
-export interface RunReport { seed: number; strategie: Strategie; tage: number; heute: number | null; meister: number | null; epochen: EpochReport[] }
+export interface RunReport {
+  seed: number; strategie: Strategie; tage: number; heute: number | null; meister: number | null; epochen: EpochReport[];
+  sekunden: number; // Spielzeit in echten Sekunden bei Tempo 1× (ohne Zeit in Menüs)
+}
 
 /** Kleiner, reproduzierbarer Zufallsgenerator (mulberry32). */
 export function seeded(seed: number) {
@@ -149,6 +152,7 @@ export function runBot(seed: number, strategie: Strategie = 'normal', maxTage = 
   }
 
   type Phase = 'morgen' | 'fallen' | 'jagd' | 'heim';
+  let sekunden = 0;
   let phase: Phase = 'morgen', denk = 0, fallenRunde: number[] = [], tagZuletzt = 0, fehlend: [number, number][] = [];
 
   const endTag = () => { if (s().day < maxTage) endDay(); };
@@ -221,11 +225,11 @@ export function runBot(seed: number, strategie: Strategie = 'normal', maxTage = 
       }
     }
     const shots0 = G.shot;
-    tick(dt);
+    tick(dt); sekunden += dt;
     if (!shots0 && G.shot) cur().schuesse++;
     // Erlegtes zählen (über killed reicht nicht – hier über Zerlegen wäre zu spät)
   }
   const st = s();
   if (cur().ende === null) cur().tage = null;
-  return { seed, strategie, tage: st.day, heute: st.ms.epoche4 || null, meister: st.ms.meister || null, epochen: reports };
+  return { seed, strategie, tage: st.day, heute: st.ms.epoche4 || null, meister: st.ms.meister || null, epochen: reports, sekunden };
 }

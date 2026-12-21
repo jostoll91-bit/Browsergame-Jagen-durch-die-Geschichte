@@ -26,6 +26,8 @@ buildMap(1);
 const CELL = 130;
 /** Bildschirmpunkt (Weltpixel) → Kachelkoordinaten, damit iso(x, y) genau dort landet. */
 const at = (px: number, py: number): [number, number] => { const u = px / 32, v = py / 16; return [(u + v) / 2, (v - u) / 2]; };
+// Auf der Musterseite ist alles erforscht – für die Schlinge die Kastenfallen kurz „vergessen“ (Steinzeit, ohne Grundausstattung)
+const ohneKasten = (f: () => void) => withEp(1, () => { const o = G.s.tech.kastenfalle; delete G.s.tech.kastenfalle; try { f(); } finally { G.s.tech.kastenfalle = o; } });
 const withEp = (e: number, f: () => void) => { const o = G.s.ep; G.s.ep = e; try { f(); } finally { G.s.ep = o; } };
 
 interface Item { label: string; span?: number; rows?: number; ground?: boolean; draw: (x: number, y: number, now: number, ep: number) => void }
@@ -92,9 +94,10 @@ function sections(anim: boolean, ep: number): Section[] {
   });
 
   const objekte: Item[] = [
-    { label: 'Schlinge', draw: (x, y, now) => withEp(1, () => { const [tx, ty] = at(x, y); drawTrap({ x: tx, y: ty, c: null }, now); }) },
-    { label: 'Schlinge mit Beute', draw: (x, y, now) => withEp(1, () => { const [tx, ty] = at(x, y); drawTrap({ x: tx, y: ty, c: { sp: 'hase', age: 0, m: 0 } }, now); }) },
+    { label: 'Schlinge', draw: (x, y, now) => ohneKasten(() => { const [tx, ty] = at(x, y); drawTrap({ x: tx, y: ty, c: null }, now); }) },
+    { label: 'Schlinge mit Beute', draw: (x, y, now) => ohneKasten(() => { const [tx, ty] = at(x, y); drawTrap({ x: tx, y: ty, c: { sp: 'hase', age: 0, m: 0 } }, now); }) },
     { label: 'Kastenfalle', draw: (x, y, now) => withEp(2, () => { const [tx, ty] = at(x, y); drawTrap({ x: tx, y: ty, c: null }, now); }) },
+    { label: 'Kastenfalle mit Beute', draw: (x, y, now) => withEp(2, () => { const [tx, ty] = at(x, y); drawTrap({ x: tx, y: ty, c: { sp: 'marder', age: 0, m: 0 } }, now); }) },
     { label: 'Ansitzleiter', draw: (x, y) => withEp(2, () => { const [tx, ty] = at(x, y); drawStand({ x: tx, y: ty }); }) },
     { label: 'Hochsitz', draw: (x, y) => withEp(4, () => { const [tx, ty] = at(x, y); drawStand({ x: tx, y: ty }); }) },
     { label: 'Kirrung', draw: (x, y) => { const [tx, ty] = at(x, y); drawKirrung({ x: tx, y: ty }); } },

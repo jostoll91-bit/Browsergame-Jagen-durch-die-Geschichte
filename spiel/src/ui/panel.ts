@@ -172,7 +172,7 @@ function ziele() {
     <p class="mute">Die Datei enthält den aktuellen Spielstand und deine Bestzeiten – damit kannst du auf ein anderes Gerät umziehen.</p>
     <h3>Spiel</h3>
     <div class="tf">${btn('help', 'Anleitung')}${btn('new', 'Neues Spiel')}</div>
-    <div class="tf">${btn('sound', sound.on ? 'Ton aus' : 'Ton an')}<label class="mute" for="volume">Lautstärke</label><input id="volume" type="range" min="0" max="100" step="5" value="${Math.round(sound.vol * 100)}"></div>
+    <div class="tf">${btn('sound', sound.on ? 'Ton aus' : 'Ton an')}<label class="mute" for="volume">Lautstärke</label><input id="volume" type="range" min="0" max="100" step="5" value="${Math.round(sound.vol * 100)}">${btn('windton', sound.wind ? 'Windgeräusch aus' : 'Windgeräusch an')}</div>
     <h3>Testmodus</h3><p class="mute">Startet ein neues Spiel direkt in einer späteren Epoche, mit etwas Startkapital. Bestzeiten werden dabei nicht gespeichert. Tipp: vorher einen freien Spielplatz wählen („Hierhin“), sonst wird der aktive überschrieben.</p>
     <div class="tf">${[2, 3, 4, 5].map(e => btn('test:' + e, EP[e].n)).join('')}</div>`;
   h += `<h3>Meilensteine</h3><p class="mute">Gemessen in Spieltagen. Bestzeiten bleiben in diesem Browser gespeichert${s.test ? ' (nicht im Testmodus)' : ''}.</p>`;

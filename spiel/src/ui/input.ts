@@ -19,7 +19,7 @@ import { log } from '../core/game';
 import { minimapToCam } from '../render/minimap';
 import { cleanName, recordRun } from '../core/runs';
 import { pachten } from '../core/meister';
-import { playSfx, setSound, sound, unlockAudio } from './sound';
+import { playSfx, setSound, setWind, sound, unlockAudio } from './sound';
 import { openPanel, panelState, renderPanel, updateHud, type Tab } from './panel';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -122,6 +122,7 @@ export function action(k: string, v?: string, w?: string) {
     case 'new': showWelcome(true); break;
     case 'newgo': { const n = cleanName((document.getElementById('nameInput') as HTMLInputElement | null)?.value || ''); closeOverlay(); newGame(0, v === '1', n); recordRun(); afterLoad(); break; }
     case 'sound': setSound(!sound.on); unlockAudio(); log(sound.on ? 'Ton an.' : 'Ton aus.'); break;
+    case 'windton': setWind(!sound.wind); log(sound.wind ? 'Windgeräusch an.' : 'Windgeräusch aus.'); break;
     case 'rename': { s.name = cleanName((document.getElementById('nameEdit') as HTMLInputElement | null)?.value || ''); recordRun(); log(`Name geändert: ${s.name}.`); break; }
     case 'test': closeOverlay(); newGame(+v!); afterLoad(); break;
     case 'tut': tutorialAction(v!); break;

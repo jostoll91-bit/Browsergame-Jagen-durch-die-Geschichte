@@ -61,6 +61,17 @@ Die Zeile „Schnell“ wurde vor Einführung des neuen Meisterziels gemessen, d
 - Für Bestzeit-Jäger bleibt Luft, sie kommen etwa ab Tag 45 ans Ziel.
 - Jede Epoche dauert 9–17 Tage.
 
+## Spielzeit
+
+Ein Spieltag dauert bei Tempo 1× etwa **2,5 Minuten** echte Zeit (Sommer 14, Winter 11 Spielstunden). Bis zum Meisterjäger sind das reine Spielzeit:
+
+| Spielertyp | Spieltage | Spielzeit bei 1× |
+| --- | --- | --- |
+| Gut | 58 | ca. 2,3 Stunden |
+| Schwächer | 72 | ca. 3,0 Stunden |
+
+Hinzu kommt die Zeit in Menüs (Verkaufen, Forschen, Aufträge). Wer Tempo 3× nutzt, braucht entsprechend weniger.
+
 ## Einnahmequellen
 
 - Hauptquelle in allen Epochen ist **Räucherfleisch** (30–35 %).

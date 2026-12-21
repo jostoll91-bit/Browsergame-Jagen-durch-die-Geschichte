@@ -5,8 +5,8 @@ import { G, season, sunset, dayStart } from '../core/game';
 import type { SpeciesId } from '../core/types';
 
 const KEY = 'jagen_ton';
-export const sound = { on: true, vol: 0.7 };
-try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) { sound.on = !!v.on; sound.vol = +v.vol || 0.7; } } catch { /* egal */ }
+export const sound = { on: true, vol: 0.7, wind: true };
+try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); if (v) { sound.on = !!v.on; sound.vol = +v.vol || 0.7; sound.wind = v.wind !== false; } } catch { /* egal */ }
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(sound)); } catch { /* egal */ } };
 
 let ac: AudioContext | null = null, master: GainNode, fx: GainNode, amb: GainNode, noiseBuf: AudioBuffer;
@@ -25,9 +25,10 @@ export function unlockAudio() {
   noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  // Dauerhafter Wind: gefiltertes Rauschen, Stärke folgt dem Spielwind
+  // Dauerhafter Wind: tief gefiltertes Rauschen (dumpfes Säuseln statt hellem „Fernsehrauschen“, Issue #2),
+  // Stärke folgt dem Spielwind, langsame Böen
   const wn = ac.createBufferSource(); wn.buffer = noiseBuf; wn.loop = true;
-  windFilter = ac.createBiquadFilter(); windFilter.type = 'bandpass'; windFilter.frequency.value = 400; windFilter.Q.value = 0.7;
+  windFilter = ac.createBiquadFilter(); windFilter.type = 'lowpass'; windFilter.frequency.value = 220; windFilter.Q.value = 0.3;
   windGain = ac.createGain(); windGain.gain.value = 0;
   wn.connect(windFilter).connect(windGain).connect(amb); wn.start();
   // Ferner Verkehr in der Gegenwart: tiefes Brummen
@@ -38,6 +39,7 @@ export function unlockAudio() {
 }
 
 function applyVolume() { if (ac) master.gain.setTargetAtTime(sound.on ? sound.vol : 0, ac.currentTime, 0.05); }
+export function setWind(on: boolean) { sound.wind = on; persist(); }
 export function setSound(on: boolean, vol = sound.vol) { sound.on = on; sound.vol = Math.max(0, Math.min(1, vol)); persist(); applyVolume(); }
 
 // ---- Bausteine ----
@@ -129,8 +131,9 @@ export function ambience(now: number) {
   if (!ac || !sound.on || ac.state !== 'running') return;
   const s = G.s, t = ac.currentTime, sea = season();
   const night = s.tm < dayStart() || s.tm > sunset();
-  windGain.gain.setTargetAtTime(0.025 + s.wind.s * 0.11, t, 1.5);
-  windFilter.frequency.setTargetAtTime(250 + s.wind.s * 600, t, 1.5);
+  const boe = 0.7 + 0.3 * Math.sin(now / 3700) * Math.sin(now / 1900); // Böen
+  windGain.gain.setTargetAtTime((0.006 + s.wind.s * 0.03) * boe * (sound.wind ? 1 : 0), t, 1.5);
+  windFilter.frequency.setTargetAtTime(160 + s.wind.s * 220 * boe, t, 1.5);
   humGain.gain.setTargetAtTime(s.ep >= 5 ? 0.05 : s.ep === 4 ? 0.015 : 0, t, 2);
   if (now > nextBird && !night) {
     nextBird = now + (sea === 3 ? 9000 : 2500) + Math.random() * 5000;
