@@ -16,7 +16,7 @@ Das Projekt ist fertig, wenn alle Punkte erfüllt sind. Eine Veröffentlichung g
 | Z4 | Neue Spieler kommen ohne Hilfe zum ersten Erfolg. | Geführter erster Tag; eine Person, die das Spiel nicht kennt, erlegt und verkauft am ersten Tag ein Stück Wild. |
 | Z5 | Spielbar mit Maus und auf Tablet/Handy. | Alle Aktionen gehen per Touch; nichts überlappt bei 390 px Breite. |
 | Z6 | Sound: Hintergrund je Epoche und die wichtigsten Effekte. | Ambiente für 5 Epochen und 4 Jahreszeiten, Schuss/Bogen, mindestens 6 Tierlaute, Hund, Erfolgsklang; abschaltbar. |
-| Z7 | Einheitlicher eigener Grafikstil, keine Platzhaltergrafik mehr. | Stil-Leitfaden liegt vor; alle Tiere, Jäger, Gebäude, Fahrzeuge und Gelände in diesem Stil. |
+| Z7 | Einheitlicher eigener Grafikstil (flache Vektorgrafik). | Stil-Leitfaden `docs/stil.md` liegt vor; alle Tiere, Jäger, Gebäude, Fahrzeuge und Gelände folgen ihm; auf der Stil-Musterseite geprüft, am Handy jede Tierart ohne Zoom erkennbar. |
 | Z8 | Lokale Bestenliste ohne Server. | Liste der eigenen Durchläufe (Name, Tage bis „Heute“, Tage bis Meisterjäger, Datum), nur im Browser; Spielstand und Bestenliste als Datei exportier- und importierbar. |
 | Z9 | Stabil. | Alle Tests grün; keine offenen Fehler-Issues der Stufe „hoch“; läuft in aktuellem Chrome, Firefox und Safari. |
 | Z10 | Rechtlich sauber. | Jedes Fremdelement steht mit Lizenz in [lizenzen.md](lizenzen.md); keine Inhalte, die eine Veröffentlichung verhindern würden. |
@@ -35,7 +35,7 @@ Die Zahlen in Z2 sind ein Vorschlag und werden nach der ersten Simulation festge
 | **C** | **Lokale Bestenliste:** Name beim Spielstart, jeder Durchlauf wird gespeichert, zwei Ranglisten (Tage bis „Heute“, Tage bis Meisterjäger), Testmodus zählt nicht, wandert mit der Sicherungsdatei | Z8 | umgesetzt, wird getestet |
 | **D** | **Sound:** komplett im Browser erzeugt (keine Audiodateien). Wind nach Spielwind, Vögel je Jahreszeit, Grillen/Waldkauz nachts, Dorfglocke ab Mittelalter, Zug und Verkehr ab 19. Jahrhundert; Speer, Bogen, Vorderlader, Büchse, Schalldämpfer; Warnlaute von Reh/Hirsch, Sau, Gänsen, Federwild, Fuchs, Wolfsheulen, Bärenknurren, Hund, Lockrufe, Falle, Münzen, Meilenstein; Ton an/aus (`O`) und Lautstärke | Z6 | Grundfassung umgesetzt, wird getestet (Klang später verfeinern) |
 | **E** | **Mehr Tiefe** (nach Bedarf aus den Tests): Wetter, Tierverhalten nach Tageszeit, Jagdbuch und Trophäenwand, Ereignisse (Treibjagd, Wilderer, Schweinepest), Übergangstexte zwischen den Epochen | Spielspaß | offen |
-| **F** | **Grafik:** Stil-Leitfaden → eine Epoche komplett im neuen Stil → übrige Epochen → Umstieg der Darstellung auf Phaser | Z7 | Leitfaden kann parallel starten |
+| **F** | **Grafik:** Stil-Leitfaden (fertig), zentrale Stilwerte, Stil-Musterseite, erster Durchgang (fugenloses Gelände, Bodendetails, Umriss, Schatten nach Sonnenstand, wippende Figuren, Baumvarianten im Wind, glitzerndes Wasser, Rauch im Dorf). Danach: Figuren und Gebäude Epoche für Epoche nachschärfen | Z7 | Leitfaden und erster Durchgang umgesetzt |
 | **G** | **Abschluss:** Fehler beheben, Browser-Tests, Lizenzliste prüfen, Version 1.0 | Z9, Z10 | offen |
 
 Reihenfolge: A → B → C → D, E nach Bedarf; F läuft parallel, sobald der Grafikstil entschieden ist.
@@ -67,7 +67,8 @@ Beim Spielen notieren, am besten als GitHub-Issue (ein Punkt pro Issue):
 spiel/
   src/data/      tiere, waren, epochen, technologien, transport, lockrufe, meilensteine (JSON)
   src/core/      Spiellogik ohne Browser: Karte, Regeln, Tiere, Jäger, Hund, Revier, Wirtschaft, Tage, Spielstand
-  src/render/    Darstellung (Canvas 2D, Platzhaltergrafik) – später durch Phaser ersetzbar
+  src/render/    Darstellung (Canvas 2D, flache Vektorgrafik; Stilwerte in stil.ts)
+  muster.html    Stil-Musterseite (alle Grafiken nebeneinander)
   src/ui/        Kopfzeile, Seitenleiste, Dialoge, Eingabe, Ton (Web Audio)
   tests/         Vitest-Tests der Spiellogik
 ```

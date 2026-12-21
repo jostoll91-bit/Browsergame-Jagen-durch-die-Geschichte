@@ -34,7 +34,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
 #log div{background:#1c130bcc;color:var(--hud);padding:4px 10px;border-radius:6px;font-size:14px;border-left:4px solid #8a7457}
 #log div.w{border-color:var(--acc)}#log div.g{border-color:#e8a54a}
 #tip{position:absolute;pointer-events:none;background:#1c130be6;color:var(--hud);padding:4px 9px;border-radius:6px;font-size:14px;display:none;white-space:nowrap}
-#ph{position:absolute;right:10px;top:10px;font-size:13px;color:#f3e7ccaa;pointer-events:none}
 #stand{position:absolute;right:10px;top:34px;background:#e8a54a;color:#2a1d12;font-weight:700;font-size:14px;padding:3px 10px;border-radius:6px;pointer-events:none}
 #stand[hidden]{display:none}
 #ov{position:absolute;inset:0;background:#0d0906aa;display:grid;place-items:center;padding:16px}
@@ -112,7 +111,6 @@ main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
   #log{left:8px;top:8px;max-width:calc(100% - 130px)}
   #log div{font-size:13px;padding:3px 8px}
   #log div:nth-child(n+4){display:none}
-  #ph{display:none}
   #stand{top:auto;bottom:62px;right:auto;left:8px}
   #miniwrap{width:112px;top:auto;bottom:62px;right:8px}
   #tut{top:8px;bottom:auto;left:8px;right:8px;transform:none;width:auto;padding:10px 12px;z-index:25}

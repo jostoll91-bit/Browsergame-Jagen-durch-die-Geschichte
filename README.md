@@ -4,7 +4,7 @@ Ein isometrisches Jagd- und Wirtschaftsspiel für den Browser im Look von Anno 1
 
 ## Aktueller Stand
 
-Alle fünf Epochen sind spielbar (Platzhaltergrafik): Steinzeit, Mittelalter, Frühe Neuzeit, 19. Jahrhundert, Heute.
+Alle fünf Epochen sind spielbar: Steinzeit, Mittelalter, Frühe Neuzeit, 19. Jahrhundert, Heute.
 
 - Feste Heimatkarte, die sich je Epoche verwandelt: Lager → Hof → Forsthaus → Eisenbahn und Ort → Asphalt und Maisfelder
 - 17 Tierarten, darunter Wolf und Bär als Gefahr, heute Wolf und Biber als geschützte Arten
@@ -43,9 +43,12 @@ Auf dem Handy: Tippen statt Klicken, mit einem Finger ziehen verschiebt die Kart
 
 Steuerung am PC: Klick auf Boden = gehen, Klick auf Tier = anschleichen und schießen, Ziehen/Pfeiltasten = Karte verschieben, Mausrad = Zoom, `P` Pirschen, `T` Falle, `B` Ansitz bauen, `L` Locken, `H` Hund, `F` Tempo, `N` Tag beenden, `M` Übersichtskarte, `O` Ton an/aus, Leertaste = zum Jäger.
 
+Stil-Musterseite mit allen Grafiken: `spiel/muster.html` (online unter …/spiel/muster.html).
+
 ## Dokumentation
 
 - [Konzept](docs/konzept.md) – Vision, Spielmechaniken, Epochen, Fauna, Transport, Entscheidungen
+- [Stil-Leitfaden](docs/stil.md) – Grafikstil: Farben, Licht, Umriss, Größen, Materialien je Epoche
 - [Projektplan](docs/projektplan.md) – Phasen und nächste Schritte
 - [CLAUDE.md](CLAUDE.md) – Arbeitsanweisungen für Claude Code
 

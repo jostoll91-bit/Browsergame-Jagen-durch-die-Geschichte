@@ -18,14 +18,14 @@ Browserspiel „Jagen durch die Geschichte“: isometrisches Jagd- und Wirtschaf
 - Eine feste Heimatkarte, die sich pro Epoche verändert
 - Jahreszeiten ja, Populationssystem nein
 - Transport-Progression vom gezogenen Schlitten bis Quad/ATV
-- Plattform: Browser; Ziel ist ein eigener, einheitlicher Grafikstil
+- Plattform: Browser; eigener, einheitlicher Grafikstil: flache Vektorgrafik, im Code gezeichnet (Regeln: `docs/stil.md`), kein Umstieg auf Phaser
 
 ## Aktueller Code
 
 - `spiel/`: die Fassung, an der weiterentwickelt wird. Vite + TypeScript, ohne Engine.
   - `src/data/*.json`: alle Balancing-Werte (Tiere, Waren, Epochen, Technologien, Transport, Lockrufe, Meilensteine). Epochen 1–5 sind vollständig.
   - `src/core/`: Spiellogik ohne DOM und ohne Canvas. Zugriff auf den Zustand über `G` (`core/game.ts`), Meldungen an die Oberfläche nur über `emit`/`log`.
-  - `src/render/`: Darstellung mit Canvas 2D (Platzhaltergrafik). Soll später durch Phaser ersetzbar sein, daher keine Spiellogik hier.
+  - `src/render/`: Darstellung mit Canvas 2D, keine Spiellogik hier. Farben und Stilwerte nur in `render/stil.ts`; Grafikänderungen erst auf der Stil-Musterseite (`muster.html`, `src/muster.ts`) prüfen.
   - `src/ui/`: Kopfzeile, Seitenleiste, Dialoge, Eingabe.
   - `tests/`: Vitest. Neue Spielmechaniken bekommen einen Test.
   - `src/core/revier.ts`: Aufträge, Ansitze, Lockrufe, Kirrungen.

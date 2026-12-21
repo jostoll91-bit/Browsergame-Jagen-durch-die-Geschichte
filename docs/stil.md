@@ -1,0 +1,59 @@
+# Stil-Leitfaden
+
+Stand: 21.12.2026 · Gilt für alles, was im Spiel gezeichnet wird.
+
+## Grundrichtung
+
+**Flache, geometrische Vektorgrafik**, isometrisch wie Anno 1602. Ruhig, zeitlos, gut lesbar, auch auf dem Handy.
+
+- Alles wird **im Code gezeichnet** (`spiel/src/render/`), es gibt keine Bilddateien. Dadurch passt automatisch alles zusammen. Jede Epoche, Jahreszeit und Tageszeit lässt sich ohne Zusatzaufwand zeichnen, und es gibt keine Lizenzfragen.
+- Keine Pixelgrafik, keine Verläufe, keine Texturen, keine Fotos. Formen sind Vielecke, Ellipsen und Linien in flachen Farben.
+- Tiefe entsteht durch **zwei bis drei Helligkeitsstufen** je Körper (Licht-, Grund- und Schattenseite), nicht durch Verläufe.
+- **Phaser oder eine andere Engine ist nicht geplant.** Die Trennung von Spiellogik und Darstellung bleibt trotzdem bestehen.
+
+## Zentrale Werte
+
+Alle Stilwerte stehen in `spiel/src/render/stil.ts`, nicht verstreut im Code. Neue Farben kommen zuerst dorthin.
+
+| Thema | Regel |
+| --- | --- |
+| Kacheln | 2:1-Rauten, 64 × 32 px. Kanten zwischen Kacheln sind nicht sichtbar, das Gelände wirkt wie eine Fläche. |
+| Licht | Von **links oben**. Linke und obere Flächen sind heller, rechte Seitenwände dunkler (etwa 10–15 %). |
+| Schatten | Weiche, halbtransparente Ellipsen am Fuß (`schatten()`). Morgens fallen sie lang nach links, mittags sind sie kurz, abends lang nach rechts. Nachts sind sie fast unsichtbar. |
+| Umriss | **Figuren** (Jäger, Hund, Tiere, Beute, Fahrzeuge) haben einen dunklen Umriss um die ganze Silhouette, 1,2 px, Farbe `umriss`. Innen gibt es keine Linien. Gelände, Bäume und Häuser haben keinen Umriss. |
+| Größen | Jäger etwa 1 Kachel hoch, sein Kopf etwa 1/6 der Höhe. Tiere sind gegenüber der Wirklichkeit **etwas vergrößert**, damit man sie erkennt (Faktor `figur` in `stil.ts`). Rothirsch > Damwild > Reh > Fuchs > Hase. Häuser 2–3 Kacheln breit. |
+| Lesbarkeit | Jede Tierart erkennt man an **einem Merkmal**: Geweih, Spiegel, Flecken, Rüssel, buschiger Schwanz, Maske, Ringelschwanz. Gefahr ist immer rot markiert (Raubtier-Ring, Ausrufezeichen). |
+| Bewegung | Laufen: Beine schwingen, der Körper wippt leicht (1–1,5 px). Bäume wiegen sich mit dem Spielwind. Wasser glitzert, aus Schornsteinen steigt Rauch. Bewegungen bleiben langsam und ruhig. |
+| Vielfalt | Wiederholungen werden gebrochen: Bäume in Größe, Form und Farbton leicht verschieden, Bodendetails wie Grasbüschel, Steine, Blumen und Laub zufällig, aber **fest je Kachel**, damit nichts flackert. |
+
+## Farben
+
+- **Natur:** gedämpfte, erdige Töne. Die Grundpaletten je Jahreszeit stehen in `PAL` (Frühling, Sommer, Herbst, Winter).
+- **Akzente** sind sparsam und haben eine Bedeutung:
+  - Orange `#e8a54a`: Hinweise, Ziele
+  - Rot: Gefahr, Blut
+  - Gelb: Beute in der Falle
+  - Signalorange der heutigen Jagdkleidung
+- Holz, Erde, Haut und Umriss kommen aus festen Farben in `stil.ts` (`holz`, `holzDunkel`, `erde`, `haut`, `umriss`).
+- Tageszeit und Wetter werden als **Farbschleier über das ganze Bild** gelegt: Morgenrot, Abendrot, blaue Nacht, Schneetreiben. Einzelne Objekte färbt man dafür nicht um.
+
+## Materialien je Epoche
+
+| Epoche | Materialien und Farben | Bauten |
+| --- | --- | --- |
+| Steinzeit | Fell, Leder, Knochen, Stein; Braun und Ocker | Zelt, Feuerstelle, Räuchergestell |
+| Mittelalter | Holz, Lehm, Stroh, Leinen; Fachwerk, Strohgelb, Waldgrün | Fachwerkhof, Strohdächer, Dorf, Holzbrücke |
+| Frühe Neuzeit | Ziegel, Eisen, Tuch; Ziegelrot, Dunkelbraun | Forsthaus mit Ziegeldach, Eiskeller, Zaun |
+| 19. Jahrhundert | Backstein, Gusseisen, Messing; Rotbraun, Loden | Backsteinbauten, Eisenbahn, Fichtenforst |
+| Heute | Beton, Asphalt, Kunststoff; Weiß, Anthrazit, Signalorange | Putzhäuser, Carport, Straßen, Maisfelder |
+
+## Oberfläche
+
+- Holz und Pergament: dunkelbraune Leisten, cremefarbenes Papier. Die Schrift ist Alegreya Sans, Überschriften in Alegreya SC.
+- Knöpfe haben eine Mindestgröße von 40 px Höhe zum Tippen. Wichtige Knöpfe sind dunkelbraun mit heller Schrift.
+- Meldungen erscheinen als dunkle, halbtransparente Leisten oben links.
+
+## Prüfen
+
+- **Stil-Musterseite:** `spiel/muster.html` (online unter `…/spiel/muster.html`). Sie zeigt alle Tiere, Figuren, Fahrzeuge, Gebäude, Bäume und Bodenarten nebeneinander. Epoche, Jahreszeit, Tageszeit und Zoom sind umschaltbar. Jede Grafikänderung wird hier zuerst angesehen.
+- Prüfung in zwei Größen: in normaler Ansicht am PC und in Handy-Breite (390 px). Auf dem Handy muss jede Tierart ohne Zoomen erkennbar sein.

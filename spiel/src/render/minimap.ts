@@ -2,7 +2,7 @@
 import { G, season } from '../core/game';
 import { CAMP, H, W, T, houses, ix } from '../core/map';
 import { TH, TW, cam, view } from './camera';
-import { PAL } from './sprites';
+import { PAL } from './stil';
 
 const K = 1 / 16;                       // Maßstab: 64×32-Kachel → 4×2 Pixel
 const OX = (H * TW) / 2;                // Verschiebung, damit links bei 0 beginnt

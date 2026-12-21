@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stil-Musterseite – Jagen durch die Geschichte</title>
+<link rel="icon" href="./favicon.svg" type="image/svg+xml">
+<style>
+  body { margin: 0; background: #2b2018; color: #f3e7cf; font-family: 'Alegreya Sans', sans-serif; }
+  header { position: sticky; top: 0; z-index: 2; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 10px 14px; background: #3d2b1c; border-bottom: 3px solid #1c130b; }
+  h1 { margin: 0; font: 700 20px 'Alegreya SC', serif; }
+  label { display: flex; gap: 6px; align-items: center; font-size: 15px; }
+  select, input { font: inherit; font-size: 16px; min-height: 34px; }
+  a { color: #e8a54a; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Stil-Musterseite</h1>
+  <label>Epoche <select id="ep"><option value="1">Steinzeit</option><option value="2">Mittelalter</option><option value="3">Frühe Neuzeit</option><option value="4">19. Jahrhundert</option><option value="5">Heute</option></select></label>
+  <label>Jahreszeit <select id="sea"><option value="0">Frühling</option><option value="1">Sommer</option><option value="2">Herbst</option><option value="3">Winter</option></select></label>
+  <label>Uhrzeit <input id="tm" type="range" min="300" max="1380" step="10" value="720"> <span id="tmT">12:00</span></label>
+  <label>Zoom <select id="zoom"><option value="1">1×</option><option value="1.5" selected>1,5×</option><option value="2">2×</option></select></label>
+  <label><input id="anim" type="checkbox" checked> Bewegung</label>
+  <label><input id="wind" type="checkbox"> Starker Wind</label>
+  <a href="./">zum Spiel</a> · <a href="https://github.com/jostoll91-bit/Browsergame-Jagen-durch-die-Geschichte/blob/main/docs/stil.md">Leitfaden</a>
+</header>
+<canvas id="cv"></canvas>
+<script type="module" src="./src/muster.ts"></script>
+</body>
+</html>

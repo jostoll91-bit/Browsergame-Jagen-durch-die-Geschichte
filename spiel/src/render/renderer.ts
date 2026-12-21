@@ -1,13 +1,14 @@
 // Zeichnet ein Bild: Gelände, Spuren, Objekte (nach Tiefe sortiert), Licht und Wetter.
 import { G, bloodLife, dayStart, has, range, scentMul, season, sunset } from '../core/game';
-import { ACKER, BRUECKE, CAMP, FURT, GLEIS, H, STRASSE, W, WASSER, WEG, T, houses, ix, shade, trees } from '../core/map';
+import { ACKER, BRUECKE, CAMP, FURT, GLEIS, GRAS, H, SAND, STRASSE, W, WALD, WASSER, WEG, WIESE, T, houses, ix, shade, trees } from '../core/map';
 import type { Animal } from '../core/types';
 import { TH, TW, cam, iso, onScreen, view } from './camera';
 import { hint } from './hints';
 import {
-  PAL, drawAnimal, drawCamp, drawCarcass, drawDog, drawHofHouses, drawHunter, drawKirrung, drawStand, drawTrap, drawTree,
-  drawVillageHouse, drawYard, el, ln, poly, setContext,
+  drawAnimal, drawCamp, drawCarcass, drawDog, drawHofHouses, drawHunter, drawKirrung, drawStand, drawTrap, drawTree,
+  drawVillageHouse, drawYard, el, ln, poly, setContext, updateSun,
 } from './sprites';
+import { PAL, hash } from './stil';
 
 let c!: CanvasRenderingContext2D;
 export function initRenderer(ctx: CanvasRenderingContext2D) { c = ctx; setContext(ctx); }
@@ -29,45 +30,119 @@ export function updateEffects(dt: number, rdt: number, now: number) {
   if (season() === 3) for (const f of flakes) { f.y += f.v * rdt; f.x += Math.sin(now / 900 + f.v * 50) * 0.0006; if (f.y > 1) { f.y = 0; f.x = Math.random(); } }
 }
 
-function diamond(a: number, b: number) {
-  c.beginPath(); c.moveTo(a, b); c.lineTo(a + TW / 2, b + TH / 2); c.lineTo(a, b + TH); c.lineTo(a - TW / 2, b + TH / 2); c.closePath();
+function diamond(a: number, b: number, e = 0) {
+  c.beginPath(); c.moveTo(a, b - e); c.lineTo(a + TW / 2 + e * 2, b + TH / 2); c.lineTo(a, b + TH + e); c.lineTo(a - TW / 2 - e * 2, b + TH / 2); c.closePath();
+}
+
+// ---- Gelände ----
+const hex = (h: string) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+function mix(a: string, b: string, t: number) {
+  const x = hex(a), y = hex(b);
+  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',')})`;
+}
+/** Kachelfarben einmal je Epoche/Jahreszeit berechnen: Grundfarbe, weich geglättete Zufallshelligkeit und große Flecken. */
+let tileKey = '', tileCol: string[] = [];
+function tileColors(sea: number) {
+  const ep = G.s.ep, key = ep + ':' + sea;
+  if (key === tileKey && tileCol.length) return tileCol;
+  const P = PAL[sea], field = sea === 1 && ep >= 5 ? '#d9b83a' : P.ac;
+  const base = [P.g, P.m, P.f, P.w, P.s, P.fu, P.we, field, P.w, sea === 3 ? '#d8d6d0' : '#9a958a', sea === 3 ? '#c9cbcd' : '#6f7175'];
+  tileCol = new Array(W * H);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = ix(x, y), t = T[i];
+    let sh = shade[i] * 2, n = 2;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const u = x + dx, v = y + dy;
+      if (u >= 0 && v >= 0 && u < W && v < H && T[ix(u, v)] === t) { sh += shade[ix(u, v)]; n++; }
+    }
+    sh = sh / n + 0.035 * (Math.sin(x * 0.45 + 1) + Math.cos(y * 0.38) + Math.sin((x + y) * 0.21)) / 3;
+    if (t === WASSER || t === BRUECKE || t === STRASSE) sh *= 0.4;
+    tileCol[i] = sh > 0 ? mix(base[t], '#ffffe6', sh) : mix(base[t], '#102408', -sh);
+  }
+  tileKey = key;
+  return tileCol;
+}
+
+/** Kleine Bodendetails, fest je Kachel: Grasbüschel, Blumen, Steine, Laub, Pilze, Schneehügel. */
+function decor(x: number, y: number, t: number, a: number, b: number, sea: number) {
+  if (t !== GRAS && t !== WIESE && t !== WALD && t !== SAND) return;
+  const h = hash(x, y), h2 = hash(x, y, 7);
+  const px = (k: number) => a + (hash(x, y, k) - 0.5) * 34, py = (k: number) => b + TH / 2 + (hash(x, y, k + 20) - 0.5) * 14;
+  if (sea !== 3 && t !== SAND && h < (t === WALD ? 0.35 : 0.55)) { // Grasbüschel
+    c.strokeStyle = sea === 2 ? 'rgba(90,80,20,.45)' : 'rgba(30,70,15,.42)'; c.lineWidth = 1;
+    for (let k = 0; k < 2; k++) { const u = px(k), v = py(k); ln(u, v, u - 2, v - 4); ln(u, v, u, v - 5); ln(u, v, u + 2, v - 4); }
+  }
+  if (sea <= 1 && t !== SAND && h2 < (t === WIESE ? 0.5 : t === GRAS ? 0.2 : 0.06)) { // Blumen
+    const cols = sea === 0 ? ['#f4f0e0', '#f2d24a', '#b48ad6'] : ['#f4f0e0', '#e8784a', '#f2d24a'];
+    for (let k = 0; k < 3; k++) { c.fillStyle = cols[Math.floor(hash(x, y, k + 40) * 3)]; el(px(k + 3), py(k + 3), 1.3, 1); }
+  }
+  if (sea === 2 && t !== SAND && h2 < 0.6) { // Laub
+    for (let k = 0; k < 4; k++) { c.fillStyle = hash(x, y, k + 50) < 0.5 ? '#c7752c' : '#a8562a'; el(px(k + 6), py(k + 6), 1.6, 0.8); }
+  }
+  if (sea === 2 && t === WALD && h < 0.12) { const u = px(11), v = py(11); c.fillStyle = '#e8e0d0'; c.fillRect(u - 0.6, v - 3, 1.2, 3); c.fillStyle = '#b8402a'; el(u, v - 3, 2.4, 1.3); }
+  if (hash(x, y, 9) < 0.07) { const u = px(12), v = py(12); c.fillStyle = sea === 3 ? '#f6f9fa' : '#8f8a80'; el(u, v - 1, 3, 2); c.fillStyle = sea === 3 ? '#dfe7eb' : '#a9a396'; el(u - 1, v - 2, 1.6, 1); }
+  if (sea === 3 && h < 0.2) { c.fillStyle = 'rgba(255,255,255,.7)'; el(px(13), py(13), 5, 2); }
 }
 
 function terrain(now: number) {
-  const sea = season(), P = PAL[sea];
+  const sea = season(), col = tileColors(sea);
   for (let i = 0; i < W; i++) { const [a, b] = iso(i, H), [x, y] = iso(i + 1, H); c.fillStyle = '#4e3a28'; poly(a, b, x, y, x, y + 16, a, b + 16); }
   for (let j = 0; j < H; j++) { const [a, b] = iso(W, j), [x, y] = iso(W, j + 1); c.fillStyle = '#634a33'; poly(a, b, x, y, x, y + 16, a, b + 16); }
-  const ep = G.s.ep, field = sea === 1 && ep >= 5 ? '#d9b83a' : P.ac;
-  const col = [P.g, P.m, P.f, P.w, P.s, P.fu, P.we, field, P.w, sea === 3 ? '#d8d6d0' : '#9a958a', sea === 3 ? '#c9cbcd' : '#6f7175'];
+  const vis: number[] = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-    const i = ix(x, y), t = T[i], [a, b] = iso(x, y);
+    const i = ix(x, y), [a, b] = iso(x, y);
     if (!onScreen(a, b + TH / 2, 64)) continue;
-    c.fillStyle = col[t]; diamond(a, b); c.fill();
-    const sh = shade[i]; c.fillStyle = sh > 0 ? `rgba(255,255,225,${sh})` : `rgba(0,25,0,${-sh})`; c.fill();
-    if ((t === WASSER || t === BRUECKE) && sea !== 3) {
-      c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 1;
-      const o = Math.sin(now / 800 + x * 1.3 + y) * 7; ln(a - 8 + o, b + 14, a + 2 + o, b + 14); ln(a + 4 - o, b + 20, a + 12 - o, b + 20);
-    } else if (t === FURT) { c.fillStyle = '#8f8a80'; for (let k = 0; k < 4; k++) el(a - 12 + k * 8, b + 12 + (k % 2) * 6, 3, 1.6); }
-    else if (t === ACKER && sea !== 3) {
-      c.strokeStyle = sea === 1 ? 'rgba(120,90,30,.35)' : 'rgba(60,40,20,.3)'; c.lineWidth = 1;
-      for (let k = 1; k < 4; k++) ln(a - TW / 2 + k * 8, b + TH / 2 - k * 4, a + k * 8, b + TH - k * 4);
-    } else if (t === WEG) { c.strokeStyle = 'rgba(80,60,30,.25)'; c.lineWidth = 1; ln(a - 10, b + 12, a + 10, b + 20); ln(a - 6, b + 10, a + 14, b + 18); }
-    else if (t === STRASSE) { c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.2; c.setLineDash([4, 4]); ln(a - 8, b + 12, a + 8, b + 20); c.setLineDash([]); }
-    else if (t === GLEIS) {
-      c.strokeStyle = '#5a3b22'; c.lineWidth = 2.5;
-      for (let k = 0; k < 4; k++) { const [p0, q0] = iso(x + 0.125 + k * 0.25, y + 0.22), [p1, q1] = iso(x + 0.125 + k * 0.25, y + 0.78); ln(p0, q0, p1, q1); }
-      c.strokeStyle = '#4a4a50'; c.lineWidth = 1.6;
-      for (const o of [0.38, 0.62]) { const [p0, q0] = iso(x, y + o), [p1, q1] = iso(x + 1, y + o); ln(p0, q0, p1, q1); }
-    }
-    if (t === BRUECKE) {
-      c.fillStyle = '#8a6440'; c.beginPath(); c.moveTo(a - TW / 2 + 8, b + TH / 2 - 4); c.lineTo(a + 8, b + 4); c.lineTo(a + TW / 2 - 8, b + TH / 2 + 4); c.lineTo(a - 8, b + TH - 4); c.closePath(); c.fill();
-      c.strokeStyle = '#6b4a2b'; c.lineWidth = 1;
-      for (let k = 1; k < 5; k++) ln(a - TW / 2 + 8 + k * 8, b + TH / 2 - 4 + k * 4 - 8, a - TW / 2 + 16 + k * 8, b + TH / 2 - 4 + k * 4);
-    }
+    // Raute minimal vergrößert: keine sichtbaren Fugen zwischen den Kacheln
+    c.fillStyle = col[i]; diamond(a, b, 0.5); c.fill(); vis.push(i);
+  }
+  // Kleine Bodendetails nur, wenn sie überhaupt zu erkennen sind
+  const fine = view.zoom >= 0.85;
+  for (const i of vis) {
+    const x = i % W, y = (i - x) / W, t = T[i];
+    if (!fine && (t === GRAS || t === WIESE || t === WALD || t === SAND)) continue;
+    const [a, b] = iso(x, y); tileDetail(x, y, t, a, b, sea, now);
   }
 }
 
-function light() {
+/** Zeichnungen auf einer Kachel: Wasser, Furt, Acker, Wege, Gleise, Brücke, Bodendetails. */
+function tileDetail(x: number, y: number, t: number, a: number, b: number, sea: number, now: number) {
+  if ((t === WASSER || t === BRUECKE) && sea !== 3) {
+    c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 1;
+    const o = Math.sin(now / 800 + x * 1.3 + y) * 7; ln(a - 8 + o, b + 14, a + 2 + o, b + 14); ln(a + 4 - o, b + 20, a + 12 - o, b + 20);
+    const g = hash(x, y, 3);
+    if (g < 0.35) { // Glitzern
+      const k = Math.max(0, Math.sin(now / 380 + g * 40)) ** 12;
+      if (k > 0.05) { c.fillStyle = `rgba(255,255,240,${k * 0.9})`; el(a + (g - 0.17) * 80, b + 10 + g * 20, 2.2 * k + 0.4, 0.9 * k + 0.3); }
+    }
+  } else if (t === FURT) { c.fillStyle = '#8f8a80'; for (let k = 0; k < 4; k++) el(a - 12 + k * 8, b + 12 + (k % 2) * 6, 3, 1.6); }
+  else if (t === ACKER && sea !== 3) {
+    c.strokeStyle = sea === 1 ? 'rgba(120,90,30,.35)' : 'rgba(60,40,20,.3)'; c.lineWidth = 1;
+    for (let k = 1; k < 4; k++) ln(a - TW / 2 + k * 8, b + TH / 2 - k * 4, a + k * 8, b + TH - k * 4);
+  } else if (t === WEG) { c.strokeStyle = 'rgba(80,60,30,.25)'; c.lineWidth = 1; ln(a - 10, b + 12, a + 10, b + 20); ln(a - 6, b + 10, a + 14, b + 18); }
+  else if (t === STRASSE) { c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 1.2; c.setLineDash([4, 4]); ln(a - 8, b + 12, a + 8, b + 20); c.setLineDash([]); }
+  else if (t === GLEIS) {
+    c.strokeStyle = '#5a3b22'; c.lineWidth = 2.5;
+    for (let k = 0; k < 4; k++) { const [p0, q0] = iso(x + 0.125 + k * 0.25, y + 0.22), [p1, q1] = iso(x + 0.125 + k * 0.25, y + 0.78); ln(p0, q0, p1, q1); }
+    c.strokeStyle = '#4a4a50'; c.lineWidth = 1.6;
+    for (const o of [0.38, 0.62]) { const [p0, q0] = iso(x, y + o), [p1, q1] = iso(x + 1, y + o); ln(p0, q0, p1, q1); }
+  } else decor(x, y, t, a, b, sea);
+  if (t === BRUECKE) {
+    c.fillStyle = '#8a6440'; c.beginPath(); c.moveTo(a - TW / 2 + 8, b + TH / 2 - 4); c.lineTo(a + 8, b + 4); c.lineTo(a + TW / 2 - 8, b + TH / 2 + 4); c.lineTo(a - 8, b + TH - 4); c.closePath(); c.fill();
+    c.strokeStyle = '#6b4a2b'; c.lineWidth = 1;
+    for (let k = 1; k < 5; k++) ln(a - TW / 2 + 8 + k * 8, b + TH / 2 - 4 + k * 4 - 8, a - TW / 2 + 16 + k * 8, b + TH / 2 - 4 + k * 4);
+  }
+}
+
+/** Für die Stil-Musterseite: eine einzelne Kachel einer Bodenart zeichnen. */
+export function tileSample(t: number, sea: number, a: number, b: number, now: number, x = 3, y = 5) {
+  const P = PAL[sea], base = [P.g, P.m, P.f, P.w, P.s, P.fu, P.we, sea === 1 && G.s.ep >= 5 ? '#d9b83a' : P.ac, P.w, sea === 3 ? '#d8d6d0' : '#9a958a', sea === 3 ? '#c9cbcd' : '#6f7175'];
+  c.fillStyle = base[t]; diamond(a, b, 0.5); c.fill();
+  // Details sind in Kachelkoordinaten gezeichnet: so verschieben, dass Kachel (x, y) bei (a, b) liegt
+  const [ia, ib] = iso(x, y); c.save(); c.translate(a - ia, b - ib);
+  tileDetail(x, y, t, ia, ib, sea, now); c.restore();
+}
+
+export function light() {
   const m = G.s.tm, st = dayStart(), en = sunset();
   let rgb = '', al = 0;
   if (m < st + 70) { rgb = '255,150,80'; al = 0.2 * (1 - (m - st) / 70); }
@@ -78,6 +153,7 @@ function light() {
 
 export function render(now: number) {
   const s = G.s, sea = season(), P = PAL[sea], { dpr, zoom } = view, h = s.h;
+  updateSun();
   c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#1b2a33'; c.fillRect(0, 0, view.w, view.h);
   c.setTransform(dpr * zoom, 0, 0, dpr * zoom, dpr * (view.w / 2 - cam.x * zoom), dpr * (view.h / 2 - cam.y * zoom));
   terrain(now);
@@ -93,11 +169,11 @@ export function render(now: number) {
 
   // Objekte nach Tiefe (x+y) sortieren, damit Vorderes Hinteres verdeckt
   const objs: [number, () => void][] = [];
-  for (const t of trees) { if (t.gone) continue; const [a, b] = iso(t.x, t.y); if (onScreen(a, b)) objs.push([t.x + t.y, () => drawTree(t, P, sea)]); }
+  for (const t of trees) { if (t.gone) continue; const [a, b] = iso(t.x, t.y); if (onScreen(a, b)) objs.push([t.x + t.y, () => drawTree(t, P, sea, now)]); }
   if (s.ep >= 2) {
     objs.push([CAMP.x + CAMP.y, () => drawYard(now)]);
     objs.push([30.6, () => drawHofHouses(now)]);
-    for (const hs of houses) objs.push([hs.x + hs.w + hs.y + hs.d, () => drawVillageHouse(hs)]);
+    for (const hs of houses) objs.push([hs.x + hs.w + hs.y + hs.d, () => drawVillageHouse(hs, now)]);
   } else objs.push([CAMP.x + CAMP.y, () => drawCamp(now)]);
   for (const t of s.traps) objs.push([t.x + t.y, () => drawTrap(t, now)]);
   for (const p of s.stands) objs.push([p.x + p.y - 0.05, () => drawStand(p)]);

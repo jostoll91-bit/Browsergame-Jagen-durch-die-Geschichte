@@ -11,7 +11,7 @@ Ein isometrisches Jagd- und Wirtschaftsspiel im Look von Anno 1602 für den Brow
 ## 2. Stil & Perspektive
 
 - Isometrische 2D-Ansicht (2:1-Kacheln, z. B. 64×32 px), feste Kamera, scrollbare Karte – wie Anno 1602.
-- Eigener, einheitlicher Look als Ziel, keine zusammengewürfelten Asset-Packs. Bis der Stil steht, laufen Prototypen mit Platzhaltern.
+- Eigener, einheitlicher Look: **flache, geometrische Vektorgrafik**, komplett im Code gezeichnet (keine Bilddateien, keine Asset-Packs). Regeln im [Stil-Leitfaden](stil.md), Vorschau auf der Stil-Musterseite (`spiel/muster.html`).
 - Tiere und Jäger als Sprites mit 4 bzw. 8 Blickrichtungen.
 - UI im „Holz-und-Pergament“-Stil, je Epoche leicht angepasst (Fell/Knochen → Holz/Eisen → Messing → modern).
 - Die Heimatkarte altert sichtbar mit: Wälder werden gerodet, Pfade werden zu Wegen und Straßen, das Lager wächst zum Hof.
@@ -168,12 +168,12 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 
 - **Plattform:** Browser; keine Desktop- oder Steam-Version geplant.
 - **Aufbau (umgesetzt in `spiel/`):** Vite + TypeScript, ohne Spiele-Engine. Spiellogik (`src/core`) ist strikt von Darstellung (`src/render`) und Oberfläche (`src/ui`) getrennt und kommt ohne Browser aus; sie ist mit Vitest getestet.
-- **Engine später:** Sobald echte Grafiken (Sprites, Animationen) kommen, wird die Darstellung gegen Phaser (oder PixiJS) getauscht. Die Spiellogik bleibt dabei unverändert.
+- **Keine Engine:** Die Grafik wird im Code gezeichnet (Canvas 2D), ein Umstieg auf Phaser ist nicht mehr geplant. Spiellogik und Darstellung bleiben trotzdem getrennt.
 - **Veröffentlichung:** GitHub Actions baut und testet bei jedem Push und veröffentlicht auf GitHub Pages.
 - **Karte:** Eine feste Heimatkarte, je Epoche verwandelt (derzeit im Code erzeugt; später ggf. Tiled-Editor mit Ebenen pro Epoche).
 - **Schriften und Medien liegen im Projekt** (keine Abrufe von Google oder anderen Servern).
 - **Spieldaten datengetrieben:** Tiere, Waffen, Transportmittel, Techs, Rezepte in JSON-Dateien → Balancing ohne Code-Änderungen.
-- **Eigener Look:** Erst Platzhalter. Parallel einen kurzen Stil-Leitfaden festlegen (Farbpalette, Kachelgröße, Lichtrichtung, Detailgrad). Sprites dann selbst zeichnen (z. B. in Aseprite), mit Bildgeneratoren außerhalb von Claude vorentwerfen und nachbearbeiten oder in Auftrag geben. Claude hilft beim Leitfaden und beim Einbauen, zeichnet aber keine fertigen Sprites in Anno-Qualität.
+- **Eigener Look:** Flache Vektorgrafik nach dem [Stil-Leitfaden](stil.md): Palette und Stilwerte zentral in `spiel/src/render/stil.ts`, Licht von links oben, Umriss um Figuren, Schatten nach Sonnenstand, Bodendetails und Bewegung (Wind, Wasser, Rauch). Keine Sprites, keine Bilddateien.
 
 ## 11. Getroffene Entscheidungen
 
@@ -186,14 +186,14 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 | Jahreszeiten | Ja: Frühling, Sommer, Herbst, Winter mit Auswirkung auf Tiere, Spuren, Verderb und Transport |
 | Startepoche | Steinzeit |
 | Karte | Eine feste Heimatkarte, die sich pro Epoche verändert |
-| Grafik | Eigener, einheitlicher Look |
+| Grafik | Eigener, einheitlicher Look: flache Vektorgrafik, im Code gezeichnet (keine Pixelgrafik, keine Bilddateien); Regeln in stil.md |
 | Plattform | Browser |
 | Populationssystem | Nein, zu komplex |
 | Transport | Eigene Progression vom gezogenen Schlitten über Pferde bis zu Quad/ATV |
 | Gefahren | Ab dem Mittelalter Wölfe und Bären, denen man ausweicht oder sich stellt |
 | Laufende Kosten | Pferde brauchen Futter (umgesetzt); Treibstoff für Fahrzeuge folgt |
 | Jahreszeit-Länge | 7 Spieltage (vorerst) |
-| Technik | Vite + TypeScript ohne Engine; Logik getrennt von der Darstellung; Phaser erst, wenn echte Grafiken kommen |
+| Technik | Vite + TypeScript ohne Engine; Logik getrennt von der Darstellung; kein Umstieg auf Phaser geplant |
 | Mittelalter-Ausbau | Aufträge mit Geldbonus (in allen Epochen), Ansitzleiter, Lockrufe – umgesetzt |
 | Epochen 3–5 | Umgesetzt: laute Feuerwaffen, Kühlung, wählbarer Transport, geschützte Arten, Nachtjagd, Kirrung |
 | Spielende | Letzte Epoche erreichen (Bestzeit) und Meisterjäger werden; danach offenes Weiterspielen |
@@ -205,6 +205,6 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 ## 12. Offene Fragen
 
 1. Balancing: Passen Preise, Forschungskosten und Epochenkosten (150 / 400 / 700 / 1400)? Wie viele Spieltage soll ein ganzes Spiel dauern?
-2. Grafikstil: eher Pixel-Art wie das Original oder ein gemalter Look?
+2. ~~Grafikstil~~ – entschieden: flache Vektorgrafik (siehe stil.md).
 3. Jagdrecht und Wilderei: ja oder nein?
 4. Sollen Wölfe und Bären auch schon in der Steinzeit vorkommen?
