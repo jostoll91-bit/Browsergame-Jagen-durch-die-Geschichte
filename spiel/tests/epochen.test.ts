@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { EP, LAST_EPOCH, SAVE_V, TECH, TRANSPORT } from '../src/core/data';
+import { EP, GOODS, LAST_EPOCH, SAVE_V, TECH, TRANSPORT } from '../src/core/data';
 import { G, cap, maxStands, onStand, range, reload, spoilFresh, transport, transports } from '../src/core/game';
 import { GLEIS, STRASSE, T, CAMP } from '../src/core/map';
-import { detect, spawnDay } from '../src/core/animals';
+import { detect, spawnDay, updateAnimal, wolvesBold } from '../src/core/animals';
 import { shoot, resolveShot, PROTECTED_FINE } from '../src/core/hunter';
-import { endDay, epochJump, newGame, toEpoch } from '../src/core/day';
+import { advance, endDay, epochJump, newGame, toEpoch } from '../src/core/day';
 import { research } from '../src/core/progress';
 import { buildStand, call, contractBonus, deliver, morningContracts } from '../src/core/revier';
 import { migrate } from '../src/core/state';
@@ -160,5 +160,43 @@ describe('Spielstand Version 4', () => {
     expect(s.stands).toEqual([]);
     expect(s.trophies).toEqual({});
     expect(s.inv.balg).toBe(0);
+  });
+});
+
+describe('Wolf und Bär in der Steinzeit', () => {
+  it('kommen in der Steinzeit vor, aber nicht am geführten ersten Tag', () => {
+    setup({ ep: 1, day: 3, tut: 0 }); G.s.an = []; spawnDay();
+    expect(G.s.an.some(a => a.sp === 'wolf' || a.sp === 'baer')).toBe(false);
+    G.s.tut = -1; spawnDay();
+    expect(G.s.an.filter(a => a.sp === 'wolf').length).toBe(EP[1].fauna.wolf);
+    expect(G.s.an.filter(a => a.sp === 'baer').length).toBe(1);
+  });
+  it('Steinzeit-Wölfe sind nur an Winterabenden mutig, im Mittelalter auch an Sommerabenden', () => {
+    setup({ ep: 1, day: 8, tut: -1 }); // Sommer
+    G.s.tm = 1150; expect(wolvesBold()).toBe(false);
+    G.s.day = 22; // Winter
+    G.s.tm = 600; expect(wolvesBold()).toBe(false);
+    G.s.tm = 1000; expect(wolvesBold()).toBe(true);
+    G.s.tut = 0; expect(wolvesBold()).toBe(false);
+    setup({ ep: 2, day: 8, tut: -1 });
+    G.s.tm = 1150; expect(wolvesBold()).toBe(true);
+  });
+  it('nach einem Angriff in der Steinzeit behandelt der Schamane', () => {
+    const events = setup({ ep: 1, day: 3, tut: -1, mu: 50 }); G.s.an = [];
+    G.s.h.x = CAMP.x + 10; G.s.h.y = CAMP.y; // nicht am Lager, dort ist man sicher
+    const w = animal({ sp: 'wolf', x: G.s.h.x + 0.5, st: 'charge' });
+    updateAnimal(w, 0.05);
+    const end = events.find(e => (e as { type: string }).type === 'dayEnd') as { injury: string };
+    expect(end.injury).toContain('Schamane');
+    expect(G.s.mu).toBe(44);
+  });
+  it('Wolfsfell bringt Muscheln, aber kein Schussgeld', () => {
+    setup({ ep: 1, mu: 0 });
+    G.s.queue.push({ sp: 'wolf', age: 0, m: 0, p: 0 });
+    advance(4 * 30);
+    expect(G.s.inv.wolfsfell).toBe(1);
+    expect(G.s.mu).toBe(0);
+    expect(GOODS.wolfsfell.p[0]).toBeGreaterThan(0);
+    expect(GOODS.baerfell.p[0]).toBeGreaterThan(0);
   });
 });

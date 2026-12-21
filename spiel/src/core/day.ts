@@ -23,7 +23,7 @@ function yieldOf(q: QueueItem) {
   }
   if (q.m) { s.inv.geweih++; got.push(q.sp === 'reh' ? '1 Gehörn' : '1 Geweih'); }
   if (q.arrow && R() < 0.7) { s.arrows++; got.push('1 Pfeil zurück'); }
-  if (q.sp === 'wolf' && price('wolfsfell') > 0) { s.mu += 10; got.push(`10 ${curN()} Schussgeld`); }
+  if (q.sp === 'wolf' && G.s.ep >= 2 && price('wolfsfell') > 0) { s.mu += 10; got.push(`10 ${curN()} Schussgeld`); }
   log(`${SP[q.sp].n} zerlegt: ${got.join(', ')}${bad ? ' (Fleisch war verdorben)' : ''}.`);
 }
 
@@ -89,12 +89,16 @@ export function advance(m: number) {
   s.blood = s.blood.filter(b => b.age < bl);
 }
 
-const SEASON_NOTES = (ep: number) => [
-  'Der Frühling ist da – die Gänse kehren zurück' + (ep >= 2 ? ', die Bären erwachen.' : '.'),
-  'Sommer: Fleisch verdirbt jetzt schneller.',
-  'Herbst: Brunftzeit – Hirsche sind unaufmerksamer.',
-  'Winter: Kurze Tage, Gänse sind fort, Fleisch hält länger.' + (ep >= 2 ? ' Bären halten Winterruhe, aber hungrige Wölfe werden mutig.' : ' Mit Schlitten bist du im Schnee schnell.'),
-];
+const SEASON_NOTES = (ep: number) => {
+  const baer = !!EP[ep].fauna.baer, wb = EP[ep].wolvesBold;
+  const wolf = wb === 'winter' ? ' An Winterabenden werden hungrige Wölfe mutig.' : wb ? ' Hungrige Wölfe werden mutig.' : '';
+  return [
+    'Der Frühling ist da – die Gänse kehren zurück' + (baer ? ', die Bären erwachen.' : '.'),
+    'Sommer: Fleisch verdirbt jetzt schneller.',
+    'Herbst: Brunftzeit – Hirsche sind unaufmerksamer.',
+    'Winter: Kurze Tage, Gänse sind fort, Fleisch hält länger.' + (baer ? ' Bären halten Winterruhe.' : '') + wolf + (ep === 1 ? ' Mit Schlitten bist du im Schnee schnell.' : ''),
+  ];
+};
 
 function resetHunter() {
   const h = G.s.h;

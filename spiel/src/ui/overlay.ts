@@ -28,7 +28,7 @@ export function showHelp() {
   ${maxStands() ? '<li><b>Ansitz (B):</b> baut eine Leiter oder einen Hochsitz. Klick darauf, um hinaufzusteigen.</li>' : ''}
   ${callsNow().length ? '<li><b>Lockrufe (L):</b> in der richtigen Jahreszeit kommt Wild zu dir. Still halten!</li>' : ''}
   ${ep >= 2 ? '<li><b>Reiter „Revier“:</b> Aufträge mit Bonus, Lockrufe und Ansitze.</li>' : ''}
-  ${E().wolvesBold ? '<li class="warn">Wölfe (rot markiert) sind abends und im Winter gefährlich' + (ep === 2 ? ', Bären immer aus der Nähe' : '') + '. Am Hof bist du sicher.</li>' : ''}
+  ${E().wolvesBold ? '<li class="warn">Wölfe (rot markiert) sind ' + (E().wolvesBold === 'winter' ? 'an Winterabenden' : 'abends und im Winter') + ' gefährlich' + (E().fauna.baer ? ', Bären immer aus der Nähe' : '') + `. Am ${ep === 1 ? 'Lager' : 'Hof'} bist du sicher.</li>` : ''}
   <li><b>Ziel:</b> ${E().next ? `die Schlüsseltechnologien und genug ${curN()} für den Epochensprung – in möglichst wenigen Spieltagen.` : 'Meisterjäger werden – vier Trophäen, der Abschussplan und ein eigenes Revier (siehe Forschung).'}</li></ul>
   <button class="btn" data-a="close">Los geht's</button>`);
   s.help = 0;

@@ -29,7 +29,7 @@ export interface Epoch {
   traps: number; trapN: string; tr: TransportId; smoke: number; smokeH: number; cut: number; spoil: number;
   ammo: { n: string; start: number; pack: number; cost: number; craft?: boolean; recover?: boolean } | null;
   stand: StandKind | null; stands: number; contracts: number; giver: string;
-  base: string[]; protected: SpeciesId[]; wolvesBold: boolean;
+  base: string[]; protected: SpeciesId[]; wolvesBold: boolean | 'winter'; heiler: string;
   fauna: Partial<Record<SpeciesId, number>>;
   next: { n: string; cost: number; ms: string } | null;
   intro?: { title: string; text: string; items: string[] };

@@ -74,7 +74,7 @@ function tooltip(p: Pick): string {
   if (p.k === 'an') {
     const a = p.o, sp = SP[a.sp], d = dist(a, G.s.h);
     const tag = isProtected(a.sp) ? ' – streng geschützt, nicht schießen!'
-      : sp.pred ? (a.sp === 'baer' ? ' – gefährlich, Abstand halten!' : E().wolvesBold ? ' – abends und im Winter gefährlich' : '') : '';
+      : sp.pred ? (a.sp === 'baer' ? ' – gefährlich, Abstand halten!' : E().wolvesBold === 'winter' ? ' – an Winterabenden gefährlich' : E().wolvesBold ? ' – abends und im Winter gefährlich' : '') : '';
     const male = a.m ? ` (${sp.trophy})` : '';
     let wind = '';
     if (has('fernglas')) {

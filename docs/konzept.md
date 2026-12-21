@@ -84,9 +84,9 @@ Ansitze erhöhen die Reichweite zusätzlich (Leiter +0,5, Hochsitz +1,5).
 - **Heimatkarte verwandelt:** Lager → Hof mit Fachwerkhaus und Räucherkammer; Felder um den Hof; Weg ins Dorf (Süden) und Weg mit Brücke über den Fluss (Osten). In beiden Epochen gibt es zwei Furten.
 - **Bogen und Pfeile:** Jeder Schuss kostet einen Pfeil. Verfehlte Pfeile findet man zu 50 % wieder, Pfeile im Wild zu 70 % beim Zerlegen. Pfeile schnitzen (2 Federn → 5 Pfeile, mit Pfeilmacherei 10) oder im Dorf kaufen. Gänse und Tauben liefern Federn.
 - **Jagdhund:** warnt vor Wölfen und Bären, wirft sich bei einem Angriff dazwischen (danach für den Tag verletzt), sucht auf Befehl (H) verletztes Wild. Mit Schweißhund-Ausbildung stellt er das Stück, bis der Jäger da ist. Im Suchmodus scheucht er anderes Wild auf.
-- **Gefahr Wölfe:** Rudel aus 3 Wölfen. Tagsüber scheu; ab vier Stunden vor Einbruch der Dunkelheit und im Winter schleichen sie sich an und greifen an. Am Hof ist man sicher. Liegengelassene Beute lockt sie an und wird gefressen. Treffer vertreiben das Rudel; Schussgeld 10 Pfennige pro Wolf.
-- **Gefahr Bär:** einzeln, an Wasser und im Wald, im Winter in Winterruhe. Kommt man ihm näher als 3 Felder, richtet er sich auf; wer nicht zurückweicht, wird angegriffen. Verletzte Bären greifen an. Braucht mehrere Treffer, Bärenfell ist sehr wertvoll.
-- **Angriff:** Ohne Hund endet der Tag sofort, die Last ist verloren und der Bader kostet Geld (Wolf 6, Bär 12 Pfennige).
+- **Gefahr Wölfe:** Rudel aus 3 Wölfen, schon ab der Steinzeit. Tagsüber scheu; im Mittelalter und in der Frühen Neuzeit schleichen sie sich ab vier Stunden vor Einbruch der Dunkelheit und den ganzen Winter über an und greifen an. In der Steinzeit sind sie nur an Winterabenden mutig, weil es dort noch keinen Hund gibt. Am Lager bzw. Hof ist man sicher. Liegengelassene Beute lockt sie an und wird gefressen. Treffer vertreiben das Rudel; ab dem Mittelalter Schussgeld 10 Pfennige pro Wolf. Wolfsfell tauscht schon die Steinzeit (11 Muscheln).
+- **Gefahr Bär:** einzeln, in Steinzeit und Mittelalter, an Wasser und im Wald, im Winter in Winterruhe. Kommt man ihm näher als 3 Felder, richtet er sich auf; wer nicht zurückweicht, wird angegriffen. Verletzte Bären greifen an. Braucht mehrere Treffer, Bärenfell ist sehr wertvoll (Steinzeit 28 Muscheln, Mittelalter 35 Pfennige). In der Steinzeit ist ein Bär mit dem Speer eine echte Mutprobe.
+- **Angriff:** Ohne Hund endet der Tag sofort, die Last ist verloren und die Behandlung kostet Geld (Wolf 6, Bär 12): in der Steinzeit beim Schamanen, danach beim Bader. Am geführten ersten Tag gibt es noch keine Raubtiere.
 - **Neue Tiere:** Reh (Bock mit Gehörn), Fuchs, Baummarder (meist über Kastenfallen), Ringeltaube (Schwärme auf Feldern).
 - **Gerberei:** Gerbgrube am Hof, bis zu 3 Felle → Leder in 2 Tagen (6 → 16 Pfennige).
 - **Transport:** Schlitten bleibt Grundausstattung (10). Handkarren 14 (schnell auf Wegen, langsam im Wald), Packpferd 20 (überall schneller, 3 Pfennige Futter pro Tag, Wild bemerkt dich leichter).
@@ -99,7 +99,7 @@ Ansitze erhöhen die Reichweite zusätzlich (Leiter +0,5, Hochsitz +1,5).
 - **Ansitz (Taste B):** ab Mittelalter mit Forschung „Ansitzleiter“, ab Frühe Neuzeit Grundausstattung, ab 19. Jh. als Hochsitz. Oben sieht dich Wild viel schlechter (Leiter 35 %, Hochsitz 20 % der Sichtweite), auf dem Hochsitz wittert es dich auch schlechter; Reichweite +0,5 bzw. +1,5. Man klickt auf den Ansitz zum Hinaufsteigen.
 - **Lockrufe (Taste L):** Fiepen (Reh, Sommer), Röhren (Hirsch/Damwild, Herbst), Mauspfeife (Fuchs, Marderhund, Waschbär, ganzjährig), ab Frühe Neuzeit Gänselocker (Frühjahr/Herbst). In der richtigen Jahreszeit kommen 75 % des passenden Wilds im Umkreis von 14 Feldern heran, sonst 20 %. Anderes Wild in der Nähe wird misstrauisch. Danach 30 Minuten Pause.
 - **Kirrung (Heute):** bis zu 2 Futterstellen; Wildschweinrotten in der Umgebung ziehen stündlich mit etwas Glück dorthin.
-- **Idee, noch offen:** Jagdrecht und Wilderei.
+- **Idee, zurückgestellt (nach 1.0):** Jagdrecht und Wilderei, Förster und Wilderer – siehe Offene Fragen.
 
 ### Frühe Neuzeit, 19. Jahrhundert und Heute (umgesetzt in `spiel/`)
 
@@ -190,7 +190,7 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 | Plattform | Browser |
 | Populationssystem | Nein, zu komplex |
 | Transport | Eigene Progression vom gezogenen Schlitten über Pferde bis zu Quad/ATV |
-| Gefahren | Ab dem Mittelalter Wölfe und Bären, denen man ausweicht oder sich stellt |
+| Gefahren | Ab der Steinzeit Wölfe und Bären, denen man ausweicht oder sich stellt; Steinzeit-Wölfe nur an Winterabenden gefährlich |
 | Laufende Kosten | Pferde brauchen Futter (umgesetzt); Treibstoff für Fahrzeuge folgt |
 | Jahreszeit-Länge | 7 Spieltage (vorerst) |
 | Technik | Vite + TypeScript ohne Engine; Logik getrennt von der Darstellung; kein Umstieg auf Phaser geplant |
@@ -208,5 +208,5 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 
 1. Balancing: erste Runde per Simulation erledigt (Epochenkosten 300 / 800 / 1400 / 2100, Ziel 60–90 Spieltage bis zum Meisterjäger, siehe [balancing.md](balancing.md)). Offen: Abgleich mit echten Spieldauern von Testern.
 2. ~~Grafikstil~~ – entschieden: flache Vektorgrafik (siehe stil.md).
-3. Jagdrecht und Wilderei: ja oder nein?
-4. Sollen Wölfe und Bären auch schon in der Steinzeit vorkommen?
+3. Jagdrecht und Wilderei – zurückgestellt bis nach Version 1.0, die Idee bleibt. Möglicher Ansatz: ab dem Mittelalter darf Hochwild nur mit Jagdrecht (Kauf/Pacht) geschossen werden, sonst ist es Wilderei mit Risiko, erwischt zu werden (Strafe, Beute weg); laute Waffen erhöhen das Risiko. Förster als Figur und Wilderer als Ereignis ebenfalls später.
+4. ~~Wölfe und Bären in der Steinzeit~~ – entschieden: ja; Wölfe nur an Winterabenden mutig, ein Bär, Behandlung beim Schamanen.

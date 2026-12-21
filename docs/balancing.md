@@ -74,6 +74,18 @@ Beim Start wählt man zwischen **Schnellem Spiel** und **Langem Spiel** (`spiel/
 
 Nachmessen: `MODUS=kurz npm run sim -- 8 normal`.
 
+## Wolf und Bär in der Steinzeit (21.12.2026)
+
+Seit Wolf (Rudel aus 3) und Bär (einer) schon in der Steinzeit vorkommen, dauert die Steinzeit etwas länger: Die Wölfe fressen liegengelassene Beute, an Winterabenden greifen sie an, und um den Bären macht der Jäger einen Bogen. Nachgemessen mit je 10 Durchläufen:
+
+| Spielart | Spielertyp | Steinzeit vorher | Steinzeit nachher | Angriffe Steinzeit (10 Läufe) | Meisterjäger vorher | Meisterjäger nachher |
+| --- | --- | --- | --- | --- | --- | --- |
+| Lang | gut | 10 | 12 (10–16) | 11 | Tag 58 | Tag 60 |
+| Lang | schwächer | 12 | 13 (13–16) | 4 | Tag 72 | Tag 70 |
+| Schnell | gut | 6 | 6 (5–7) | 4 | Tag 30 | Tag 31 |
+
+Alle Werte bleiben im Ziel (Epoche 10–20, Meisterjäger 60–90 Spieltage). Die Tabelle unter „Spielarten“ ist der Stand davor.
+
 ## Spielzeit
 
 Ein Spieltag dauert bei Tempo 1× etwa **2,5 Minuten** echte Zeit (Sommer 14, Winter 11 Spielstunden). Bis zum Meisterjäger sind das reine Spielzeit:

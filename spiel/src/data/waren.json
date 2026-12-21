@@ -7,8 +7,8 @@
   "pelz":      { "n": "Pelz (Biber, Fuchs, Waschbär …)",  "p": [9, 10, 12, 12, 6] },
   "edel":      { "n": "Marderfell",                       "p": [0, 18, 22, 24, 10], "ep": 2 },
   "balg":      { "n": "Hasenbalg",                        "p": [0, 0, 2, 2, 1], "ep": 3 },
-  "wolfsfell": { "n": "Wolfsfell",                        "p": [0, 14, 16, 0, 0], "ep": 2 },
-  "baerfell":  { "n": "Bärenfell",                        "p": [0, 35, 0, 0, 0], "ep": 2 },
+  "wolfsfell": { "n": "Wolfsfell",                        "p": [11, 14, 16, 0, 0] },
+  "baerfell":  { "n": "Bärenfell",                        "p": [28, 35, 0, 0, 0] },
   "geweih":    { "n": "Geweih & Gehörn",                  "p": [7, 8, 12, 16, 25] },
   "federn":    { "n": "Federn",                           "p": [1, 1, 2, 2, 1] }
 }

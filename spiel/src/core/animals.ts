@@ -12,6 +12,7 @@ export function spawnDay() {
   const s = G.s, sea = season(), tgt = { ...E().fauna };
   if (sea === 3) { tgt.gans = 0; tgt.baer = 0; s.an = s.an.filter(a => a.sp !== 'gans' && a.sp !== 'baer'); }
   for (const sp of Object.keys(tgt) as SpeciesId[]) {
+    if (SP[sp].pred && s.tut >= 0) continue; // geführter erster Tag: noch keine Raubtiere
     let have = s.an.filter(a => a.sp === sp).length, tries = 0;
     const want = tgt[sp] || 0;
     while (have < want && tries++ < 500) {
@@ -220,8 +221,13 @@ export function updateAnimal(a: Animal, dt: number) {
   }
 }
 
-/** Wölfe werden am späten Nachmittag und im Winter mutig. */
-export const wolvesBold = () => E().wolvesBold && (season() === 3 || G.s.tm > sunset() - 240);
+/** Wölfe werden am späten Nachmittag und im Winter mutig; in der Steinzeit („winter“) nur an Winterabenden.
+ *  Während des geführten ersten Tags greifen sie nie an. */
+export function wolvesBold() {
+  const b = E().wolvesBold, abend = G.s.tm > sunset() - 240;
+  if (!b || G.s.tut >= 0) return false;
+  return b === 'winter' ? season() === 3 && abend : season() === 3 || abend;
+}
 
 function updatePredator(a: Animal, dt: number) {
   const s = G.s, sp = SP[a.sp], h = s.h, d = dist(a, h), safe = nearHof(h.x, h.y, 4);
@@ -293,7 +299,7 @@ function attack(a: Animal) {
   s.mu = Math.max(0, s.mu - pen);
   const lost = s.carry.length;
   s.carry = []; packFlee(a);
-  s.injury = `${a.sp === 'baer' ? 'Ein Bär hat' : 'Die Wölfe haben'} dich verletzt.${lost ? ' Deine Last ist verloren.' : ''} Der Bader kostete ${pen} ${curN()}. Der Tag ist für dich vorbei.`;
+  s.injury = `${a.sp === 'baer' ? 'Ein Bär hat' : 'Die Wölfe haben'} dich verletzt.${lost ? ' Deine Last ist verloren.' : ''} Der ${E().heiler} kostete ${pen} ${curN()}. Der Tag ist für dich vorbei.`;
   endDay();
 }
 
