@@ -18,7 +18,9 @@ Spielbarer Prototyp der Steinzeit (eine HTML-Datei, Platzhaltergrafik):
 
 ## Starten
 
-`prototyp/index.html` im Browser öffnen. Es wird kein Build und kein Server benötigt.
+Online spielen: https://jostoll91-bit.github.io/Browsergame-Jagen-durch-die-Geschichte/
+
+Oder lokal `prototyp/index.html` im Browser öffnen. Es wird kein Build und kein Server benötigt.
 
 Steuerung: Klick auf Boden = gehen, Klick auf Tier = anschleichen und werfen, Ziehen/Pfeiltasten = Karte verschieben, Mausrad = Zoom, `P` Pirschen, `T` Schlinge, `F` Tempo, `N` Tag beenden, Leertaste = zum Jäger.
 
@@ -31,6 +33,7 @@ Steuerung: Klick auf Boden = gehen, Klick auf Tier = anschleichen und werfen, Zi
 ## Aufbau
 
 ```
+index.html            Startseite, leitet zum Spiel weiter (GitHub Pages)
 prototyp/index.html   Steinzeit-Prototyp (alles in einer Datei)
 docs/konzept.md       Spielkonzept
 docs/projektplan.md   Projektplan
