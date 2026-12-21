@@ -1,0 +1,15 @@
+[
+  { "id": "erste", "n": "Erste Beute", "ep": 1 },
+  { "id": "hirsch", "n": "Erster Rothirsch", "ep": 1 },
+  { "id": "nachsuche", "n": "Erste erfolgreiche Nachsuche", "ep": 1 },
+  { "id": "alle", "n": "Alle vier Steinzeit-Arten erlegt", "ep": 1 },
+  { "id": "m100", "n": "100 Muscheln eingetauscht", "ep": 1 },
+  { "id": "winter", "n": "Ersten Winter überstanden", "ep": 1 },
+  { "id": "epoche", "n": "Epochensprung: Bogenzeit", "ep": 1 },
+  { "id": "hund", "n": "Jagdhund angeschafft", "ep": 2 },
+  { "id": "reh", "n": "Erstes Reh", "ep": 2 },
+  { "id": "leder", "n": "Erstes Leder gegerbt", "ep": 2 },
+  { "id": "wolf", "n": "Ersten Wolf erlegt", "ep": 2 },
+  { "id": "baer", "n": "Einen Bären erlegt", "ep": 2 },
+  { "id": "epoche2", "n": "Epochensprung: Schwarzpulverzeit", "ep": 2 }
+]

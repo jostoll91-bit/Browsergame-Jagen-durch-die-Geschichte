@@ -1,4 +1,4 @@
-# Jagdspiel – Konzept (Entwurf v0.2)
+# Jagdspiel – Konzept (Entwurf v0.3)
 
 Stand: 21.12.2026 · Diese Datei im Repository ist die gültige Fassung.
 
@@ -91,6 +91,15 @@ Nach dem ersten Test wurde die Steinzeit-Reichweite gesenkt, damit spätere Epoc
 - **Schlüsseltechnologien:** Langbogen, Jagdhund, Gerberei + 400 Pfennige → Schwarzpulverzeit (im Prototyp das Ende).
 - **Testmodus:** Neues Spiel direkt im Mittelalter (ohne Bestzeiten), damit man die Epoche ohne Steinzeit testen kann.
 
+### Geplante Erweiterungen fürs Mittelalter
+
+Beschlossen, werden im neuen Projekt (`spiel/`) umgesetzt:
+
+- **Aufträge vom Grundherrn:** z. B. „6 Wildbret bis Tag 12 für das Erntefest“ oder „2 Fuchsbälge bis Ende der Woche“. Wer pünktlich liefert, bekommt einen Geldbonus über dem Marktpreis (und etwas Wissen); wer zu spät kommt, nur den normalen Preis. Ein bis zwei Aufträge gleichzeitig, neue am Morgen.
+- **Ansitzleiter:** am Waldrand aufstellen (wie eine Falle). Sitzt der Jäger darauf, sehen ihn Tiere deutlich schlechter und die Reichweite steigt leicht – dafür kann er sich nicht bewegen. Vorstufe des Hochsitzes in späteren Epochen.
+- **Lockrufe:** z. B. Fiepen (lockt Rehböcke im Sommer), Röhren (lockt Hirsche in der Brunft), Mauspfeifen (lockt Füchse). Ein Ruf zieht passendes Wild aus der Umgebung langsam zum Jäger, falsch eingesetzt verscheucht er es.
+- **Idee, noch offen:** Jagdrecht und Wilderei – bestimmte Arten (Rotwild) dürfen nur mit Erlaubnis des Grundherrn gejagt werden.
+
 ### Transportmittel
 
 Das Transportmittel bestimmt, wie viel Beute pro Tag heimkommt und wie weit man vom Lager weg jagen kann. Werte sind erste Richtwerte.
@@ -142,12 +151,13 @@ Ziel: in wenigen Sessions etwas Spielbares im Browser.
 
 Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlung der Heimatkarte, eigener Grafikstil.
 
-## 10. Technische Umsetzung (Vorschlag)
+## 10. Technische Umsetzung
 
 - **Plattform:** Browser; keine Desktop- oder Steam-Version geplant.
-- **Engine:** Phaser 3 (TypeScript) – läuft im Browser, gut für isometrische 2D-Spiele, sehr gut von Claude beherrscht.
-- **Build:** Vite + TypeScript, Git-Repository, entwickelt mit Claude Code.
-- **Karte:** Eine feste Heimatkarte im Tiled-Editor, mit Ebenen pro Epoche (Gelände bleibt, Bewuchs, Wege und Gebäude wechseln).
+- **Aufbau (umgesetzt in `spiel/`):** Vite + TypeScript, ohne Spiele-Engine. Spiellogik (`src/core`) ist strikt von Darstellung (`src/render`) und Oberfläche (`src/ui`) getrennt und kommt ohne Browser aus; sie ist mit Vitest getestet.
+- **Engine später:** Sobald echte Grafiken (Sprites, Animationen) kommen, wird die Darstellung gegen Phaser (oder PixiJS) getauscht. Die Spiellogik bleibt dabei unverändert.
+- **Veröffentlichung:** GitHub Actions baut und testet bei jedem Push und veröffentlicht auf GitHub Pages.
+- **Karte:** Eine feste Heimatkarte, je Epoche verwandelt (derzeit im Code erzeugt; später ggf. Tiled-Editor mit Ebenen pro Epoche).
 - **Spieldaten datengetrieben:** Tiere, Waffen, Transportmittel, Techs, Rezepte in JSON-Dateien → Balancing ohne Code-Änderungen.
 - **Eigener Look:** Erst Platzhalter. Parallel einen kurzen Stil-Leitfaden festlegen (Farbpalette, Kachelgröße, Lichtrichtung, Detailgrad). Sprites dann selbst zeichnen (z. B. in Aseprite), mit Bildgeneratoren außerhalb von Claude vorentwerfen und nachbearbeiten oder in Auftrag geben. Claude hilft beim Leitfaden und beim Einbauen, zeichnet aber keine fertigen Sprites in Anno-Qualität.
 
@@ -169,10 +179,12 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 | Gefahren | Ab dem Mittelalter Wölfe und Bären, denen man ausweicht oder sich stellt |
 | Laufende Kosten | Pferde brauchen Futter (umgesetzt); Treibstoff für Fahrzeuge folgt |
 | Jahreszeit-Länge | 7 Spieltage (vorerst) |
+| Technik | Vite + TypeScript ohne Engine; Logik getrennt von der Darstellung; Phaser erst, wenn echte Grafiken kommen |
+| Mittelalter-Ausbau | Aufträge vom Grundherrn mit Geldbonus, Ansitzleiter, Lockrufe |
 
 ## 12. Offene Fragen
 
 1. Welche Meilensteine zählen für die Bestzeiten?
 2. Grafikstil: eher Pixel-Art wie das Original oder ein gemalter Look?
-3. Hat das Mittelalter genug Tiefe? Mögliche Ergänzungen: Ansitzleiter, Lockrufe, Aufträge vom Grundherrn (Wildbret für ein Fest), Jagdrecht/Wilderei.
+3. Jagdrecht und Wilderei: ja oder nein?
 4. Sollen Wölfe und Bären auch schon in der Steinzeit vorkommen?

@@ -22,12 +22,19 @@ Browserspiel „Jagen durch die Geschichte“: isometrisches Jagd- und Wirtschaf
 
 ## Aktueller Code
 
-- `prototyp/index.html`: Prototyp mit Steinzeit und Mittelalter in einer Datei, Canvas 2D, ohne Abhängigkeiten. Spieldaten (Tiere, Waren, Epochen, Technologien) stehen gesammelt oben im Skript. Speicherstand-Version: `SAVE_V` (aktuell 2, mit Migration von 1).
-- Vor Epoche 3 soll der Prototyp in ein Vite + TypeScript + Phaser 3 Projekt übertragen werden (Phase 2).
+- `spiel/`: die Fassung, an der weiterentwickelt wird. Vite + TypeScript, ohne Engine.
+  - `src/data/*.json`: alle Balancing-Werte (Tiere, Waren, Epochen, Technologien, Meilensteine).
+  - `src/core/`: Spiellogik ohne DOM und ohne Canvas. Zugriff auf den Zustand über `G` (`core/game.ts`), Meldungen an die Oberfläche nur über `emit`/`log`.
+  - `src/render/`: Darstellung mit Canvas 2D (Platzhaltergrafik). Soll später durch Phaser ersetzbar sein, daher keine Spiellogik hier.
+  - `src/ui/`: Kopfzeile, Seitenleiste, Dialoge, Eingabe.
+  - `tests/`: Vitest. Neue Spielmechaniken bekommen einen Test.
+  - Spielstand-Version `SAVE_V` in `core/data.ts` (aktuell 3); `core/state.ts` migriert ältere Stände, auch die des Prototyps.
+- `prototyp/index.html`: eingefrorener Prototyp, nur noch zum Vergleich. Nicht mehr ändern.
+- `.github/workflows/pages.yml`: testet, baut und veröffentlicht auf GitHub Pages.
 
 ## Arbeitsweise
 
-- Kleine, spielbare Schritte; nach jeder Änderung muss das Spiel im Browser starten.
+- Kleine, spielbare Schritte; nach jeder Änderung müssen `npm test` und `npm run build` (in `spiel/`) durchlaufen und das Spiel im Browser starten.
 - Balancing-Werte gehören in Daten (später JSON), nicht verstreut in den Code.
 - Wenn sich Mechaniken oder Entscheidungen ändern: `docs/konzept.md` und `docs/projektplan.md` mitpflegen.
 - Speicherstände tragen eine Versionsnummer; alte Stände müssen weiter laden oder sauber verworfen werden.

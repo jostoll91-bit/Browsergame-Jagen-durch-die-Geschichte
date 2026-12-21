@@ -9,15 +9,17 @@ Grundsatz: in kleinen, spielbaren Schritten vorgehen. Jede Phase endet mit etwas
 | 0 | Konzept, Steinzeit-Prototyp als einzelne HTML-Datei | `docs/konzept.md`, `prototyp/index.html` | erledigt |
 | 1 | Prototyp testen, Balancing-Notizen sammeln | Liste mit Änderungen (Issues) | Steinzeit getestet, Reichweiten angepasst |
 | 1b | Mittelalter im Prototyp: Bogen, Pfeile, Hund, Wölfe, Bären, neue Tiere, Hof/Weg/Brücke, Gerberei, Handkarren, Packpferd | spielbare zweite Epoche | erledigt, wird getestet |
-| 2 | Projekt-Setup: Vite + TypeScript + Phaser 3, Spieldaten als JSON, Prototyp-Logik übertragen | Steinzeit läuft im neuen Projekt | offen |
+| 2 | Neues Projekt `spiel/`: Vite + TypeScript (ohne Engine), Spieldaten als JSON, Logik getrennt und getestet, automatische Veröffentlichung | Steinzeit und Mittelalter laufen im neuen Projekt | erledigt |
+| 2b | Mittelalter ausbauen: Aufträge vom Grundherrn (Geldbonus), Ansitzleiter, Lockrufe | tieferes Mittelalter | als Nächstes |
 | 3 | Steinzeit vollständig: Gerberei, Jahreszeiten-Feinschliff, Meilensteine, Speicherstand-Versionen | spielbare erste Epoche | offen |
 | 4 | Grafikstil: Stil-Leitfaden (Palette, Kachelgröße, Licht, Detailgrad), erste eigene Sprites | einheitlicher Look für Steinzeit | offen |
-| 5 | Epoche 2 aus dem Prototyp ins neue Projekt übernehmen und ausbauen | zweite Epoche | offen |
-| 6 | Epochen 3–5: Schwarzpulver, 19. Jahrhundert, Heute; Reichweite steigt mit Waffen und Optiken; Pferdewagen, Quad/ATV | komplettes Spiel | offen |
+| 5 | Epoche 3 Schwarzpulver (laut, Vorderlader, Damwild, Fasan, Hase) | dritte Epoche | offen |
+| 6 | Epochen 4–5: 19. Jahrhundert, Heute; Optiken, Pferdewagen, Quad/ATV | komplettes Spiel | offen |
+| 7 | Darstellung auf Phaser umstellen, sobald echte Sprites da sind | Grafik-Engine | offen |
 
 ## Phase 1 – Testen
 
-Der Prototyp ist inzwischen deutlich gewachsen (eine Datei, rund 870 Zeilen sehr dichter Code, ca. 80 KB). Vor Epoche 3 sollte Phase 2 (sauberes Projekt) kommen, sonst wird er schwer wartbar.
+Der Prototyp (`prototyp/index.html`) bleibt eingefroren zum Testen und Vergleichen. Weiterentwickelt wird nur noch `spiel/`.
 
 
 Beim Spielen notieren:
@@ -29,21 +31,20 @@ Beim Spielen notieren:
 
 Notizen am besten als GitHub-Issues anlegen.
 
-## Phase 2 – Technischer Aufbau (Vorschlag)
+## Phase 2 – Technischer Aufbau (umgesetzt)
 
 ```
-src/
-  main.ts            Einstieg, Phaser-Konfiguration
-  scenes/            Karte, Oberfläche, Menüs
-  systems/           Zeit, Wind, Tiere (KI), Jagd, Verarbeitung, Handel, Forschung
-  data/              tiere.json, waffen.json, transport.json, technologien.json, epochen.json
-  save/              Speichern/Laden mit Versionsnummer
-public/assets/       Grafiken (zuerst Platzhalter)
+spiel/
+  src/data/      tiere.json, waren.json, epochen.json, technologien.json, meilensteine.json
+  src/core/      Spiellogik ohne Browser: Karte, Regeln, Tiere, Jäger, Hund, Wirtschaft, Tage, Spielstand
+  src/render/    Darstellung (Canvas 2D, Platzhaltergrafik) – später durch Phaser ersetzbar
+  src/ui/        Kopfzeile, Seitenleiste, Dialoge, Eingabe
+  tests/         Vitest-Tests der Spiellogik
 ```
 
-- Spieldaten konsequent in JSON, damit Balancing ohne Code-Änderung geht.
-- Karte als Tiled-Karte mit Ebenen pro Epoche (Gelände bleibt, Bewuchs, Wege und Gebäude wechseln).
-- Bereitstellung über GitHub Pages.
+- Spieldaten in JSON, damit Balancing ohne Code-Änderung geht.
+- Der Spielstand des Prototyps wird beim ersten Start übernommen (Version 1/2 → 3).
+- GitHub Actions: Tests, Build, Veröffentlichung von Startseite, `/spiel/` und `/prototyp/`.
 
 ## Offene Fragen
 

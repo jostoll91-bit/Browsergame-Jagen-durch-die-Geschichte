@@ -1,0 +1,75 @@
+// Fortschritt und Wirtschaft: Meilensteine, Handel, Verarbeitung starten, Forschung.
+import { MS, TECH } from './data';
+import { G, has, log, price, smokeSlots } from './game';
+import { loadBests, saveBests } from './state';
+import type { GoodId } from './types';
+
+export function bests(): Record<string, number> { return G.store ? loadBests(G.store) : {}; }
+
+export function milestone(id: string) {
+  const s = G.s;
+  if (s.ms[id]) return;
+  s.ms[id] = s.day;
+  const m = MS.find(x => x.id === id);
+  log(`Meilenstein: ${m ? m.n : id} (Tag ${s.day})`, 'g');
+  if (!s.test && G.store) {
+    const b = bests();
+    if (!b[id] || s.day < b[id]) { b[id] = s.day; saveBests(G.store, b); }
+  }
+}
+
+export function sell(k: GoodId, all: boolean) {
+  const s = G.s, pr = price(k);
+  let n = k === 'fleisch' ? s.inv.fleisch.length : s.inv[k];
+  if (!n || !pr) return;
+  n = all ? n : 1;
+  if (k === 'fleisch') { s.inv.fleisch.sort((a, b) => b - a); s.inv.fleisch.splice(0, n); } else s.inv[k] -= n;
+  s.mu += n * pr; s.earned += n * pr; s.today.s += n * pr;
+  if (s.ep === 1 && s.earned >= 100) milestone('m100');
+}
+
+export function startSmoking() {
+  const s = G.s;
+  if (s.smoke.length >= smokeSlots() || !s.inv.fleisch.length) return;
+  s.inv.fleisch.sort((a, b) => b - a);
+  const n = Math.min(4, s.inv.fleisch.length);
+  s.inv.fleisch.splice(0, n); s.smoke.push({ n, p: 0 });
+  log(`${n} Fleisch hängen im Rauch.`);
+}
+export function startTanning() {
+  const s = G.s;
+  if (!has('gerberei') || s.tan.length || !s.inv.fell) return;
+  const n = Math.min(3, s.inv.fell);
+  s.inv.fell -= n; s.tan.push({ n, p: 0 });
+  log(`${n} Felle liegen in der Gerbgrube.`);
+}
+export const arrowsPerCraft = () => (has('pfeilmacher') ? 10 : 5);
+export function craftArrows() {
+  const s = G.s;
+  if (s.inv.federn < 2 || s.craft.length >= 2) return;
+  s.inv.federn -= 2; s.craft.push({ n: arrowsPerCraft(), p: 0 });
+}
+export const ARROW_PACK = { n: 10, cost: 12 };
+export function buyArrows() {
+  const s = G.s;
+  if (s.mu < ARROW_PACK.cost) return;
+  s.mu -= ARROW_PACK.cost; s.arrows += ARROW_PACK.n;
+  log(`${ARROW_PACK.n} Pfeile beim Pfeilmacher im Dorf gekauft.`);
+}
+
+export function canResearch(id: string) {
+  const s = G.s, t = TECH[s.ep].find(x => x.id === id);
+  return !!t && !s.tech[id] && s.mu >= t.m && s.wi >= t.w && (!t.req || !!s.tech[t.req]);
+}
+export function research(id: string) {
+  const s = G.s, t = TECH[s.ep].find(x => x.id === id);
+  if (!t || !canResearch(id)) return;
+  s.mu -= t.m; s.wi -= t.w; s.tech[id] = 1;
+  log(`Erforscht: ${t.n}.`, 'g');
+  if (id === 'hund') {
+    s.dog = { x: s.h.x - 0.8, y: s.h.y + 0.6, st: 'follow', fx: 1, hurt: 0 };
+    milestone('hund');
+    log('Ein junger Jagdhund folgt dir jetzt. Mit H schickst du ihn auf die Wundfährte.');
+  }
+}
+export const keysDone = () => TECH[G.s.ep].filter(t => t.key).every(t => G.s.tech[t.id]);

@@ -1,0 +1,110 @@
+// Zeichnet ein Bild: Gelände, Spuren, Objekte (nach Tiefe sortiert), Licht und Wetter.
+import { G, bloodLife, dayEnd, dayStart, has, range, scentMul, season } from '../core/game';
+import { ACKER, BRUECKE, CAMP, FURT, H, W, WASSER, WEG, T, houses, ix, shade, trees } from '../core/map';
+import type { Animal } from '../core/types';
+import { TH, TW, cam, iso, onScreen, view } from './camera';
+import {
+  PAL, drawAnimal, drawCamp, drawCarcass, drawDog, drawHofHouses, drawHunter, drawTrap, drawTree, drawVillageHouse, drawYard,
+  el, ln, poly, setContext,
+} from './sprites';
+
+let c!: CanvasRenderingContext2D;
+export function initRenderer(ctx: CanvasRenderingContext2D) { c = ctx; setContext(ctx); }
+
+// Kurzlebige Effekte (nicht im Spielstand)
+const scent: { x: number; y: number; vx: number; vy: number; t: number; l: number }[] = [];
+const flakes = Array.from({ length: 90 }, () => ({ x: Math.random(), y: Math.random(), v: 0.03 + Math.random() * 0.05 }));
+export const hover: { animal: Animal | null } = { animal: null };
+
+/** Witterungsfäden und Schnee bewegen (dt: Spielsekunden, rdt: echte Sekunden). */
+export function updateEffects(dt: number, rdt: number, now: number) {
+  const s = G.s, w = s.wind, wx = Math.cos(w.a), wy = Math.sin(w.a), v = 0.6 + 1.4 * w.s;
+  if (dt > 0 && Math.random() < dt * 9) {
+    const sc = 9 * (0.4 + 0.6 * w.s) * scentMul();
+    scent.push({ x: s.h.x + (Math.random() - 0.5) * 0.3, y: s.h.y + (Math.random() - 0.5) * 0.3, vx: wx * v + (Math.random() - 0.5) * 0.3, vy: wy * v + (Math.random() - 0.5) * 0.3, t: 0, l: sc / v });
+  }
+  for (const p of scent) { p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+  for (let i = scent.length - 1; i >= 0; i--) if (scent[i].t > scent[i].l) scent.splice(i, 1);
+  if (season() === 3) for (const f of flakes) { f.y += f.v * rdt; f.x += Math.sin(now / 900 + f.v * 50) * 0.0006; if (f.y > 1) { f.y = 0; f.x = Math.random(); } }
+}
+
+function diamond(a: number, b: number) {
+  c.beginPath(); c.moveTo(a, b); c.lineTo(a + TW / 2, b + TH / 2); c.lineTo(a, b + TH); c.lineTo(a - TW / 2, b + TH / 2); c.closePath();
+}
+
+function terrain(now: number) {
+  const sea = season(), P = PAL[sea];
+  for (let i = 0; i < W; i++) { const [a, b] = iso(i, H), [x, y] = iso(i + 1, H); c.fillStyle = '#4e3a28'; poly(a, b, x, y, x, y + 16, a, b + 16); }
+  for (let j = 0; j < H; j++) { const [a, b] = iso(W, j), [x, y] = iso(W, j + 1); c.fillStyle = '#634a33'; poly(a, b, x, y, x, y + 16, a, b + 16); }
+  const col = [P.g, P.m, P.f, P.w, P.s, P.fu, P.we, P.ac, P.w];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = ix(x, y), t = T[i], [a, b] = iso(x, y);
+    if (!onScreen(a, b + TH / 2, 64)) continue;
+    c.fillStyle = col[t]; diamond(a, b); c.fill();
+    const sh = shade[i]; c.fillStyle = sh > 0 ? `rgba(255,255,225,${sh})` : `rgba(0,25,0,${-sh})`; c.fill();
+    if ((t === WASSER || t === BRUECKE) && sea !== 3) {
+      c.strokeStyle = 'rgba(255,255,255,.28)'; c.lineWidth = 1;
+      const o = Math.sin(now / 800 + x * 1.3 + y) * 7; ln(a - 8 + o, b + 14, a + 2 + o, b + 14); ln(a + 4 - o, b + 20, a + 12 - o, b + 20);
+    } else if (t === FURT) { c.fillStyle = '#8f8a80'; for (let k = 0; k < 4; k++) el(a - 12 + k * 8, b + 12 + (k % 2) * 6, 3, 1.6); }
+    else if (t === ACKER && sea !== 3) {
+      c.strokeStyle = sea === 1 ? 'rgba(120,90,30,.35)' : 'rgba(60,40,20,.3)'; c.lineWidth = 1;
+      for (let k = 1; k < 4; k++) ln(a - TW / 2 + k * 8, b + TH / 2 - k * 4, a + k * 8, b + TH - k * 4);
+    } else if (t === WEG) { c.strokeStyle = 'rgba(80,60,30,.25)'; c.lineWidth = 1; ln(a - 10, b + 12, a + 10, b + 20); ln(a - 6, b + 10, a + 14, b + 18); }
+    if (t === BRUECKE) {
+      c.fillStyle = '#8a6440'; c.beginPath(); c.moveTo(a - TW / 2 + 8, b + TH / 2 - 4); c.lineTo(a + 8, b + 4); c.lineTo(a + TW / 2 - 8, b + TH / 2 + 4); c.lineTo(a - 8, b + TH - 4); c.closePath(); c.fill();
+      c.strokeStyle = '#6b4a2b'; c.lineWidth = 1;
+      for (let k = 1; k < 5; k++) ln(a - TW / 2 + 8 + k * 8, b + TH / 2 - 4 + k * 4 - 8, a - TW / 2 + 16 + k * 8, b + TH / 2 - 4 + k * 4);
+    }
+  }
+}
+
+function light() {
+  const m = G.s.tm, st = dayStart(), en = dayEnd();
+  let rgb = '', al = 0;
+  if (m < st + 70) { rgb = '255,150,80'; al = 0.2 * (1 - (m - st) / 70); }
+  else if (m > en - 150) { const t = (m - (en - 150)) / 150; if (t < 0.55) { rgb = '255,130,60'; al = 0.2 * t / 0.55; } else { rgb = '35,40,95'; al = 0.18 + 0.25 * (t - 0.55) / 0.45; } }
+  if (rgb) { c.fillStyle = `rgba(${rgb},${al})`; c.fillRect(0, 0, view.w, view.h); }
+}
+
+export function render(now: number) {
+  const s = G.s, sea = season(), P = PAL[sea], { dpr, zoom } = view, h = s.h;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#1b2a33'; c.fillRect(0, 0, view.w, view.h);
+  c.setTransform(dpr * zoom, 0, 0, dpr * zoom, dpr * (view.w / 2 - cam.x * zoom), dpr * (view.h / 2 - cam.y * zoom));
+  terrain(now);
+  const bl = bloodLife();
+  for (const b0 of s.blood) { const [a, b] = iso(b0.x, b0.y); c.fillStyle = `rgba(150,15,10,${0.85 * (1 - b0.age / bl)})`; el(a, b, 2.6, 1.3); el(a + 3, b + 1, 1.4, 0.8); }
+  if (hover.animal || h.hunt) {
+    const [a, b] = iso(h.x, h.y), r = range() * Math.SQRT2;
+    c.strokeStyle = 'rgba(255,245,210,.75)'; c.lineWidth = 1.5; c.setLineDash([6, 5]);
+    c.beginPath(); c.ellipse(a, b, r * TW / 2, r * TH / 2, 0, 0, 7); c.stroke(); c.setLineDash([]);
+  }
+  if (h.path.length) { const [x, y] = h.path[h.path.length - 1], [a, b] = iso(x, y); c.strokeStyle = 'rgba(255,245,210,.8)'; c.lineWidth = 2; ln(a - 5, b - 2.5, a + 5, b + 2.5); ln(a - 5, b + 2.5, a + 5, b - 2.5); }
+  for (const p of scent) { const [a, b] = iso(p.x, p.y); c.fillStyle = `rgba(255,250,225,${(has('wind') ? 0.55 : 0.32) * (1 - p.t / p.l)})`; el(a, b - 10, 2.2, 1.4); }
+
+  // Objekte nach Tiefe (x+y) sortieren, damit Vorderes Hinteres verdeckt
+  const objs: [number, () => void][] = [];
+  for (const t of trees) { if (t.gone) continue; const [a, b] = iso(t.x, t.y); if (onScreen(a, b)) objs.push([t.x + t.y, () => drawTree(t, P, sea)]); }
+  if (s.ep >= 2) {
+    objs.push([CAMP.x + CAMP.y, () => drawYard(now)]);
+    objs.push([30.6, () => drawHofHouses(now)]);
+    for (const hs of houses) objs.push([hs.x + hs.w + hs.y + hs.d, () => drawVillageHouse(hs)]);
+  } else objs.push([CAMP.x + CAMP.y, () => drawCamp(now)]);
+  for (const t of s.traps) objs.push([t.x + t.y, () => drawTrap(t, now)]);
+  for (const o of s.carc) objs.push([o.x + o.y, () => drawCarcass(o, now)]);
+  for (const a of s.an) objs.push([a.x + a.y + (a.fly ? 6 : 0), () => drawAnimal(a, now, hover.animal === a)]);
+  objs.push([h.x + h.y, () => drawHunter(now)]);
+  if (s.dog) objs.push([s.dog.x + s.dog.y, () => drawDog(now)]);
+  objs.sort((p, q) => p[0] - q[0]);
+  for (const [, draw] of objs) draw();
+
+  const sh = G.shot;
+  if (sh) {
+    const t = sh.t, [a, b] = iso(sh.x0 + (sh.x1 - sh.x0) * t, sh.y0 + (sh.y1 - sh.y0) * t), [x1, y1] = iso(sh.x1, sh.y1), [x0, y0] = iso(sh.x0, sh.y0);
+    const lift = Math.sin(Math.PI * t) * (sh.arrow ? 12 : 26) + 16, ang = Math.atan2(y1 - y0, x1 - x0), L = sh.arrow ? 8 : 12;
+    c.strokeStyle = sh.arrow ? '#3a2616' : '#6b4b2b'; c.lineWidth = sh.arrow ? 1.2 : 1.8;
+    ln(a - Math.cos(ang) * L, b - lift - Math.sin(ang) * L, a + Math.cos(ang) * L, b - lift + Math.sin(ang) * L);
+  }
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  light();
+  if (sea === 3) { c.fillStyle = 'rgba(255,255,255,.8)'; for (const f of flakes) el(f.x * view.w, f.y * view.h, 1.6, 1.6); }
+}

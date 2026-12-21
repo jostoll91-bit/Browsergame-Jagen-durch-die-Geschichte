@@ -1,0 +1,16 @@
+{
+  "1": {
+    "n": "Steinzeit", "cur": "Muscheln", "weapon": "Speer",
+    "range": 3.5, "reload": 1.4, "hit": 0, "kill": 0.5,
+    "traps": 2, "trapN": "Schlinge", "cap": 4, "smoke": 1, "smokeH": 16, "cut": 1, "arrows": false,
+    "fauna": { "hirsch": 5, "schwein": 5, "biber": 3, "gans": 7 },
+    "next": { "n": "Bogenzeit", "cost": 150, "ms": "epoche" }
+  },
+  "2": {
+    "n": "Mittelalter", "cur": "Pfennige", "weapon": "Bogen",
+    "range": 5, "reload": 1.1, "hit": 0.03, "kill": 0.5,
+    "traps": 3, "trapN": "Falle", "cap": 10, "smoke": 2, "smokeH": 12, "cut": 0.6, "arrows": true,
+    "fauna": { "hirsch": 4, "reh": 5, "schwein": 4, "biber": 2, "fuchs": 2, "marder": 2, "gans": 6, "taube": 8, "wolf": 3, "baer": 1 },
+    "next": { "n": "Schwarzpulverzeit", "cost": 400, "ms": "epoche2" }
+  }
+}

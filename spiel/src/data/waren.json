@@ -1,0 +1,12 @@
+{
+  "fleisch":   { "n": "Frisches Fleisch",           "p": [2, 3] },
+  "rauch":     { "n": "Räucherfleisch",             "p": [5, 7] },
+  "fell":      { "n": "Fell (Hirsch, Reh, Schwein)", "p": [5, 6] },
+  "leder":     { "n": "Leder",                      "p": [0, 16], "ep": 2 },
+  "pelz":      { "n": "Pelz (Biber, Fuchs)",        "p": [9, 10] },
+  "edel":      { "n": "Marderfell",                 "p": [0, 18], "ep": 2 },
+  "wolfsfell": { "n": "Wolfsfell",                  "p": [0, 14], "ep": 2 },
+  "baerfell":  { "n": "Bärenfell",                  "p": [0, 35], "ep": 2 },
+  "geweih":    { "n": "Geweih & Gehörn",            "p": [7, 8] },
+  "federn":    { "n": "Federn",                     "p": [1, 1] }
+}
