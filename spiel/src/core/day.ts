@@ -157,14 +157,12 @@ export function toEpoch(ep: number) {
   if (c) log(c, 'g');
 }
 
-/** Startkapital im Testmodus je Epoche. */
-const TEST_START: Record<number, [number, number]> = { 2: [60, 20], 3: [150, 30], 4: [300, 40], 5: [500, 50] };
 
 /** Neues Spiel; im Testmodus direkt in einer späteren Epoche mit Startkapital (ohne Bestzeiten). */
 export function newGame(testEpoch = 0, tutorial = false, name = 'Jäger') {
   G.s = newState(); G.s.help = 0; G.s.tut = tutorial && testEpoch < 2 ? 0 : -1; G.s.name = name;
   buildMap(1); newWind();
-  if (testEpoch >= 2) { G.s.test = 1; [G.s.mu, G.s.wi] = TEST_START[testEpoch]; toEpoch(testEpoch); }
+  if (testEpoch >= 2) { G.s.test = 1; [G.s.mu, G.s.wi] = EP[testEpoch].testStart || [0, 0]; toEpoch(testEpoch); }
   else { spawnDay(); if (G.store) saveState(G.store, G.s); emit({ type: 'center' }); log('Ein neuer Jäger zieht ins Lager.'); }
 }
 

@@ -11,7 +11,7 @@ Das Projekt ist fertig, wenn alle Punkte erfüllt sind. Eine Veröffentlichung g
 | Nr. | Kriterium | Woran wir es messen |
 |---|---|---|
 | Z1 | Ein komplettes Spiel von der Steinzeit bis „Heute“ ist ohne Testmodus spielbar. | Ein vollständiger Durchlauf von dir, ohne Abbruch durch Fehler oder Sackgassen. |
-| Z2 | Ein Durchlauf bis zur letzten Epoche dauert 60–90 Spieltage, jede Epoche 10–20 Spieltage. | Simulation (Bot-Jäger, viele Durchläufe) und dein eigener Durchlauf liegen in diesem Bereich. |
+| Z2 | Ein Durchlauf bis zum Meisterjäger dauert 60–90 Spieltage, jede Epoche 10–20 Spieltage. | Simulation (Bot-Jäger, viele Durchläufe, siehe [balancing.md](balancing.md)) und dein eigener Durchlauf liegen in diesem Bereich. |
 | Z3 | Keine Technologie ist nutzlos. | In der Simulation oder beim Testen wird jede Technologie mindestens einmal sinnvoll gekauft. |
 | Z4 | Neue Spieler kommen ohne Hilfe zum ersten Erfolg. | Geführter erster Tag; eine Person, die das Spiel nicht kennt, erlegt und verkauft am ersten Tag ein Stück Wild. |
 | Z5 | Spielbar mit Maus und auf Tablet/Handy. | Alle Aktionen gehen per Touch; nichts überlappt bei 390 px Breite. |
@@ -21,7 +21,7 @@ Das Projekt ist fertig, wenn alle Punkte erfüllt sind. Eine Veröffentlichung g
 | Z9 | Stabil. | Alle Tests grün; keine offenen Fehler-Issues der Stufe „hoch“; läuft in aktuellem Chrome, Firefox und Safari. |
 | Z10 | Rechtlich sauber. | Jedes Fremdelement steht mit Lizenz in [lizenzen.md](lizenzen.md); keine Inhalte, die eine Veröffentlichung verhindern würden. |
 
-Die Zahlen in Z2 sind ein Vorschlag und werden nach der ersten Simulation festgezurrt.
+Z2 ist nach der ersten Simulation bestätigt: guter Spieler etwa 58, schwächerer etwa 72 Spieltage bis zum Meisterjäger (Details in [balancing.md](balancing.md)).
 
 ## Fahrplan
 
@@ -30,7 +30,7 @@ Die Zahlen in Z2 sind ein Vorschlag und werden nach der ersten Simulation festge
 | 0–2 | Konzept, Prototyp, neues Projekt `spiel/` mit Tests und automatischer Veröffentlichung | – | erledigt |
 | 2b | Aufträge mit Geldbonus, Ansitzleiter/Hochsitz, Lockrufe | – | erledigt |
 | 5–6 | Epochen 3–5: Frühe Neuzeit, 19. Jahrhundert, Heute, Meisterjäger | Z1 | erledigt, wird getestet |
-| **A** | **Simulation und Balancing:** Bot-Jäger spielt im Schnelldurchlauf, misst Spieltage je Epoche, Einnahmequellen und Forschungskäufe; danach Werte in den JSON-Dateien anpassen; deine Test-Issues einarbeiten | Z1, Z2, Z3 | als Nächstes |
+| **A** | **Simulation und Balancing:** Bot-Jäger (`npm run sim`) misst Spieltage je Epoche, Einnahmequellen und Forschungskäufe. Erste Runde: Kosten für Epochensprung und Forschung erhöht, Meisterjäger um Abschussplan und Revierpacht erweitert (siehe [balancing.md](balancing.md)). Weiter: echte Spieldauern von Testern einarbeiten | Z1, Z2, Z3 | erste Runde umgesetzt, wird getestet |
 | **B** | **Bedienung und Einstieg:** geführter erster Tag (8 Schritte, Übungs-Wildschwein, Zielmarkierung), Handy/Tablet (Tippen, Zoomen mit zwei Fingern, Menü als ausklappbares Blatt, Knopfleiste zum Wischen), Übersichtskarte (M), 3 Spielplätze, Sicherungsdatei mit Spielstand und Bestzeiten | Z4, Z5, Z8 | umgesetzt, wird getestet |
 | **C** | **Lokale Bestenliste:** Name beim Spielstart, jeder Durchlauf wird gespeichert, zwei Ranglisten (Tage bis „Heute“, Tage bis Meisterjäger), Testmodus zählt nicht, wandert mit der Sicherungsdatei | Z8 | umgesetzt, wird getestet |
 | **D** | **Sound:** komplett im Browser erzeugt (keine Audiodateien). Wind nach Spielwind, Vögel je Jahreszeit, Grillen/Waldkauz nachts, Dorfglocke ab Mittelalter, Zug und Verkehr ab 19. Jahrhundert; Speer, Bogen, Vorderlader, Büchse, Schalldämpfer; Warnlaute von Reh/Hirsch, Sau, Gänsen, Federwild, Fuchs, Wolfsheulen, Bärenknurren, Hund, Lockrufe, Falle, Münzen, Meilenstein; Ton an/aus (`O`) und Lautstärke | Z6 | Grundfassung umgesetzt, wird getestet (Klang später verfeinern) |

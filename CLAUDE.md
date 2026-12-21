@@ -32,7 +32,9 @@ Browserspiel „Jagen durch die Geschichte“: isometrisches Jagd- und Wirtschaf
   - `src/core/tutorial.ts` + `src/ui/tutorial.ts`: geführter erster Tag (Logik bzw. Texte/Schritte). `state.tut` = aktueller Schritt, -1 = aus.
   - `src/core/runs.ts`: lokale Bestenliste (Durchläufe mit Name, Tage bis „Heute“/Meisterjäger), Schlüssel `jagen_bestenliste`.
   - `src/ui/sound.ts`: alle Geräusche per Web Audio erzeugt. Die Spiellogik meldet Geräusche nur mit `sfx(id)` (Ereignis `sfx`), nie direkt.
-  - Spielstand-Version `SAVE_V` in `core/data.ts` (aktuell 6); `core/state.ts` migriert ältere Stände (auch die des Prototyps), verwaltet 3 Speicherplätze und die Sicherungsdatei (Export/Import).
+  - `src/core/meister.ts`: Ziel der letzten Epoche (Trophäen, Abschussplan, Revierpacht; Werte in `epochen.json` unter `meister`).
+  - `sim/`: Bot-Jäger für das Balancing (`npm run sim`), Ergebnisse und Vorgehen in `docs/balancing.md`. Nach Änderungen an Balancing-Werten nachmessen.
+  - Spielstand-Version `SAVE_V` in `core/data.ts` (aktuell 7); `core/state.ts` migriert ältere Stände (auch die des Prototyps), verwaltet 3 Speicherplätze und die Sicherungsdatei (Export/Import).
   - Mit `#debug` in der Adresse ist der Zustand als `window.__G` erreichbar – nur für automatische Browser-Tests.
   - Technik-Effekte wirken nur in ihrer Epoche; was in späteren Epochen selbstverständlich ist, steht in `epochen.json` unter `base` bzw. in den Grundwerten.
 - `prototyp/index.html`: eingefrorener Prototyp, nur noch zum Vergleich. Nicht mehr ändern.

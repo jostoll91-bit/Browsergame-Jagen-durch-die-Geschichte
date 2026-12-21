@@ -24,4 +24,4 @@ export const TROPHIES: SpeciesId[] = ['hirsch', 'dam', 'reh', 'mufflon'];
 export const SEASONS = ['Frühling', 'Sommer', 'Herbst', 'Winter'];
 export const SEASON_LEN = 7;          // Spieltage pro Jahreszeit
 export const MINUTES_PER_SEC = 5;     // Spielminuten pro Echtzeit-Sekunde bei Tempo 1
-export const SAVE_V = 6;              // Version des Spielstands
+export const SAVE_V = 7;              // Version des Spielstands

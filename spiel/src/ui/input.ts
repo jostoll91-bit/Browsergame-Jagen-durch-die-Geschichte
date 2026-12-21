@@ -18,6 +18,7 @@ import { SLOTS, activeSlot, deleteSlot, exportData, importData, loadSlot, saveSt
 import { log } from '../core/game';
 import { minimapToCam } from '../render/minimap';
 import { cleanName, recordRun } from '../core/runs';
+import { pachten } from '../core/meister';
 import { playSfx, setSound, sound, unlockAudio } from './sound';
 import { openPanel, panelState, renderPanel, updateHud, type Tab } from './panel';
 
@@ -95,6 +96,7 @@ export function action(k: string, v?: string, w?: string) {
     case 'tab': panelState.tab = v as Tab; break;
     case 'tr': s.tr = v as TransportId; break;
     case 'deliver': deliver(+v!); break;
+    case 'pacht': pachten(); break;
     case 'call': if (!ui.paused) call(v!); break;
     case 'lure': { const c = bestCall(); if (c && !ui.paused) call(c); break; }
     case 'stand': if (!ui.paused) buildStand(); break;

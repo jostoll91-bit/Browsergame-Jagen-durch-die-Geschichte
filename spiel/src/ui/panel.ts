@@ -9,6 +9,7 @@ import { canJump } from '../core/day';
 import { callReady, callsNow, contractBonus, contractValue, have } from '../core/revier';
 import { SLOTS, activeSlot, slotInfo } from '../core/state';
 import { loadRuns, ranking, type Run } from '../core/runs';
+import { meisterZiel } from '../core/meister';
 import { sound } from './sound';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -131,7 +132,15 @@ function forschung() {
       <br><span class="${s.mu >= nx.cost ? 'ok' : ''}">${s.mu >= nx.cost ? '✓' : '○'} ${nx.cost} ${curN()}</span></p>
       <button class="btn" data-a="epoch" ${canJump() ? '' : 'disabled'}>Weiter: ${nx.n}</button></div>`;
   } else {
-    h += `<div class="ep"><h3>Ziel: Meisterjäger</h3><p>Erlege in dieser Epoche je eine Trophäe:<br>${TROPHIES.map(k => `<span class="${s.trophies[k] ? 'ok' : ''}">${s.trophies[k] ? '✓' : '○'} ${SP[k].trophy}</span>`).join('<br>')}</p></div>`;
+    const z = meisterZiel(), mark = (ok: boolean, t: string) => `<span class="${ok ? 'ok' : ''}">${ok ? '✓' : '○'} ${t}</span>`;
+    h += `<div class="ep"><h3>Ziel: Meisterjäger</h3>
+      <p><b>Trophäen</b> – je ein Stück in dieser Epoche:<br>${TROPHIES.map(k => mark(!!s.trophies[k], SP[k].trophy!)).join('<br>')}</p>`;
+    if (z) {
+      h += `<p><b>Abschussplan</b>:<br>${z.plan.map((p, i) => mark((s.plan[i] || 0) >= p.anzahl, `${p.n}: ${Math.min(s.plan[i] || 0, p.anzahl)}/${p.anzahl}`)).join('<br>')}</p>
+        <p><b>Eigenes Revier</b>:<br>${mark(!!s.pacht, s.pacht ? 'gepachtet' : `Pacht ${z.pacht} ${curN()}`)}</p>
+        ${s.pacht ? '' : `<button class="btn" data-a="pacht" ${s.mu >= z.pacht ? '' : 'disabled'}>Revier pachten</button>`}`;
+    }
+    h += '</div>';
   }
   return h;
 }

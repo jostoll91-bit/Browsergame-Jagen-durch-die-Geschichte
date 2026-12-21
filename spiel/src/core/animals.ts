@@ -1,9 +1,10 @@
 // Tiere: Erscheinen, Wahrnehmung (Wind, Sicht), Flucht, Rudel, Raubtiere.
 import { SP, TRANSPORT, TROPHIES } from './data';
-import { E, G, R, abs, curN, dist, emit, has, sfx, isProtected, log, onStand, scentMul, season, standKind, sunset, transport } from './game';
+import { E, G, R, abs, curN, dist, has, sfx, isProtected, log, onStand, scentMul, season, standKind, sunset, transport } from './game';
 import { CAMP, H, W, WASSER, cover, ix, land, nearHof, okFor, passFor, tile } from './map';
 import { milestone } from './progress';
 import { endDay } from './day';
+import { pruefeMeister, zaehleAbschuss } from './meister';
 import type { Animal, SpeciesId } from './types';
 
 /** Füllt den Wildbestand für den Tag auf (je Epoche und Jahreszeit). */
@@ -98,12 +99,13 @@ export function die(a: Animal, trail: boolean) {
   }
   if (!trail && onStand()) milestone('ansitz');
   if (a.lured) milestone('locken');
+  zaehleAbschuss(a.sp);
   if (s.ep === 5) {
     if (s.tm > sunset()) milestone('nacht');
     if (a.m && TROPHIES.includes(a.sp)) {
       s.trophies[a.sp] = 1;
-      if (TROPHIES.every(k => s.trophies[k]) && !s.ms.meister) { milestone('meister'); emit({ type: 'master', day: s.day }); }
     }
+    pruefeMeister();
   }
 }
 

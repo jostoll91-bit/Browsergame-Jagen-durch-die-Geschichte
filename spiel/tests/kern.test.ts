@@ -5,7 +5,7 @@ import { spawnDay } from '../src/core/animals';
 import { advance, endDay, epochJump, newGame } from '../src/core/day';
 import { research, sell } from '../src/core/progress';
 import { migrate, loadState, PROTO_SAVE_KEY, SAVE_KEY } from '../src/core/state';
-import { SAVE_V } from '../src/core/data';
+import { EP, SAVE_V, TECH } from '../src/core/data';
 import { MemoryStore, setup } from './helpers';
 
 describe('Heimatkarte', () => {
@@ -74,7 +74,7 @@ describe('Regeln aus den Spieldaten', () => {
     expect(G.s.tech.armbrust).toBeUndefined();
     research('langbogen');
     expect(G.s.tech.langbogen).toBe(1);
-    expect(G.s.mu).toBe(440);
+    expect(G.s.mu).toBe(500 - TECH[2].find(t => t.id === 'langbogen')!.m);
     research('hund');
     expect(G.s.dog).not.toBeNull();
   });
@@ -116,7 +116,7 @@ describe('Tage und Epochen', () => {
     expect((G.store as MemoryStore).data.has('jagen_platz_1')).toBe(true);
   });
   it('Epochensprung verwandelt die Karte und gibt Pfeile', () => {
-    setup({ ep: 1, mu: 200 });
+    setup({ ep: 1, mu: EP[1].next!.cost + 50 });
     Object.assign(G.s.tech, { spitze: 1, schleuder: 1, spuren: 1 });
     epochJump();
     expect(G.s.ep).toBe(2);

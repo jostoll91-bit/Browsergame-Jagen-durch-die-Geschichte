@@ -7,9 +7,10 @@
     "ammo": null, "stand": null, "stands": 0, "contracts": 1, "giver": "Die Ältesten der Sippe",
     "base": [], "protected": [], "wolvesBold": false,
     "fauna": { "hirsch": 5, "schwein": 5, "biber": 3, "gans": 7 },
-    "next": { "n": "Bogenzeit", "cost": 150, "ms": "epoche" }
+    "next": { "n": "Bogenzeit", "cost": 300, "ms": "epoche" }
   },
   "2": {
+    "testStart": [120, 20],
     "n": "Mittelalter", "cur": "Pfennige", "weapon": "Bogen",
     "range": 5, "reload": 1.1, "hit": 0.03, "kill": 0.5, "loud": 0,
     "traps": 3, "trapN": "Falle", "tr": "schlitten", "smoke": 2, "smokeH": 12, "cut": 0.6, "spoil": 1,
@@ -17,7 +18,7 @@
     "stand": null, "stands": 0, "contracts": 2, "giver": "Der Grundherr",
     "base": [], "protected": [], "wolvesBold": true,
     "fauna": { "hirsch": 4, "reh": 5, "schwein": 4, "biber": 2, "fuchs": 2, "marder": 2, "gans": 6, "taube": 8, "wolf": 3, "baer": 1 },
-    "next": { "n": "Frühe Neuzeit", "cost": 400, "ms": "epoche2" },
+    "next": { "n": "Frühe Neuzeit", "cost": 800, "ms": "epoche2" },
     "intro": {
       "title": "Das Mittelalter beginnt",
       "text": "Aus deinem Lager ist ein Hof geworden. Ein Weg führt ins Dorf, eine Brücke über den Fluss, um den Hof liegen Felder.",
@@ -31,6 +32,7 @@
     }
   },
   "3": {
+    "testStart": [300, 30],
     "n": "Frühe Neuzeit", "cur": "Taler", "weapon": "Radschlossbüchse",
     "range": 6.5, "reload": 4, "hit": 0.05, "kill": 0.65, "loud": 10,
     "traps": 5, "trapN": "Falle", "tr": "pferd", "smoke": 3, "smokeH": 9, "cut": 0.5, "spoil": 1,
@@ -38,7 +40,7 @@
     "stand": "leiter", "stands": 2, "contracts": 2, "giver": "Der fürstliche Hof",
     "base": ["hund", "kastenfalle", "gerberei", "lockrufe", "ansitzleiter"], "protected": [], "wolvesBold": true,
     "fauna": { "hirsch": 4, "dam": 4, "reh": 5, "schwein": 4, "biber": 1, "fuchs": 2, "marder": 2, "hase": 6, "fasan": 5, "gans": 5, "taube": 6, "wolf": 3 },
-    "next": { "n": "19. Jahrhundert", "cost": 700, "ms": "epoche3" },
+    "next": { "n": "19. Jahrhundert", "cost": 1400, "ms": "epoche3" },
     "intro": {
       "title": "Die Frühe Neuzeit beginnt",
       "text": "Der Hof ist zum Forsthaus geworden, das Dorf wächst, ein Weg führt nach Norden. Der Wald ist lichter geworden.",
@@ -52,6 +54,7 @@
     }
   },
   "4": {
+    "testStart": [600, 40],
     "n": "19. Jahrhundert", "cur": "Mark", "weapon": "Perkussionsbüchse",
     "range": 8, "reload": 2, "hit": 0.08, "kill": 0.7, "loud": 8,
     "traps": 5, "trapN": "Falle", "tr": "pferdekarren", "smoke": 3, "smokeH": 8, "cut": 0.45, "spoil": 2.5,
@@ -59,7 +62,7 @@
     "stand": "leiter", "stands": 3, "contracts": 2, "giver": "Der Gutsherr",
     "base": ["hund", "schweisshund", "kastenfalle", "gerberei", "lockrufe", "ansitzleiter", "vogelflinte"], "protected": [], "wolvesBold": false,
     "fauna": { "hirsch": 3, "dam": 4, "reh": 6, "schwein": 5, "fuchs": 3, "marder": 2, "hase": 8, "fasan": 6, "gans": 4, "taube": 8, "mufflon": 3 },
-    "next": { "n": "Heute", "cost": 1400, "ms": "epoche4" },
+    "next": { "n": "Heute", "cost": 2100, "ms": "epoche4" },
     "intro": {
       "title": "Das 19. Jahrhundert beginnt",
       "text": "Eine Eisenbahn quert das Revier, aus dem Dorf ist ein kleiner Ort geworden. Im Nordwesten steht jetzt ein Fichtenforst.",
@@ -73,6 +76,14 @@
     }
   },
   "5": {
+    "meister": {
+      "plan": [
+        { "n": "Wildschweine", "sp": ["schwein"], "anzahl": 10 },
+        { "n": "Raubwild und Neozoen", "sp": ["fuchs", "waschbaer", "marderhund", "nilgans"], "anzahl": 6 }
+      ],
+      "pacht": 2000
+    },
+    "testStart": [900, 50],
     "n": "Heute", "cur": "Euro", "weapon": "Repetierbüchse",
     "range": 9, "reload": 1.2, "hit": 0.1, "kill": 0.75, "loud": 7,
     "traps": 5, "trapN": "Falle", "tr": "gelaende", "smoke": 3, "smokeH": 6, "cut": 0.35, "spoil": 3,
@@ -89,7 +100,7 @@
         "<b>Wolf und Biber sind zurück – und streng geschützt.</b> Wer einen erlegt, zahlt eine hohe Strafe.",
         "<b>Neu:</b> Waschbär, Marderhund und Nilgans – eingewandert, ihre Bejagung ist erwünscht. Wildschweine gibt es reichlich.",
         "<b>Aufträge vom Landgasthaus</b> für Wildbret und mehr.",
-        "<b>Ziel:</b> Werde Meisterjäger – erlege in dieser Epoche Rothirsch, Damhirsch, Rehbock und Muffelwidder."
+        "<b>Ziel:</b> Werde Meisterjäger – erlege Rothirsch, Damhirsch, Rehbock und Muffelwidder, erfülle den Abschussplan und pachte dein eigenes Revier."
       ]
     }
   }

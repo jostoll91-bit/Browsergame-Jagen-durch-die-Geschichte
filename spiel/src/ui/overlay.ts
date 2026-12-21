@@ -29,7 +29,7 @@ export function showHelp() {
   ${callsNow().length ? '<li><b>Lockrufe (L):</b> in der richtigen Jahreszeit kommt Wild zu dir. Still halten!</li>' : ''}
   ${ep >= 2 ? '<li><b>Reiter „Revier“:</b> Aufträge mit Bonus, Lockrufe und Ansitze.</li>' : ''}
   ${E().wolvesBold ? '<li class="warn">Wölfe (rot markiert) sind abends und im Winter gefährlich' + (ep === 2 ? ', Bären immer aus der Nähe' : '') + '. Am Hof bist du sicher.</li>' : ''}
-  <li><b>Ziel:</b> ${E().next ? `die Schlüsseltechnologien und genug ${curN()} für den Epochensprung – in möglichst wenigen Spieltagen.` : 'Meisterjäger werden – vier Trophäen in der heutigen Zeit.'}</li></ul>
+  <li><b>Ziel:</b> ${E().next ? `die Schlüsseltechnologien und genug ${curN()} für den Epochensprung – in möglichst wenigen Spieltagen.` : 'Meisterjäger werden – vier Trophäen, der Abschussplan und ein eigenes Revier (siehe Forschung).'}</li></ul>
   <button class="btn" data-a="close">Los geht's</button>`);
   s.help = 0;
 }
@@ -51,7 +51,7 @@ export function showEvent(e: GameEvent) {
       <button class="btn" data-a="close">Auf zur Jagd</button>`);
   } else if (e.type === 'master') {
     showOverlay(`<h2>Meisterjäger!</h2><p class="big">Tag ${e.day}</p>
-      <p>Rothirsch, Damhirsch, Rehbock und Muffelwidder – du hast alle vier Trophäen der heutigen Zeit erlegt. Von der Steinzeit bis heute: Waidmannsheil!</p>
+      <p>Alle vier Trophäen, der Abschussplan erfüllt und ein eigenes Revier – von der Steinzeit bis heute: Waidmannsheil!</p>
       ${G.s.test ? '<p>Testmodus: keine Bestzeit gespeichert.</p>' : ''}
       <button class="btn" data-a="close">Weiterjagen</button> <button class="btn" data-a="new">Neues Spiel</button>`);
   }

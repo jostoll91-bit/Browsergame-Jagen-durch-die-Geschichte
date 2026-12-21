@@ -10,5 +10,5 @@
   "wolfsfell": { "n": "Wolfsfell",                        "p": [0, 14, 16, 0, 0], "ep": 2 },
   "baerfell":  { "n": "Bärenfell",                        "p": [0, 35, 0, 0, 0], "ep": 2 },
   "geweih":    { "n": "Geweih & Gehörn",                  "p": [7, 8, 12, 16, 25] },
-  "federn":    { "n": "Federn",                           "p": [1, 1, 1, 1, 1] }
+  "federn":    { "n": "Federn",                           "p": [1, 1, 2, 2, 1] }
 }

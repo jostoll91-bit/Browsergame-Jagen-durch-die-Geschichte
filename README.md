@@ -37,6 +37,7 @@ npm install
 npm run dev     # Spiel lokal mit automatischem Neuladen
 npm test        # Tests der Spiellogik
 npm run build   # Typprüfung und fertige Seite in spiel/dist
+npm run sim     # Bot-Jäger: misst Spieldauer und Einnahmen (siehe docs/balancing.md)
 ``` Es wird kein Build und kein Server benötigt.
 
 Auf dem Handy: Tippen statt Klicken, mit einem Finger ziehen verschiebt die Karte, zwei Finger zoomen; „Menü“ öffnet Lager, Revier, Forschung und Ziele.
@@ -48,6 +49,7 @@ Stil-Musterseite mit allen Grafiken: `spiel/muster.html` (online unter …/spiel
 ## Dokumentation
 
 - [Konzept](docs/konzept.md) – Vision, Spielmechaniken, Epochen, Fauna, Transport, Entscheidungen
+- [Balancing](docs/balancing.md) – Simulation mit dem Bot-Jäger, Spieldauer je Epoche, Änderungen
 - [Stil-Leitfaden](docs/stil.md) – Grafikstil: Farben, Licht, Umriss, Größen, Materialien je Epoche
 - [Projektplan](docs/projektplan.md) – Phasen und nächste Schritte
 - [CLAUDE.md](CLAUDE.md) – Arbeitsanweisungen für Claude Code

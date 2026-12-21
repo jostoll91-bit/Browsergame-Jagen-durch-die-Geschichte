@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "sim": "vite-node sim/lauf.ts"
   },
   "devDependencies": {
     "typescript": "^5.9.3",

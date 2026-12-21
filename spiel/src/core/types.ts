@@ -21,6 +21,8 @@ export interface Transport {
 }
 export interface Call { id: string; n: string; d: string; sp: SpeciesId[]; seasons: number[]; ep: number }
 export interface Epoch {
+  testStart?: [number, number]; // Startkapital und Wissen im Testmodus
+  meister?: { plan: { n: string; sp: SpeciesId[]; anzahl: number }[]; pacht: number }; // Ziel der letzten Epoche
   n: string; cur: string; weapon: string; range: number; reload: number; hit: number; kill: number; loud: number;
   traps: number; trapN: string; tr: TransportId; smoke: number; smokeH: number; cut: number; spoil: number;
   ammo: { n: string; start: number; pack: number; cost: number; craft?: boolean; recover?: boolean } | null;
@@ -79,6 +81,7 @@ export interface GameState {
   help: number; done: number; warn: number; test: number;
   tut: number; // Schritt des geführten ersten Tages, -1 = fertig oder übersprungen
   runId: string; name: string; // Durchlauf für die Bestenliste
+  plan: number[]; pacht: number; // Meisterjäger: Abschussplan (Zähler je Posten) und Revierpacht
   warnW?: number; dusk?: number; injury?: string;
 }
 

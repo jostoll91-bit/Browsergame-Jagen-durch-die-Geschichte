@@ -90,7 +90,7 @@ Ansitze erhöhen die Reichweite zusätzlich (Leiter +0,5, Hochsitz +1,5).
 - **Neue Tiere:** Reh (Bock mit Gehörn), Fuchs, Baummarder (meist über Kastenfallen), Ringeltaube (Schwärme auf Feldern).
 - **Gerberei:** Gerbgrube am Hof, bis zu 3 Felle → Leder in 2 Tagen (6 → 16 Pfennige).
 - **Transport:** Schlitten bleibt Grundausstattung (10). Handkarren 14 (schnell auf Wegen, langsam im Wald), Packpferd 20 (überall schneller, 3 Pfennige Futter pro Tag, Wild bemerkt dich leichter).
-- **Schlüsseltechnologien:** Langbogen, Jagdhund, Gerberei + 400 Pfennige → Schwarzpulverzeit (im Prototyp das Ende).
+- **Schlüsseltechnologien:** Langbogen, Jagdhund, Gerberei + 800 Pfennige → Schwarzpulverzeit (im Prototyp das Ende).
 - **Testmodus:** Neues Spiel direkt im Mittelalter (ohne Bestzeiten), damit man die Epoche ohne Steinzeit testen kann.
 
 ### Aufträge, Ansitz, Lockrufe, Kirrung (umgesetzt in `spiel/`)
@@ -109,7 +109,7 @@ Ansitze erhöhen die Reichweite zusätzlich (Leiter +0,5, Hochsitz +1,5).
 - **Geschützte Arten (Heute):** Wolf und Biber. Wer einen erlegt, zahlt 250 Euro Strafe, das Tier wird eingezogen. Wölfe sind heute scheu und greifen nicht an.
 - **Neozoen (Heute):** Waschbär, Marderhund, Nilgans – Bejagung erwünscht, Waschbär und Marderhund gehen auch in Kastenfallen.
 - **Nachtjagd (Heute):** Mit Wärmebildkamera 2 Stunden länger jagen, Tiere leuchten in der Dunkelheit.
-- **Spielziel der letzten Epoche:** Meisterjäger – in der heutigen Zeit je einen Rothirsch, Damhirsch, Rehbock und Muffelwidder erlegen. Danach geht das Spiel offen weiter.
+- **Spielziel der letzten Epoche:** Meisterjäger – in der heutigen Zeit je einen Rothirsch, Damhirsch, Rehbock und Muffelwidder erlegen, den Abschussplan erfüllen (10 Wildschweine, 6 Raubwild/Neozoen: Fuchs, Waschbär, Marderhund, Nilgans) und ein eigenes Revier pachten (2000 Euro). Danach geht das Spiel offen weiter.
 - **Testmodus:** Neues Spiel direkt in jeder Epoche ab Mittelalter.
 
 ### Transportmittel
@@ -196,7 +196,8 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 | Technik | Vite + TypeScript ohne Engine; Logik getrennt von der Darstellung; kein Umstieg auf Phaser geplant |
 | Mittelalter-Ausbau | Aufträge mit Geldbonus (in allen Epochen), Ansitzleiter, Lockrufe – umgesetzt |
 | Epochen 3–5 | Umgesetzt: laute Feuerwaffen, Kühlung, wählbarer Transport, geschützte Arten, Nachtjagd, Kirrung |
-| Spielende | Letzte Epoche erreichen (Bestzeit) und Meisterjäger werden; danach offenes Weiterspielen |
+| Spielende | Letzte Epoche erreichen (Bestzeit) und Meisterjäger werden (Trophäen, Abschussplan, Revierpacht); danach offenes Weiterspielen |
+| Spieldauer | 60–90 Spieltage bis zum Meisterjäger, jede Epoche 10–20; gemessen mit dem Bot-Jäger |
 | Projektziel | Version 1.0 mit messbaren Kriterien Z1–Z10, siehe [projektplan.md](projektplan.md) |
 | Bestenliste | Nur lokal im Browser, ohne Server; Name beim Spielstart, Ranglisten nach Spieltagen bis „Heute“ und bis Meisterjäger; Testmodus zählt nicht; als Datei exportier- und importierbar |
 | Ton | Wird im Browser erzeugt (Web Audio), keine Audiodateien; abschaltbar, Lautstärke einstellbar |
@@ -204,7 +205,7 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 
 ## 12. Offene Fragen
 
-1. Balancing: Passen Preise, Forschungskosten und Epochenkosten (150 / 400 / 700 / 1400)? Wie viele Spieltage soll ein ganzes Spiel dauern?
+1. Balancing: erste Runde per Simulation erledigt (Epochenkosten 300 / 800 / 1400 / 2100, Ziel 60–90 Spieltage bis zum Meisterjäger, siehe [balancing.md](balancing.md)). Offen: Abgleich mit echten Spieldauern von Testern.
 2. ~~Grafikstil~~ – entschieden: flache Vektorgrafik (siehe stil.md).
 3. Jagdrecht und Wilderei: ja oder nein?
 4. Sollen Wölfe und Bären auch schon in der Steinzeit vorkommen?
