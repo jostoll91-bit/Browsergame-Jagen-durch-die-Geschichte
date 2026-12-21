@@ -17,7 +17,7 @@ import {
 } from './render/sprites';
 
 const $ = (id: string) => document.getElementById(id) as HTMLInputElement;
-const cv = document.getElementById('cv') as HTMLCanvasElement, c = cv.getContext('2d')!;
+const cv = document.getElementById('cv') as HTMLCanvasElement, c = cv.getContext('2d')!, sp = document.getElementById('sp')!;
 initRenderer(c);
 G.s = newState(); G.store = null;
 for (const list of Object.values(TECH)) for (const t of list) G.s.tech[t.id] = 1; // alles erforscht: alle Fahrzeuge, Fallen, Ansitze sichtbar
@@ -148,24 +148,32 @@ function frame(now: number) {
     }
     y += CELL * rowH + 8;
   }
-  const Hh = y * zoom, dpr = Math.min(2, devicePixelRatio || 1);
-  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) {
-    cv.width = Math.round(W * dpr); cv.height = Math.round(Hh * dpr); cv.style.width = W + 'px'; cv.style.height = Hh + 'px';
+  // Nur den sichtbaren Ausschnitt zeichnen: Die Zeichenfläche ist so groß wie das Fenster
+  // (Safari zeichnet sehr große Flächen gar nicht). Die Seitenhöhe kommt von einem leeren Platzhalter.
+  const head = document.querySelector('header')!.getBoundingClientRect().height;
+  const total = y * zoom + head, Hv = window.innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+  sp.style.height = total + 'px';
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hv * dpr)) {
+    cv.width = Math.round(W * dpr); cv.height = Math.round(Hv * dpr); cv.style.width = W + 'px'; cv.style.height = Hv + 'px';
   }
-  view.w = W; view.h = Hh; view.dpr = dpr; view.zoom = zoom;
-  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#2b2018'; c.fillRect(0, 0, W, Hh);
-  c.setTransform(dpr * zoom, 0, 0, dpr * zoom, 0, 0);
+  const off = head - window.scrollY; // Bildschirm-y des Inhaltsanfangs
+  view.w = W; view.h = Hv; view.dpr = dpr; view.zoom = zoom;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.fillStyle = '#2b2018'; c.fillRect(0, 0, W, Hv);
+  c.setTransform(dpr * zoom, 0, 0, dpr * zoom, 0, dpr * off);
+  const top = -off / zoom - CELL * 3, bottom = (Hv - off) / zoom + CELL;
   for (const { it, x, y: yy } of placed) {
+    if (yy < top || yy > bottom) continue;
     if (it.ground !== false) for (const [dx, dy] of [[0, -16], [-32, 0], [32, 0], [0, 16]]) tileSample(0, se, x + dx, yy + dy - 16, t, 1 + dx / 32, 1 + dy / 16);
     c.save(); it.draw(x, yy, t, ep); c.restore();
   }
   c.setTransform(dpr, 0, 0, dpr, 0, 0);
   light();
   c.fillStyle = '#f3e7cf'; c.font = '700 18px "Alegreya SC", serif';
-  for (const [tt, ty] of titles) c.fillText(tt, 12, ty * zoom);
+  for (const [tt, ty] of titles) c.fillText(tt, 12, ty * zoom + off);
   c.font = '13px "Alegreya Sans", sans-serif'; c.textAlign = 'center';
-  for (const { it, x, ly } of placed) c.fillText(it.label, x * zoom, ly * zoom);
+  for (const { it, x, ly } of placed) c.fillText(it.label, x * zoom, ly * zoom + off);
   c.textAlign = 'left';
   requestAnimationFrame(frame);
 }
+if (window.innerWidth < 600) $('zoom').value = '1'; // am Handy passt sonst kaum etwas in eine Zeile
 requestAnimationFrame(frame);
