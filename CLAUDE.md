@@ -41,6 +41,14 @@ Browserspiel „Jagen durch die Geschichte“: isometrisches Jagd- und Wirtschaf
 - Der frühere Prototyp (eine einzelne HTML-Datei) ist entfernt; er liegt nur noch in der Git-Geschichte. Die Startseite `seite/index.html` leitet zum Spiel weiter.
 - `.github/workflows/pages.yml`: testet, baut und veröffentlicht auf GitHub Pages.
 
+## Zweites Spiel: `hof/`
+
+- `hof/` ist ein eigenständiges Idle-Spiel über einen heutigen Bauernhof („Betriebsleiter“, Arbeitstitel). Leitlinien, Entscheidungen und Fahrplan stehen in `hof/docs/plan.md`; vor größeren Änderungen lesen.
+- Prototyp ohne fremde Pakete: `npm start`, `npm test`, `npm run sim` in `hof/`. Balancing-Werte nur in `hof/src/daten.js`, Spiellogik ohne Browser in `hof/src/kern.js`.
+- Grundsatz: kein Zeitdruck, kein Mikromanagement; der Hof muss ohne Eingaben laufen (dafür gibt es einen Test).
+- Die Ziele Z1–Z10 und die Entscheidungen oben gelten nur für das Jagdspiel.
+- `docs/landwirtschaft-geschichte.md` ist die Übergabe für ein mögliches drittes Spiel (Hof durch die Epochen), noch nicht begonnen.
+
 ## Projektziel
 
 Version 1.0 ist erreicht, wenn die Kriterien Z1–Z10 in `docs/projektplan.md` erfüllt sind. Neue Arbeit sollte auf eines dieser Kriterien einzahlen; Ideen darüber hinaus erst nach Rücksprache.

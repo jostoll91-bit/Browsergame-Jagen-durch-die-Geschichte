@@ -46,6 +46,10 @@ Steuerung am PC: Klick auf Boden = gehen, Klick auf Tier = anschleichen und schi
 
 Stil-Musterseite mit allen Grafiken: `spiel/muster.html` (online unter …/spiel/muster.html).
 
+## Zweites Spiel: Hof-Management (Prototyp)
+
+Unter [`hof/`](hof/README.md) entsteht ein ruhiges Idle-Spiel über einen heutigen Bauernhof. Fahrplan: [hof/docs/plan.md](hof/docs/plan.md). Es wird noch nicht mit auf GitHub Pages veröffentlicht. Die Idee für einen Hof durch die Epochen steht in [docs/landwirtschaft-geschichte.md](docs/landwirtschaft-geschichte.md).
+
 ## Dokumentation
 
 - [Konzept](docs/konzept.md) – Vision, Spielmechaniken, Epochen, Fauna, Transport, Entscheidungen
