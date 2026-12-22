@@ -76,7 +76,7 @@ export function resolveShot() {
     if (!a.wound) { a.wound = 1; a.dieAt = abs() + (40 + R() * 50) * bleedMul(); }
     a.lure = undefined;
     if (a.st !== 'bayed') alarm(a);
-    log(s.dog && !s.dog.hurt ? 'Getroffen, aber nicht tödlich – schnall den Hund (H)!' : 'Getroffen, aber nicht tödlich – folge der Blutspur!', 'w');
+    log(s.dog && !s.dog.hurt ? 'Getroffen, aber nicht tödlich – schnall den Hund (E)!' : 'Getroffen, aber nicht tödlich – folge der Blutspur!', 'w');
   } else { a.lure = undefined; if (a.st !== 'bayed') alarm(a); log('Daneben!'); }
 }
 

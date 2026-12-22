@@ -26,7 +26,7 @@ export interface Epoch {
   testStart?: [number, number]; // Startkapital und Wissen im Testmodus
   meister?: { plan: { n: string; sp: SpeciesId[]; anzahl: number }[]; pacht: number }; // Ziel der letzten Epoche
   n: string; cur: string; weapon: string; range: number; reload: number; hit: number; kill: number; loud: number;
-  traps: number; trapN: string; tr: TransportId; smoke: number; smokeH: number; cut: number; spoil: number;
+  traps: number; trapN: string; tr: TransportId; smoke: number; smokeH: number; tanH: number; cut: number; spoil: number;
   ammo: { n: string; start: number; pack: number; cost: number; craft?: boolean; recover?: boolean } | null;
   stand: StandKind | null; stands: number; contracts: number; giver: string;
   base: string[]; protected: SpeciesId[]; wolvesBold: boolean | 'winter'; heiler: string;

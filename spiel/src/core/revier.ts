@@ -105,7 +105,7 @@ export function call(id: string) {
   else log(`${c.n}: Nichts rührt sich.${inSeason ? '' : ' Vielleicht ist es die falsche Jahreszeit.'}`);
   if (scared) log('Anderes Wild in der Nähe ist misstrauisch geworden.');
 }
-/** Taste L: wählt den Ruf, der gerade am besten passt. */
+/** Taste R: wählt den Ruf, der gerade am besten passt. */
 export function bestCall(): string | null {
   const list = callsNow();
   if (!list.length) return null;

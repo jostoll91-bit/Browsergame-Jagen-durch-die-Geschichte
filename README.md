@@ -43,7 +43,7 @@ npm run sim     # Bot-Jäger: misst Spieldauer und Einnahmen (siehe docs/balanci
 
 Auf dem Handy: Tippen statt Klicken, mit einem Finger ziehen verschiebt die Karte, zwei Finger zoomen; „Menü“ öffnet Lager, Revier, Forschung und Ziele.
 
-Steuerung am PC: Klick auf Boden = gehen, Klick auf Tier = anschleichen und schießen, Ziehen/Pfeiltasten = Karte verschieben, Mausrad = Zoom, `P` Pirschen, `T` Falle, `B` Ansitz bauen, `L` Locken, `H` Hund, `F` Tempo, `N` Tag beenden, `M` Übersichtskarte, `O` Ton an/aus, Leertaste = zum Jäger.
+Steuerung am PC: Klick auf Boden = gehen, Klick auf Tier = anschleichen und schießen, Ziehen/WASD/Pfeiltasten = Karte verschieben, Mausrad = Zoom, `Q` Pirschen, `E` Hund, `R` Locken, `F` Falle, `G` Ansitz bauen, `C` Übersichtskarte, `V` Tempo, `N` Tag beenden, `O` Ton an/aus, Leertaste = zum Jäger.
 
 Stil-Musterseite mit allen Grafiken: `spiel/muster.html` (online unter …/spiel/muster.html).
 

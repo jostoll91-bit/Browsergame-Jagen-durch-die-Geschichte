@@ -259,7 +259,8 @@ export function bindInput(cv: HTMLCanvasElement) {
     const k = e.key.toLowerCase();
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].includes(k)) { keys[k] = true; e.preventDefault(); return; }
     if (k === 'escape' && overlayOpen()) { closeOverlay(); return; }
-    const map: Record<string, string> = { ' ': 'center', p: 'pirsch', t: 'trap', h: 'dog', f: 'speed', n: 'end', b: 'stand', l: 'lure', m: 'mini', o: 'sound' };
+    // Aktionen liegen um WASD herum (WASD selbst verschiebt die Kamera); kein Y/Z wegen QWERTZ/QWERTY.
+    const map: Record<string, string> = { ' ': 'center', q: 'pirsch', e: 'dog', r: 'lure', f: 'trap', g: 'stand', c: 'mini', v: 'speed', n: 'end', o: 'sound' };
     if (map[k]) { if (k === ' ') e.preventDefault(); action(map[k]); }
   });
   addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { EP, GOODS, LAST_EPOCH, SAVE_V, TECH, TRANSPORT } from '../src/core/data';
-import { G, cap, maxStands, onStand, range, reload, spoilFresh, transport, transports } from '../src/core/game';
+import { G, cap, maxStands, onStand, range, reload, sunset, spoilFresh, transport, transports } from '../src/core/game';
 import { GLEIS, STRASSE, T, CAMP } from '../src/core/map';
 import { detect, spawnDay, updateAnimal, wolvesBold } from '../src/core/animals';
 import { shoot, resolveShot, PROTECTED_FINE } from '../src/core/hunter';
 import { advance, endDay, epochJump, newGame, toEpoch } from '../src/core/day';
-import { research } from '../src/core/progress';
+import { research, startTanning } from '../src/core/progress';
 import { buildStand, call, contractBonus, deliver, morningContracts } from '../src/core/revier';
 import { migrate } from '../src/core/state';
 import type { Animal } from '../src/core/types';
@@ -198,5 +198,17 @@ describe('Wolf und Bär in der Steinzeit', () => {
     expect(G.s.mu).toBe(0);
     expect(GOODS.wolfsfell.p[0]).toBeGreaterThan(0);
     expect(GOODS.baerfell.p[0]).toBeGreaterThan(0);
+  });
+});
+
+describe('Gerben', () => {
+  it('Felle sind über Nacht gegerbt', () => {
+    setup({ ep: 2, tut: -1 });
+    G.s.tech.gerberei = 1; G.s.inv.fell = 3; G.s.inv.leder = 0;
+    startTanning();
+    expect(G.s.tan.length).toBe(1);
+    G.s.tm = sunset(); endDay();
+    expect(G.s.inv.leder).toBe(3);
+    expect(G.s.tan.length).toBe(0);
   });
 });

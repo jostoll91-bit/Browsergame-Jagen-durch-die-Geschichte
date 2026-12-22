@@ -1,7 +1,7 @@
 // Zeit: Verarbeitung über Spielminuten, Tagesende, Epochensprung, neues Spiel, Simulationsschritt.
 import { EP, GOODS, LAST_EPOCH, MINUTES_PER_SEC, SP, TRANSPORT } from './data';
 import {
-  E, G, R, curN, cutMul, sprungKosten, dayEnd, dayStart, emit, has, isProtected, log, newWind, price, season, smokeDur,
+  E, G, R, curN, cutMul, sprungKosten, dayEnd, dayStart, emit, has, isProtected, log, newWind, price, season, smokeDur, tanDur,
   spoilCarcass, spoilFresh, bloodLife, transport,
 } from './game';
 import { ACKER, CAMP, GRAS, T, WALD, WIESE, buildMap, cover, dw, ix, okFor } from './map';
@@ -73,7 +73,7 @@ export function advance(m: number) {
     for (const k of s.smoke) if (k.p >= 1) s.inv.rauch += k.n;
     s.smoke = s.smoke.filter(k => k.p < 1); log('Räucherfleisch ist fertig.', 'g');
   }
-  for (const k of s.tan) k.p += m / (48 * 60);
+  for (const k of s.tan) k.p += m / tanDur();
   if (s.tan.some(k => k.p >= 1)) {
     for (const k of s.tan) if (k.p >= 1) s.inv.leder += k.n;
     s.tan = s.tan.filter(k => k.p < 1); milestone('leder'); log('Leder ist fertig gegerbt.', 'g');

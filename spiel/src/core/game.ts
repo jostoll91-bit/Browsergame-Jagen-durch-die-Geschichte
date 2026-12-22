@@ -58,6 +58,7 @@ export const maxTraps = () => sum('traps', E().traps);
 export const cutMul = () => E().cut * mul('cut');
 export const smokeSlots = () => sum('smoke', E().smoke);
 export const smokeDur = () => E().smokeH * 60 * mul('smokeMul');
+export const tanDur = () => E().tanH * 60;
 export const scentMul = () => mul('scent');
 export const bloodLife = () => 6 * 60 * mul('blood') * (season() === 3 ? 1.5 : 1);
 export const bleedMul = () => mul('bleed');

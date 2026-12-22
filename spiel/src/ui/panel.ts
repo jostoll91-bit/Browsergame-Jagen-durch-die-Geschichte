@@ -67,7 +67,7 @@ function lager() {
   if (s.ep >= 2 && has('gerberei')) {
     h += '<h3>Gerbgrube</h3>' + (s.tan.length
       ? s.tan.map(k => `<div class="row"><span>${k.n} Felle</span>${bar(k.p)}</div>`).join('')
-      : `<div class="row"><span class="mute">Bis zu 3 Felle · 2 Tage</span>${btn('tan', 'Gerben', s.inv.fell > 0)}</div>`);
+      : `<div class="row"><span class="mute">Bis zu 3 Felle · ${E().tanH} Stunden</span>${btn('tan', 'Gerben', s.inv.fell > 0)}</div>`);
   }
   if (ammo) {
     h += `<h3>${ammo.n}</h3><p class="mute">Vorrat: ${s.arrows}.${ammo.recover ? ' Verfehlte Pfeile findest du oft wieder.' : ''}</p>`;
@@ -97,13 +97,13 @@ function revier() {
   }).join('') : '<p class="mute">Gerade keine Aufträge. Neue kommen morgens.</p>';
   const calls = callsNow();
   if (calls.length) {
-    h += `<h3>Lockrufe</h3><p class="mute">Taste L wählt den passenden Ruf. Danach still stehen bleiben – am besten auf einem Ansitz.${callReady() ? '' : ' <b>Gerade gelockt – kurz warten.</b>'}</p>`;
+    h += `<h3>Lockrufe</h3><p class="mute">Taste R wählt den passenden Ruf. Danach still stehen bleiben – am besten auf einem Ansitz.${callReady() ? '' : ' <b>Gerade gelockt – kurz warten.</b>'}</p>`;
     h += calls.map(c => `<div class="row"><span><b>${c.n}</b><br><span class="mute">${c.d}${c.seasons.length < 4 && c.seasons.includes(season()) ? ' <b>Jetzt ist die richtige Zeit!</b>' : ''}</span></span>${btn('call:' + c.id, 'Rufen', callReady())}</div>`).join('');
   }
   const ms = maxStands();
   if (ms) {
     const kind = standKind() === 'hochsitz' ? 'Hochsitz' : 'Ansitzleiter';
-    h += `<h3>Ansitze</h3><p class="mute">${kind}: Taste B baut am aktuellen Ort. Oben sieht dich Wild kaum, Reichweite +${standKind() === 'hochsitz' ? '1,5' : '0,5'}. ${s.stands.length}/${ms} gebaut.</p>`;
+    h += `<h3>Ansitze</h3><p class="mute">${kind}: Taste G baut am aktuellen Ort. Oben sieht dich Wild kaum, Reichweite +${standKind() === 'hochsitz' ? '1,5' : '0,5'}. ${s.stands.length}/${ms} gebaut.</p>`;
     h += s.stands.map((_, i) => `<div class="row"><span>${kind} ${i + 1}</span>${btn('gostand:' + i, 'Hingehen')}${btn('rmstand:' + i, 'Abbauen')}</div>`).join('');
   }
   if (kirrungAvailable()) {
