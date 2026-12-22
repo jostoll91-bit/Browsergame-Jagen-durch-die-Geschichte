@@ -20,16 +20,18 @@ export const SPIEL = {
   offlineTage: 360,        // höchstens so viel wird nach einer Pause nachgeholt
   kulanz: 14,              // Tage nach der Reife ohne Verlust
   verlustTag: 0.008,
+  ohneDuenger: 0.82,       // Ertragsfaktor, wenn nicht gedüngt wurde
+  ohnePflege: 0.93,
   leasing: 0.017,          // Rate je Monat vom Neupreis
 };
 
-/** a/b = Aussaat von/bis, reif = Tag der Reife, dw = Düngefenster, boden = Wirkung auf die Bodengüte. */
+/** a/b = Aussaat von/bis, reif = Tag der Reife, dw/pf = Fenster fürs Düngen und Pflegen, boden = Wirkung auf die Bodengüte. */
 export const FRUECHTE = {
-  weizen: { n: 'Winterweizen', kurz: 'Weizen', a: 265, b: 345, reif: 210, ertrag: 7.6, preis: 205, kosten: 250, duenger: 150, dw: [75, 130], boden: -3, winter: true, farbe: '#e0b23f' },
-  gerste: { n: 'Wintergerste', kurz: 'Gerste', a: 255, b: 310, reif: 185, ertrag: 7.2, preis: 185, kosten: 225, duenger: 130, dw: [70, 120], boden: -2, winter: true, farbe: '#d9c069' },
-  raps: { n: 'Winterraps', kurz: 'Raps', a: 230, b: 272, reif: 198, ertrag: 3.7, preis: 465, kosten: 295, duenger: 170, dw: [62, 100], boden: 0, winter: true, farbe: '#f0d11f' },
-  mais: { n: 'Körnermais', kurz: 'Mais', a: 105, b: 150, reif: 272, ertrag: 9.6, preis: 190, kosten: 330, duenger: 160, dw: [152, 185], boden: -5, farbe: '#c98f2e' },
-  bohne: { n: 'Ackerbohnen', kurz: 'Bohnen', a: 62, b: 112, reif: 226, ertrag: 4.3, preis: 250, kosten: 180, duenger: 0, boden: 8, farbe: '#7d9a4e' },
+  weizen: { n: 'Winterweizen', kurz: 'Weizen', a: 265, b: 345, reif: 210, ertrag: 7.6, preis: 205, kosten: 250, duenger: 150, dw: [75, 117], pf: [118, 172], boden: -3, winter: true, farbe: '#e0b23f' },
+  gerste: { n: 'Wintergerste', kurz: 'Gerste', a: 255, b: 310, reif: 185, ertrag: 7.2, preis: 185, kosten: 225, duenger: 130, dw: [70, 104], pf: [105, 155], boden: -2, winter: true, farbe: '#d9c069' },
+  raps: { n: 'Winterraps', kurz: 'Raps', a: 230, b: 272, reif: 198, ertrag: 3.7, preis: 465, kosten: 295, duenger: 170, dw: [62, 100], pf: [101, 140], boden: 0, winter: true, farbe: '#f0d11f' },
+  mais: { n: 'Körnermais', kurz: 'Mais', a: 105, b: 150, reif: 272, ertrag: 9.6, preis: 190, kosten: 330, duenger: 160, dw: [152, 185], pf: [186, 222], boden: -5, farbe: '#c98f2e' },
+  bohne: { n: 'Ackerbohnen', kurz: 'Bohnen', a: 62, b: 112, reif: 226, ertrag: 4.3, preis: 250, kosten: 180, duenger: 0, pf: [130, 180], boden: 8, farbe: '#7d9a4e' },
   klee: { n: 'Kleegras', kurz: 'Klee', a: 75, b: 262, schnitte: [140, 195, 248], ertrag: 4.2, preis: 95, kosten: 120, duenger: 0, boden: 9, farbe: '#5fa04a' },
 };
 export const FOLGEN = [
@@ -44,6 +46,7 @@ export const ARBEIT = {
   boden: { n: 'Grubbern', ger: 'grubber', lohn: 62 },
   saat: { n: 'Säen', ger: 'saat', lohn: 74 },
   duengen: { n: 'Düngen', ger: 'streuer', lohn: 28 },
+  pflege: { n: 'Pflegen', ger: 'streuer', lohn: 26 },
   mahd: { n: 'Futter bergen', ger: 'maeher', lohn: 88, trocken: true },
   ernte: { n: 'Dreschen', ger: 'drescher', lohn: 155, trocken: true },
 };
@@ -68,7 +71,7 @@ export const MASCHINEN = {
   e7: { art: 'drescher', n: 'Ährenkönig 7', leistung: 3.6, preis: 150000, farbe: '#3f8f4f', gr: 1.1 },
   e10: { art: 'drescher', n: 'Ährenkönig 10', leistung: 7, preis: 280000, farbe: '#3f8f4f', gr: 1.25 },
 };
-export const ARTEN = { traktor: 'Traktoren', grubber: 'Bodenbearbeitung', saat: 'Sätechnik', streuer: 'Düngung', maeher: 'Futterernte', drescher: 'Mähdrescher' };
+export const ARTEN = { traktor: 'Traktoren', grubber: 'Boden', saat: 'Sätechnik', streuer: 'Düngung', maeher: 'Futterernte', drescher: 'Mähdrescher' };
 export const GEBRAUCHT = { preis: 0.55, zustand: 55 };
 export const STARTPARK = [['t75', 58], ['t75', 44], ['g3', 60], ['s3', 62], ['d12', 70]];
 
@@ -82,7 +85,7 @@ export const KUH = { milchTag: 4.1, pflege: 22, futterTag: 0.0115, futterPreis: 
 
 export const ZIELE = [
   { id: 'ernte', n: 'Erste Ernte einfahren', geld: 6000 },
-  { id: 'gerät', n: 'Eine eigene Maschine anschaffen', geld: 5000 },
+  { id: 'gerät', n: 'Eine eigene Maschine anschaffen', geld: 3000 },
   { id: 'ha60', n: '60 Hektar bewirtschaften', geld: 10000 },
   { id: 'dresch', n: 'Eigener Mähdrescher', geld: 12000 },
   { id: 'gebaeude', n: 'Drei verschiedene Gebäude errichten', geld: 15000 },

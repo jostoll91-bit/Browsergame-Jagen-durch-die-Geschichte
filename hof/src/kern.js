@@ -42,7 +42,7 @@ export function neuesSpiel(saatgut = (Math.random() * 1e9) | 0) {
   for (const k in FRUECHTE) s.markt[k] = 1;
   for (const f of FELDER) s.felder.push({
     id: f.id, besitz: f.start ? 'kauf' : null, boden: f.start ? 62 : 55 + Math.round(zufall(s) * 20), folge: [...(f.folge || [['raps', 'weizen', 'gerste'], ['weizen', 'gerste', 'raps'], ['mais', 'weizen', 'bohne'], ['gerste', 'raps', 'weizen']][FELDER.indexOf(f) % 4])], fi: 0,
-    stufe: 'stoppel', frucht: null, saat: 0, reif: 0, schnitt: 0, erledigt: 0, summe: 0, geduengt: false, vor: [], offen: null, seit: 0, zuerst: false, abgeerntet: -99,
+    stufe: 'stoppel', frucht: null, saat: 0, reif: 0, schnitt: 0, erledigt: 0, summe: 0, geduengt: false, gepflegt: false, vor: [], offen: null, seit: 0, zuerst: false, abgeerntet: -99,
   });
   // Im März steht das Wintergetreide schon auf dem Feld
   for (const [id, frucht, geduengt] of [['haus', 'weizen', false], ['kirch', 'gerste', true], ['lang', 'raps', false]]) {
@@ -61,7 +61,7 @@ export const bodenSchnitt = s => eigene(s).reduce((n, f) => n + f.boden * ha(f),
 /** Fester Stellplatz je Maschine auf dem Hof. */
 export function platz(s, m) {
   const reihe = s.maschinen.filter(x => fahrbar(x)).indexOf(m);
-  return [HOFPLATZ.x + 0.6 + (reihe % 5) * 1.05, HOFPLATZ.y + 3.1 + Math.floor(reihe / 5) * 0.95];
+  return [HOFPLATZ.x + 0.6 + (reihe % 4) * 1.05, HOFPLATZ.y + 3.1 + Math.floor(reihe / 4) * 0.95];
 }
 export const typ = m => MASCHINEN[m.typ];
 export const fahrbar = m => typ(m).art === 'traktor' || typ(m).art === 'drescher';
@@ -119,7 +119,7 @@ export function setzeFolge(s, id, folge) {
   if (!f.folge.length) f.folge = ['weizen'];
   f.fi = 0;
   if (f.stufe === 'stoppel' || f.stufe === 'bereit') { if (!s.jobs.some(j => j.feld === id && j.art === 'saat')) waehleFrucht(s, f); }
-  else f.fi = f.folge.length - 1; // laufende Frucht bleibt stehen, danach beginnt die neue Folge
+  else { const i = f.folge.indexOf(f.frucht); f.fi = i >= 0 ? i : f.folge.length - 1; } // laufende Frucht bleibt stehen, danach geht es in der neuen Folge weiter
 }
 export function setzeLeute(s, d) { const n = klemm(s.leute + d, 2, SPIEL.maxLeute); if (n === s.leute) return false; s.leute = n; return true; }
 export function tilge(s, betrag) { const b = Math.min(betrag, s.kredit, s.geld); if (b <= 0) return false; s.kredit -= b; s.geld -= b; pruefeZiele(s); return true; }
@@ -162,6 +162,7 @@ export function offeneArbeit(s, f) {
   if (f.stufe === 'reif') return 'ernte';
   if (f.frucht === 'klee') return s.t >= f.schnitt ? 'mahd' : null;
   if (!f.geduengt && c.duenger && s.t - f.saat > 25 && d >= c.dw[0] && d <= c.dw[1]) return 'duengen';
+  if (!f.gepflegt && c.pf && s.t - f.saat > 25 && d >= c.pf[0] && d <= c.pf[1]) return 'pflege';
   return null;
 }
 
@@ -185,7 +186,7 @@ function gespann(s, art) {
 }
 function rang(s, f, art) {
   const d = jahrTag(s.t), c = FRUECHTE[f.frucht];
-  return (f.zuerst ? 1000 : 0) + (art === 'ernte' ? 100 : art === 'saat' ? 90 + (30 - Math.min(30, c.b - d)) : art === 'mahd' ? 70 : art === 'duengen' ? 60 : 40 + (30 - Math.min(30, wartezeit(f.frucht, s.t)))) + Math.min(20, s.t - f.seit);
+  return (f.zuerst ? 1000 : 0) + (art === 'ernte' ? 100 : art === 'saat' ? 90 + (30 - Math.min(30, c.b - d)) : art === 'mahd' ? 70 : art === 'duengen' || art === 'pflege' ? 60 : 40 + (30 - Math.min(30, wartezeit(f.frucht, s.t)))) + Math.min(20, s.t - f.seit);
 }
 function starte(s, f, art, g, lohn) {
   const ziel = SPUR[f.id][Math.min(Math.floor(f.erledigt), ha(f) - 1)];
@@ -254,10 +255,11 @@ function fertig(s, f, j) {
   const c = FRUECHTE[f.frucht], n = ha(f); f.erledigt = 0; f.offen = null; f.zuerst = false;
   if (j.art === 'boden') f.stufe = 'bereit';
   else if (j.art === 'saat') {
-    f.stufe = 'wachsen'; f.saat = s.t; f.geduengt = false; f.letzterSchnitt = 0;
+    f.stufe = 'wachsen'; f.saat = s.t; f.geduengt = false; f.gepflegt = false; f.letzterSchnitt = 0;
     if (f.frucht === 'klee') f.schnitt = naechsterSchnitt(s.t, s.t + 45);
     else { f.reif = Math.floor(s.t / 360) * 360 + c.reif; if (f.reif < s.t + 40) f.reif += 360; }
   } else if (j.art === 'duengen') f.geduengt = true;
+  else if (j.art === 'pflege') f.gepflegt = true;
   else if (j.art === 'mahd') {
     const t = n * c.ertrag * bodenFaktor(f) * s.jahrgang; s.lager.klee += t; f.letzterSchnitt = s.t;
     const alt = Math.floor(s.t / 360); f.schnitt = naechsterSchnitt(s.t, s.t + 40);
@@ -265,7 +267,7 @@ function fertig(s, f, j) {
     if (Math.floor(f.schnitt / 360) > alt) { f.boden = klemm(f.boden + c.boden, 30, 100); if (!dauer(f)) feldFertig(s, f); }
     verkaufeFutter(s);
   } else if (j.art === 'ernte') {
-    const t = f.summe * c.ertrag * bodenFaktor(f) * folgeFaktor(f) * (f.geduengt || !c.duenger ? 1 : 0.82) * (1 - Math.min(0.2, (f.verspaetet || 0) * 0.006)) * s.jahrgang;
+    const t = f.summe * c.ertrag * bodenFaktor(f) * folgeFaktor(f) * (f.geduengt || !c.duenger ? 1 : SPIEL.ohneDuenger) * (f.gepflegt || !c.pf ? 1 : SPIEL.ohnePflege) * (1 - Math.min(0.2, (f.verspaetet || 0) * 0.006)) * s.jahrgang;
     f.letzte = { frucht: f.frucht, t, ha: t / n }; s.lager[f.frucht] += t; f.boden = klemm(f.boden + c.boden, 30, 100);
     melde(s, `${FELD[f.id].n}: ${Math.round(t)} t ${c.kurz} geerntet (${(t / n).toLocaleString('de-DE', { maximumFractionDigits: 1 })} t/ha).`, 'gut');
     s.geerntet = 1; feldFertig(s, f); verkaufeErnte(s); pruefeZiele(s);
@@ -376,7 +378,7 @@ export function schritt(s, dt) {
   if (s.t >= s.wetterBis) { s.regen = s.regen ? 0 : 1; s.wetterBis = s.t + (s.regen ? 1 + zufall(s) * 3 : 4 + zufall(s) * 11); }
   for (const f of s.felder) {
     if (!f.besitz) continue;
-    if (f.stufe === 'wachsen' && f.frucht !== 'klee' && s.t >= f.reif) { f.stufe = 'reif'; f.summe = 0; f.erledigt = 0; s.jobs = s.jobs.filter(j => !(j.feld === f.id && j.art === 'duengen')); }
+    if (f.stufe === 'wachsen' && f.frucht !== 'klee' && s.t >= f.reif) { f.stufe = 'reif'; f.summe = 0; f.erledigt = 0; s.jobs = s.jobs.filter(j => !(j.feld === f.id && (j.art === 'duengen' || j.art === 'pflege'))); }
     if (f.stufe === 'bereit' && f.erledigt === 0 && !s.jobs.some(j => j.feld === f.id) && jahrTag(s.t) > FRUECHTE[f.frucht].b && wartezeit(f.frucht, s.t) > 290) waehleFrucht(s, f);
   }
   for (const j of [...s.jobs]) arbeite(s, j, dt);

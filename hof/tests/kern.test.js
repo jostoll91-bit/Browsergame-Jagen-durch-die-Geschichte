@@ -24,6 +24,10 @@ test('jede angebaute Frucht wird irgendwann geerntet, kein Feld hängt fest', ()
     assert.ok(zuletzt > 1300, k);
   }
 });
+test('neue Fruchtfolge lässt die wachsende Frucht stehen und setzt danach richtig fort', () => {
+  const s = K.neuesSpiel(1), f = K.feld(s, 'lang'); assert.equal(f.frucht, 'raps');
+  K.setzeFolge(s, 'lang', ['raps', 'mais']); assert.equal(f.frucht, 'raps'); while (f.vor[0] !== 'raps') K.vergehe(s, 1); assert.equal(f.frucht, 'mais');
+});
 test('größeres Gerät braucht einen starken Traktor', () => {
   const s = K.neuesSpiel(1); s.geld = 1e6; s.lohn.rest = false; s.maschinen = s.maschinen.filter(m => K.typ(m).art !== 'grubber');
   K.kaufe(s, 'g7', 'neu'); K.vergehe(s, 360); assert.ok(s.stau.ps > 5); assert.ok(!s.jobs.some(j => j.art === 'boden'));
@@ -31,7 +35,7 @@ test('größeres Gerät braucht einen starken Traktor', () => {
 });
 test('Kauf, Leasing und Verkauf buchen richtig', () => {
   const s = K.neuesSpiel(1); s.geld = 50000; assert.equal(K.kaufe(s, 'e10', 'neu'), false);
-  const g = s.geld; K.kaufe(s, 'g3', 'gebraucht'); assert.equal(s.geld, g - MASCHINEN.g3.preis * 0.55 + 5000); // 5000 Zielprämie
+  const g = s.geld; K.kaufe(s, 'g3', 'gebraucht'); assert.equal(s.geld, g - MASCHINEN.g3.preis * 0.55 + 3000); // Zielprämie
   K.kaufe(s, 'e10', 'leasing'); assert.ok(Math.abs(K.leasingkosten(s) - MASCHINEN.e10.preis * SPIEL.leasing) < 1);
   const m = s.maschinen.at(-1); assert.equal(K.wert(m), 0); assert.ok(K.verkaufeMaschine(s, m.id));
 });
