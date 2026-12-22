@@ -1,9 +1,9 @@
 // Seitenleiste (Lager, Revier, Forschung, Ziele) und Kopfzeile.
-import { EP, GOODS, GOOD_IDS, LAST_EPOCH, MODI, MS, SEASONS, SP, TECH, TRANSPORT, TROPHIES } from '../core/data';
-import { cap, curN, dayEnd, dayStart, E, G, has, hhmm, kirrungAvailable, load, maxContracts, maxStands, maxTraps, onStand, pachtKosten, planAnzahl, price, season, smokeDur, smokeSlots, spoilFresh, sprungKosten, standKind, sunset, techKosten, transport, transports } from '../core/game';
+import { CALLS, EP, GOODS, GOOD_IDS, LAST_EPOCH, LURE, MODI, MS, SEASONS, SP, TECH, TRANSPORT, TROPHIES } from '../core/data';
+import { cap, curN, dayEnd, dayStart, E, G, has, himmelsrichtung, seasonDaysLeft, hhmm, kirrungAvailable, load, maxContracts, maxStands, maxTraps, onStand, pachtKosten, planAnzahl, price, season, smokeDur, smokeSlots, spoilFresh, sprungKosten, standKind, sunset, techKosten, transport, transports } from '../core/game';
 import { arrowsPerCraft, bests, canResearch } from '../core/progress';
 import { canJump } from '../core/day';
-import { callReady, callsNow, contractBonus, contractValue, have } from '../core/revier';
+import { bestCall, callReady, callsNow, contractBonus, contractValue, have } from '../core/revier';
 import { SLOTS, activeSlot, slotInfo } from '../core/state';
 import { loadRuns, ranking, type Run } from '../core/runs';
 import { meisterZiel } from '../core/meister';
@@ -14,7 +14,6 @@ export type Tab = 'lager' | 'revier' | 'forschung' | 'ziele';
 export const panelState = { tab: 'lager' as Tab, dirty: true, hold: false };
 
 const bar = (p: number) => `<div class="bar"><i style="width:${Math.round(Math.min(1, p) * 100)}%"></i></div>`;
-const DIRS = ['O', 'SO', 'S', 'SW', 'W', 'NW', 'N', 'NO'];
 const btn = (a: string, label: string, ok = true, cls = '') => `<button class="sm${cls ? ' ' + cls : ''}" data-a="${a}" ${ok ? '' : 'disabled'}>${label}</button>`;
 
 /** Seitenleiste auf dem Handy ein-/ausklappen (auf großen Bildschirmen ist sie immer sichtbar). */
@@ -27,12 +26,13 @@ export function openPanel(open?: boolean) {
 export function updateHud() {
   const s = G.s, ammo = E().ammo;
   $('hEp').textContent = E().n + (s.test ? ' · Testmodus' : s.modus === 'kurz' ? ' · Schnell' : '');
-  $('hDay').textContent = 'Tag ' + s.day; $('hSeason').textContent = SEASONS[season()];
+  $('hDay').textContent = 'Tag ' + s.day; const left = seasonDaysLeft();
+  $('hSeason').textContent = SEASONS[season()] + (left === 1 ? ' · letzter Tag' : ` · noch ${left} Tage`);
   $('hTime').textContent = hhmm(s.tm) + (s.tm > sunset() ? ' · Nacht' : '');
   ($('hClock').firstElementChild as HTMLElement).style.width = Math.round(Math.max(0, Math.min(1, (s.tm - dayStart()) / (dayEnd() - dayStart()))) * 100) + '%';
   const wx = Math.cos(s.wind.a), wy = Math.sin(s.wind.a), ang = Math.atan2((wx + wy) / 2, wx - wy);
   $('hWind').style.transform = `rotate(${ang * 180 / Math.PI + 90}deg)`;
-  $('hWindT').textContent = `${s.wind.s < 0.45 ? 'schwach' : s.wind.s < 0.75 ? 'mäßig' : 'stark'} nach ${DIRS[((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8]}`;
+  $('hWindT').textContent = `${s.wind.s < 0.45 ? 'schwach' : s.wind.s < 0.75 ? 'mäßig' : 'stark'} nach ${himmelsrichtung(wx, wy)}`;
   $('hCur').textContent = curN(); $('hMu').textContent = String(s.mu); $('hWi').textContent = String(s.wi);
   $('hLoad').textContent = load() + '/' + cap();
   $('hArr').hidden = !ammo; $('hArrL').textContent = ammo ? ammo.n : ''; $('hArrN').textContent = String(s.arrows);
@@ -44,6 +44,8 @@ export function updateHud() {
   $('bB').hidden = !maxStands();
   if (maxStands()) ($('bB').firstChild as Text).textContent = `${standKind() === 'hochsitz' ? 'Hochsitz' : 'Ansitz'} ${s.stands.length}/${maxStands()}`;
   $('bL').hidden = !callsNow().length;
+  const bc = bestCall();
+  if (bc) ($('bL').firstChild as Text).textContent = 'Locken: ' + CALLS.find(c => c.id === bc)!.n;
   $('bL').toggleAttribute('disabled', !callReady());
   $('stand').hidden = !onStand();
 }
@@ -97,7 +99,7 @@ function revier() {
   }).join('') : '<p class="mute">Gerade keine Aufträge. Neue kommen morgens.</p>';
   const calls = callsNow();
   if (calls.length) {
-    h += `<h3>Lockrufe</h3><p class="mute">Taste R wählt den passenden Ruf. Danach still stehen bleiben – am besten auf einem Ansitz.${callReady() ? '' : ' <b>Gerade gelockt – kurz warten.</b>'}</p>`;
+    h += `<h3>Lockrufe</h3><p class="mute">Ein Ruf lockt passendes Wild im Umkreis von ${LURE.reichweite} Feldern an – in seiner Jahreszeit fast immer, sonst seltener. Taste R nimmt den Ruf, der gerade am besten passt. Danach still stehen bleiben, Wind beachten, am besten auf einem Ansitz. Die Meldung verrät, aus welcher Richtung das Wild kommt.${callReady() ? '' : ' <b>Gerade gelockt – kurz warten.</b>'}</p>`;
     h += calls.map(c => `<div class="row"><span><b>${c.n}</b><br><span class="mute">${c.d}${c.seasons.length < 4 && c.seasons.includes(season()) ? ' <b>Jetzt ist die richtige Zeit!</b>' : ''}</span></span>${btn('call:' + c.id, 'Rufen', callReady())}</div>`).join('');
   }
   const ms = maxStands();

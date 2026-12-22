@@ -17,13 +17,14 @@ export const EP = noHint<Record<number, Epoch>>(epochen);
 export const TECH = noHint<Record<number, Tech[]>>(technologien);
 export const MS = meilensteine as Milestone[];
 export const TRANSPORT = noHint<Record<TransportId, Transport>>(transport);
-export const CALLS = lockrufe as unknown as Call[];
+export const CALLS = lockrufe.rufe as unknown as Call[];
+/** Reichweite und Erfolgschancen der Lockrufe. */
+export const LURE = { reichweite: lockrufe.reichweite, chance: lockrufe.chance, chanceAus: lockrufe.chanceAus };
 export const MODI = noHint<Record<ModusId, Modus>>(modi);
 export const GOOD_IDS = Object.keys(GOODS) as GoodId[];
 export const LAST_EPOCH = 5;
 export const TROPHIES: SpeciesId[] = ['hirsch', 'dam', 'reh', 'mufflon'];
 
 export const SEASONS = ['Frühling', 'Sommer', 'Herbst', 'Winter'];
-export const SEASON_LEN = 7;          // Spieltage pro Jahreszeit
 export const MINUTES_PER_SEC = 5;     // Spielminuten pro Echtzeit-Sekunde bei Tempo 1
 export const SAVE_V = 8;              // Version des Spielstands

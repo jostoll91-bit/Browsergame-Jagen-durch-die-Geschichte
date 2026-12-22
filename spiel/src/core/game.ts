@@ -1,5 +1,5 @@
 // Gemeinsamer Spielkontext: aktueller Spielstand, Zufall, Ereignisse und abgeleitete Regeln.
-import { EP, GOODS, MODI, SEASON_LEN, SP, TECH, TRANSPORT } from './data';
+import { EP, GOODS, MODI, SP, TECH, TRANSPORT } from './data';
 import type { GameEvent, GameState, GoodId, Shot, SpeciesId, StandKind, Tech, TransportId } from './types';
 import type { Store } from './state';
 
@@ -33,7 +33,18 @@ export const planAnzahl = (n: number) => Math.max(1, Math.ceil(n * modusFaktor()
 // ---- Epoche, Zeit ----
 export const E = () => EP[G.s.ep];
 export const curN = () => E().cur;
-export const season = () => Math.floor((G.s.day - 1) / SEASON_LEN) % 4;
+const RICHTUNG = ['O', 'SO', 'S', 'SW', 'W', 'NW', 'N', 'NO'];
+const RICHTUNG_LANG = ['Osten', 'Südosten', 'Süden', 'Südwesten', 'Westen', 'Nordwesten', 'Norden', 'Nordosten'];
+/** Himmelsrichtung eines Kartenvektors, so wie man sie auf dem Bildschirm sieht (oben = Norden). */
+export function himmelsrichtung(dx: number, dy: number, lang = false) {
+  const ang = Math.atan2((dx + dy) / 2, dx - dy), i = ((Math.round(ang / (Math.PI / 4)) % 8) + 8) % 8;
+  return (lang ? RICHTUNG_LANG : RICHTUNG)[i];
+}
+/** Spieltage pro Jahreszeit – hängt von der Spielart ab (modi.json). */
+export const seasonLen = () => MODI[G.s.modus || 'lang'].jahreszeit;
+export const season = () => Math.floor((G.s.day - 1) / seasonLen()) % 4;
+/** Verbleibende Tage der aktuellen Jahreszeit, heute mitgezählt. */
+export const seasonDaysLeft = () => seasonLen() - ((G.s.day - 1) % seasonLen());
 export const dayStart = () => (season() === 3 ? 420 : 360);
 export const sunset = () => (season() === 3 ? 1080 : 1200);
 export const dayEnd = () => sunset() + sum('night', 0);

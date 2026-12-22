@@ -29,6 +29,7 @@ Z2 ist nach der ersten Simulation bestätigt: guter Spieler etwa 58, schwächere
 |---|---|---|---|
 | 0–2 | Konzept, Prototyp, neues Projekt `spiel/` mit Tests und automatischer Veröffentlichung | – | erledigt |
 | 2b | Aufträge mit Geldbonus, Ansitzleiter/Hochsitz, Lockrufe | – | erledigt |
+| 5–6c | Feinschliff nach Test 1: Issues #3 (Epochenname), #4 (Tasten um WASD), #6 (Gerben über Nacht), #7 (Locken stärker, mit Richtung); Jahreszeiten 2 bzw. 3 Tage je Spielart | Z2, Z3, Z4 | umgesetzt, wird getestet |
 | 5–6b | Wolf und Bär schon in der Steinzeit (Wölfe nur an Winterabenden mutig, Schamane statt Bader) | Z1, Z2 | umgesetzt, wird getestet |
 | 5–6 | Epochen 3–5: Frühe Neuzeit, 19. Jahrhundert, Heute, Meisterjäger | Z1 | erledigt, wird getestet |
 | **A** | **Simulation und Balancing:** Bot-Jäger (`npm run sim`) misst Spieltage je Epoche, Einnahmequellen und Forschungskäufe. Erste Runde: Kosten für Epochensprung und Forschung erhöht, Meisterjäger um Abschussplan und Revierpacht erweitert (siehe [balancing.md](balancing.md)). Weiter: echte Spieldauern von Testern einarbeiten | Z1, Z2, Z3 | erste Runde umgesetzt, wird getestet |

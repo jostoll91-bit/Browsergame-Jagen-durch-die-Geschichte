@@ -1,7 +1,7 @@
 // Revierarbeit: Aufträge, Ansitze, Lockrufe und Kirrungen.
-import { CALLS, GOODS, SP } from './data';
+import { CALLS, GOODS, LURE, SP } from './data';
 import {
-  E, G, R, abs, callsAvailable, contractMul, curN, dist, has, isProtected, kirrungAvailable, log, maxContracts, maxStands,
+  E, G, R, abs, callsAvailable, contractMul, curN, dist, has, himmelsrichtung, isProtected, kirrungAvailable, log, maxContracts, maxStands,
   price, season, sfx, standKind,
 } from './game';
 import { CAMP, WALD, T, ix, land, nearHof } from './map';
@@ -92,17 +92,26 @@ export function call(id: string) {
   s.callUntil = abs() + 30;
   sfx('call:' + c.id);
   const inSeason = c.seasons.includes(season());
-  let came = 0, scared = 0;
+  let scared = 0, inRange = 0, sx = 0, sy = 0;
+  const came: Partial<Record<SpeciesId, number>> = {};
   for (const a of s.an) {
     if (SP[a.sp].pred || a.st === 'flee' || a.wound) continue;
     const d = dist(a, s.h);
-    if (d > 14) continue;
+    if (d > LURE.reichweite) continue;
     if (c.sp.includes(a.sp)) {
-      if (R() < (inSeason ? 0.75 : 0.2)) { a.lure = { x: s.h.x, y: s.h.y, until: abs() + 90 }; a.lured = 1; a.st = 'graze'; a.wait = 0; came++; }
+      inRange++;
+      if (R() < (inSeason ? LURE.chance : LURE.chanceAus)) {
+        a.lure = { x: s.h.x, y: s.h.y, until: abs() + 90 }; a.lured = 1; a.st = 'graze'; a.wait = 0;
+        came[a.sp] = (came[a.sp] || 0) + 1; sx += a.x - s.h.x; sy += a.y - s.h.y;
+      }
     } else if (d < 5) { a.st = 'alert'; a.t = 2; scared++; }
   }
-  if (came) log(`${c.n}: ${came === 1 ? 'Ein Stück antwortet' : came + ' Stück antworten'} und ${came === 1 ? 'kommt' : 'kommen'} näher. Bleib ruhig!`, 'g');
-  else log(`${c.n}: Nichts rührt sich.${inSeason ? '' : ' Vielleicht ist es die falsche Jahreszeit.'}`);
+  const n = Object.values(came).reduce((x, y) => x + y, 0);
+  if (n) {
+    const wer = (Object.entries(came) as [SpeciesId, number][]).map(([sp, k]) => (k === 1 ? (sp === 'gans' || sp === 'nilgans' ? 'eine ' : sp === 'dam' ? 'ein Stück ' : 'ein ') : k + ' × ') + SP[sp].n).join(' und ');
+    log(`${c.n}: Antwort aus ${himmelsrichtung(sx, sy, true)} – ${wer} ${n === 1 ? 'kommt' : 'kommen'} näher. Bleib still stehen!`, 'g');
+  } else if (!inRange) log(`${c.n}: Nichts rührt sich – im Umkreis ist gerade kein passendes Wild. Versuch es an einer anderen Stelle.`);
+  else log(`${c.n}: Nichts rührt sich.${inSeason ? ' Versuch es gleich noch einmal.' : ' Außerhalb der richtigen Jahreszeit antwortet seltener etwas.'}`);
   if (scared) log('Anderes Wild in der Nähe ist misstrauisch geworden.');
 }
 /** Taste R: wählt den Ruf, der gerade am besten passt. */

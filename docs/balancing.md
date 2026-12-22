@@ -86,6 +86,19 @@ Seit Wolf (Rudel aus 3) und Bär (einer) schon in der Steinzeit vorkommen, dauer
 
 Alle Werte bleiben im Ziel (Epoche 10–20, Meisterjäger 60–90 Spieltage). Die Tabelle unter „Spielarten“ ist der Stand davor.
 
+## Kürzere Jahreszeiten (22.12.2026)
+
+Eine Jahreszeit dauert jetzt 2 Tage im schnellen und 3 Tage im langen Spiel (vorher 7). Damit erlebt jede Epoche Brunft, Blattzeit, Gänsezug und Winter. Gleichzeitig wurden Lockrufe stärker (Reichweite 20 statt 14 Felder, außerhalb der Jahreszeit 40 statt 20 %) und Gerben dauert 8 statt 48 Stunden. Je 10 Durchläufe:
+
+| Spielart | Spielertyp | Steinzeit | Mittelalter | Frühe Neuzeit | 19. Jh. | Meisterjäger (vorher) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Lang | gut | 11 | 12 | 11 | 12 | Tag 54 (60) |
+| Lang | schwächer | – | – | – | – | Tag 67 (70) |
+| Schnell | gut | 6 | 7 | 6 | 6 | Tag 29 (31) |
+| Schnell | schwächer | – | – | – | – | Tag 34 (36) |
+
+Die Spiele werden etwas kürzer. Der Grund: Vorher fiel die letzte Epoche beim guten Bot zufällig fast ganz in den Winter (kurze Tage, keine Gänse); jetzt verteilt sie sich auf alle Jahreszeiten, die Einnahmen in „Heute“ sind etwa doppelt so hoch. Der schwächere Spieler liegt mit 67 Tagen weiter im Ziel (60–90), der gute Bot entspricht eher einem Bestzeit-Jäger. Falls echte Durchläufe deutlich unter 60 Tagen bleiben, die Meisterjäger-Anforderungen in „Heute“ leicht anheben.
+
 ## Spielzeit
 
 Ein Spieltag dauert bei Tempo 1× etwa **2,5 Minuten** echte Zeit (Sommer 14, Winter 11 Spielstunden). Bis zum Meisterjäger sind das reine Spielzeit:

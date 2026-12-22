@@ -3,8 +3,8 @@
 import '@fontsource/alegreya-sans/latin-400.css';
 import '@fontsource/alegreya-sans/latin-700.css';
 import '@fontsource/alegreya-sc/latin-700.css';
-import { EP, SEASON_LEN, SP, TECH, TRANSPORT } from './core/data';
-import { G, transports } from './core/game';
+import { EP, SP, TECH, TRANSPORT } from './core/data';
+import { G, seasonLen, transports } from './core/game';
 import { CAMP, buildMap, type House, type Tree } from './core/map';
 import { newState } from './core/state';
 import type { Animal, Carcass, SpeciesId, TransportId } from './core/types';
@@ -128,7 +128,7 @@ function frame(now: number) {
   const ep = +$('ep').value, se = +$('sea').value, zoom = +$('zoom').value, anim = $('anim').checked, tm = +$('tm').value;
   const s = G.s;
   if (s.ep !== ep) { s.ep = ep; buildMap(ep); }
-  PAL_SEA = se; s.day = se * SEASON_LEN + 2; s.tm = tm; s.wind = { a: 0.6, s: $('wind').checked ? 1 : 0.3 };
+  PAL_SEA = se; s.day = se * seasonLen() + 1; s.tm = tm; s.wind = { a: 0.6, s: $('wind').checked ? 1 : 0.3 };
   $('tmT').textContent = `${String(Math.floor(tm / 60)).padStart(2, '0')}:${String(tm % 60).padStart(2, '0')}`;
   const t = anim ? now : 0;
   updateSun();

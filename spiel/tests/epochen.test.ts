@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EP, GOODS, LAST_EPOCH, SAVE_V, TECH, TRANSPORT } from '../src/core/data';
-import { G, cap, maxStands, onStand, range, reload, sunset, spoilFresh, transport, transports } from '../src/core/game';
+import { G, cap, dist, maxStands, onStand, range, reload, sunset, spoilFresh, transport, transports } from '../src/core/game';
 import { GLEIS, STRASSE, T, CAMP } from '../src/core/map';
 import { detect, spawnDay, updateAnimal, wolvesBold } from '../src/core/animals';
 import { shoot, resolveShot, PROTECTED_FINE } from '../src/core/hunter';
@@ -137,7 +137,7 @@ describe('Ansitz und Lockrufe', () => {
     expect(detect(a)).toBe('see');
   });
   it('Lockrufe ziehen passendes Wild heran – in der richtigen Jahreszeit', () => {
-    setup({ ep: 2, day: 8 }); // Sommer
+    setup({ ep: 2, day: 5 }); // Sommer
     G.s.tech.lockrufe = 1;
     G.s.an = [];
     const rehe = [0, 1, 2, 3, 4, 5].map(i => animal({ sp: 'reh', x: G.s.h.x + 8, y: G.s.h.y + i * 0.5, herd: 100 + i }));
@@ -172,13 +172,13 @@ describe('Wolf und Bär in der Steinzeit', () => {
     expect(G.s.an.filter(a => a.sp === 'baer').length).toBe(1);
   });
   it('Steinzeit-Wölfe sind nur an Winterabenden mutig, im Mittelalter auch an Sommerabenden', () => {
-    setup({ ep: 1, day: 8, tut: -1 }); // Sommer
+    setup({ ep: 1, day: 5, tut: -1 }); // Sommer
     G.s.tm = 1150; expect(wolvesBold()).toBe(false);
     G.s.day = 22; // Winter
     G.s.tm = 600; expect(wolvesBold()).toBe(false);
     G.s.tm = 1000; expect(wolvesBold()).toBe(true);
     G.s.tut = 0; expect(wolvesBold()).toBe(false);
-    setup({ ep: 2, day: 8, tut: -1 });
+    setup({ ep: 2, day: 5, tut: -1 });
     G.s.tm = 1150; expect(wolvesBold()).toBe(true);
   });
   it('nach einem Angriff in der Steinzeit behandelt der Schamane', () => {
@@ -210,5 +210,34 @@ describe('Gerben', () => {
     G.s.tm = sunset(); endDay();
     expect(G.s.inv.leder).toBe(3);
     expect(G.s.tan.length).toBe(0);
+  });
+});
+
+describe('Locken bis in Schussweite', () => {
+  it('ein angelocktes Reh kommt bis in Schussweite, wenn der Jäger still steht', () => {
+    let erfolg = 0;
+    for (let k = 0; k < 20; k++) {
+      setup({ ep: 2, day: 5, tut: -1 }); // Sommer: Blattzeit
+      G.s.tech.lockrufe = 1; G.s.an = []; G.s.wind = { a: 0, s: 0.2 };
+      G.s.h.x = CAMP.x + 10; G.s.h.y = CAMP.y; G.s.h.moving = 0;
+      const reh = animal({ sp: 'reh', x: G.s.h.x + 12, y: G.s.h.y + 3, herd: 200 });
+      while (!reh.lure) { G.s.callUntil = 0; call('fiepen'); }
+      let nah = false;
+      for (let t = 0; t < 4000 && !nah; t++) {
+        updateAnimal(reh, 0.05);
+        if (reh.st === 'flee') break;
+        if (dist(reh, G.s.h) <= range()) nah = true;
+      }
+      if (nah) erfolg++;
+    }
+    expect(erfolg).toBeGreaterThanOrEqual(15);
+  });
+  it('der Ruf reicht 20 Felder weit und sagt die Richtung', () => {
+    const events = setup({ ep: 2, day: 5, tut: -1 });
+    G.s.tech.lockrufe = 1; G.s.an = [];
+    G.s.h.x = CAMP.x + 10; G.s.h.y = CAMP.y;
+    const reh = animal({ sp: 'reh', x: G.s.h.x + 18, y: G.s.h.y, herd: 201 });
+    while (!reh.lure) { G.s.callUntil = 0; call('fiepen'); }
+    expect(events.some(e => /Antwort aus [A-Z]/.test(JSON.stringify(e)))).toBe(true);
   });
 });

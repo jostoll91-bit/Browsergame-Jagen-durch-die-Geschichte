@@ -4,7 +4,7 @@ export type SpeciesId =
   | 'hirsch' | 'dam' | 'reh' | 'mufflon' | 'schwein' | 'biber' | 'fuchs' | 'marder' | 'waschbaer' | 'marderhund'
   | 'hase' | 'gans' | 'nilgans' | 'taube' | 'fasan' | 'wolf' | 'baer';
 export type ModusId = 'kurz' | 'lang';
-export interface Modus { n: string; faktor: number; d: string }
+export interface Modus { n: string; faktor: number; jahreszeit: number; d: string }
 export type GoodId = 'fleisch' | 'rauch' | 'fell' | 'leder' | 'pelz' | 'edel' | 'balg' | 'wolfsfell' | 'baerfell' | 'geweih' | 'federn';
 export type Habitat = 'land' | 'biber' | 'ufer' | 'gans' | 'feld' | 'wald' | 'wolf' | 'baer';
 export type TransportId = 'tragen' | 'schlitten' | 'karren' | 'pferd' | 'pferdekarren' | 'pferdewagen' | 'quad' | 'gelaende';

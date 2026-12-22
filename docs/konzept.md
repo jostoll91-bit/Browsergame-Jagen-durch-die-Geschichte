@@ -97,7 +97,7 @@ Ansitze erhöhen die Reichweite zusätzlich (Leiter +0,5, Hochsitz +1,5).
 
 - **Aufträge:** Jede Epoche hat einen Auftraggeber (Sippe, Grundherr, fürstlicher Hof, Gutsherr, Landgasthaus). Morgens kommt eventuell ein neuer Auftrag, z. B. „6 × Frisches Fleisch für das Erntefest – bis Tag 12“. Lieferung im Reiter „Revier“: Marktpreis + Bonus (60 % des Warenwerts + 4 je Epoche, mit Forstordnung/Jagdgenossenschaft mehr) + Wissen. Verpasste Aufträge verfallen. Höchstens 1–3 gleichzeitig.
 - **Ansitz (Taste G):** ab Mittelalter mit Forschung „Ansitzleiter“, ab Frühe Neuzeit Grundausstattung, ab 19. Jh. als Hochsitz. Oben sieht dich Wild viel schlechter (Leiter 35 %, Hochsitz 20 % der Sichtweite), auf dem Hochsitz wittert es dich auch schlechter; Reichweite +0,5 bzw. +1,5. Man klickt auf den Ansitz zum Hinaufsteigen.
-- **Lockrufe (Taste R):** Fiepen (Reh, Sommer), Röhren (Hirsch/Damwild, Herbst), Mauspfeife (Fuchs, Marderhund, Waschbär, ganzjährig), ab Frühe Neuzeit Gänselocker (Frühjahr/Herbst). In der richtigen Jahreszeit kommen 75 % des passenden Wilds im Umkreis von 14 Feldern heran, sonst 20 %. Anderes Wild in der Nähe wird misstrauisch. Danach 30 Minuten Pause.
+- **Lockrufe (Taste R):** Fiepen (Reh, Sommer), Röhren (Hirsch/Damwild, Herbst), Mauspfeife (Fuchs, Marderhund, Waschbär, ganzjährig), ab Frühe Neuzeit Gänselocker (Frühjahr/Herbst). In der richtigen Jahreszeit kommen 75 % des passenden Wilds im Umkreis von 20 Feldern heran, sonst 40 % (Werte in `lockrufe.json`). Die Meldung nennt Art und Richtung („Antwort aus Nordwesten – ein Fuchs kommt näher“), der Knopf zeigt den gewählten Ruf. Anderes Wild in der Nähe wird misstrauisch. Danach 30 Minuten Pause.
 - **Kirrung (Heute):** bis zu 2 Futterstellen; Wildschweinrotten in der Umgebung ziehen stündlich mit etwas Glück dorthin.
 - **Idee, zurückgestellt (nach 1.0):** Jagdrecht und Wilderei, Förster und Wilderer – siehe Offene Fragen.
 
@@ -192,7 +192,7 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 | Transport | Eigene Progression vom gezogenen Schlitten über Pferde bis zu Quad/ATV |
 | Gefahren | Ab der Steinzeit Wölfe und Bären, denen man ausweicht oder sich stellt; Steinzeit-Wölfe nur an Winterabenden gefährlich |
 | Laufende Kosten | Pferde brauchen Futter (umgesetzt); Treibstoff für Fahrzeuge folgt |
-| Jahreszeit-Länge | 7 Spieltage (vorerst) |
+| Jahreszeit-Länge | Je nach Spielart: 2 Spieltage im schnellen, 3 im langen Spiel – ein Jahr dauert etwa so lange wie eine Epoche, jede Epoche erlebt jede Jahreszeit (Wert `jahreszeit` in `modi.json`). Die Kopfzeile zeigt, wie viele Tage die Jahreszeit noch dauert. |
 | Technik | Vite + TypeScript ohne Engine; Logik getrennt von der Darstellung; kein Umstieg auf Phaser geplant |
 | Mittelalter-Ausbau | Aufträge mit Geldbonus (in allen Epochen), Ansitzleiter, Lockrufe – umgesetzt |
 | Epochen 3–5 | Umgesetzt: laute Feuerwaffen, Kühlung, wählbarer Transport, geschützte Arten, Nachtjagd, Kirrung |

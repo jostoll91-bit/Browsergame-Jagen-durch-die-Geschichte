@@ -213,7 +213,7 @@ export function drawHofHouses(now: number) {
   // Eiskeller (Erdhügel mit Tür) / Kühlzelle
   if (ep === 3 ? has('eiskeller') : ep === 4) {
     const [a, b] = iso(12.4, 17.4);
-    c.fillStyle = s.day % 28 > 20 ? '#e8eef0' : '#6b8a3a'; el(a, b - 4, 18, 9); c.fillStyle = '#7d7a72'; poly(a - 5, b + 2, a + 5, b + 2, a + 5, b - 7, a - 5, b - 7); c.fillStyle = '#3a2616'; rect(a - 3, b - 6, 6, 8);
+    c.fillStyle = season() === 3 ? '#e8eef0' : '#6b8a3a'; el(a, b - 4, 18, 9); c.fillStyle = '#7d7a72'; poly(a - 5, b + 2, a + 5, b + 2, a + 5, b - 7, a - 5, b - 7); c.fillStyle = '#3a2616'; rect(a - 3, b - 6, 6, 8);
   }
   if (ep >= 5 && has('kuehlzelle')) house(12.0, 17.0, 0.9, 0.9, 14, 2, '#f7f7f7', '#e2e4e6', '#c9ccd0', '#b9bcc0', false);
   if (s.dog) house(14.4, 18.1, 0.6, 0.6, 7, 5, '#8a6440', '#755434', '#5a3b22', '#4a3020', false);

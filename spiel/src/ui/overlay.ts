@@ -26,7 +26,7 @@ export function showHelp() {
   <li><b>Beute anklicken</b> zum Aufnehmen, am Hof wird sie zerlegt. Frisches Fleisch verdirbt: räuchern oder verkaufen.</li>
   <li><b>Fallen (F)</b> fangen Kleinwild, am besten nahe am Wasser.</li>
   ${maxStands() ? '<li><b>Ansitz (G):</b> baut eine Leiter oder einen Hochsitz. Klick darauf, um hinaufzusteigen.</li>' : ''}
-  ${callsNow().length ? '<li><b>Lockrufe (R):</b> in der richtigen Jahreszeit kommt Wild zu dir. Still halten!</li>' : ''}
+  ${callsNow().length ? '<li><b>Lockrufe (R):</b> passendes Wild in der Nähe kommt zu dir – in der richtigen Jahreszeit fast immer (Fiepen: Sommer, Röhren: Herbst, Mauspfeife: immer). Still stehen, Wind beachten!</li>' : ''}
   ${ep >= 2 ? '<li><b>Reiter „Revier“:</b> Aufträge mit Bonus, Lockrufe und Ansitze.</li>' : ''}
   ${E().wolvesBold ? '<li class="warn">Wölfe (rot markiert) sind ' + (E().wolvesBold === 'winter' ? 'an Winterabenden' : 'abends und im Winter') + ' gefährlich' + (E().fauna.baer ? ', Bären immer aus der Nähe' : '') + `. Am ${ep === 1 ? 'Lager' : 'Hof'} bist du sicher.</li>` : ''}
   <li><b>Ziel:</b> ${E().next ? `die Schlüsseltechnologien und genug ${curN()} für den Epochensprung – in möglichst wenigen Spieltagen.` : 'Meisterjäger werden – vier Trophäen, der Abschussplan und ein eigenes Revier (siehe Forschung).'}</li></ul>
