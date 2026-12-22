@@ -79,7 +79,7 @@ Nach dem ersten Test wurde die Steinzeit-Reichweite gesenkt, damit spätere Epoc
 
 Ansitze erhöhen die Reichweite zusätzlich (Leiter +0,5, Hochsitz +1,5).
 
-### Mittelalter im Detail (im Prototyp umgesetzt)
+### Mittelalter im Detail
 
 - **Heimatkarte verwandelt:** Lager → Hof mit Fachwerkhaus und Räucherkammer; Felder um den Hof; Weg ins Dorf (Süden) und Weg mit Brücke über den Fluss (Osten). In beiden Epochen gibt es zwei Furten.
 - **Bogen und Pfeile:** Jeder Schuss kostet einen Pfeil. Verfehlte Pfeile findet man zu 50 % wieder, Pfeile im Wild zu 70 % beim Zerlegen. Pfeile schnitzen (2 Federn → 5 Pfeile, mit Pfeilmacherei 10) oder im Dorf kaufen. Gänse und Tauben liefern Federn.
@@ -90,7 +90,7 @@ Ansitze erhöhen die Reichweite zusätzlich (Leiter +0,5, Hochsitz +1,5).
 - **Neue Tiere:** Reh (Bock mit Gehörn), Fuchs, Baummarder (meist über Kastenfallen), Ringeltaube (Schwärme auf Feldern).
 - **Gerberei:** Gerbgrube am Hof, bis zu 3 Felle → Leder in 8 Stunden (abends eingelegt, morgens fertig) (6 → 16 Pfennige).
 - **Transport:** Schlitten bleibt Grundausstattung (10). Handkarren 14 (schnell auf Wegen, langsam im Wald), Packpferd 20 (überall schneller, 3 Pfennige Futter pro Tag, Wild bemerkt dich leichter).
-- **Schlüsseltechnologien:** Langbogen, Jagdhund, Gerberei + 800 Pfennige → Schwarzpulverzeit (im Prototyp das Ende).
+- **Schlüsseltechnologien:** Langbogen, Jagdhund, Gerberei + 800 Pfennige → Frühe Neuzeit.
 - **Testmodus:** Neues Spiel direkt im Mittelalter (ohne Bestzeiten), damit man die Epoche ohne Steinzeit testen kann.
 
 ### Aufträge, Ansitz, Lockrufe, Kirrung (umgesetzt in `spiel/`)

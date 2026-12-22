@@ -39,7 +39,7 @@ Z2 ist nach der ersten Simulation bestätigt: guter Spieler etwa 58, schwächere
 | **D** | **Sound:** komplett im Browser erzeugt (keine Audiodateien). Wind nach Spielwind, Vögel je Jahreszeit, Grillen/Waldkauz nachts, Dorfglocke ab Mittelalter, Zug und Verkehr ab 19. Jahrhundert; Speer, Bogen, Vorderlader, Büchse, Schalldämpfer; Warnlaute von Reh/Hirsch, Sau, Gänsen, Federwild, Fuchs, Wolfsheulen, Bärenknurren, Hund, Lockrufe, Falle, Münzen, Meilenstein; Ton an/aus (`O`) und Lautstärke | Z6 | Grundfassung umgesetzt, wird getestet (Klang später verfeinern) |
 | **E** | **Mehr Tiefe** (nach Bedarf aus den Tests): Wetter, Tierverhalten nach Tageszeit, Jagdbuch und Trophäenwand, Ereignisse (Treibjagd, Wilderer, Schweinepest), Übergangstexte zwischen den Epochen; zurückgestellt bis nach 1.0: Jagdrecht und Wilderei, Förster | Spielspaß | offen |
 | **F** | **Grafik:** Stil-Leitfaden (fertig), zentrale Stilwerte, Stil-Musterseite, erster Durchgang (fugenloses Gelände, Bodendetails, Umriss, Schatten nach Sonnenstand, wippende Figuren, Baumvarianten im Wind, glitzerndes Wasser, Rauch im Dorf). Zweiter Durchgang: kleine Arten deutlicher, Jäger je Epoche, Fahrzeuge (Jäger auf dem Quad, im Geländewagen, Pferd am Führstrick), Häuser mit Fenstern und Mauerwerk je Epoche, Hausgarten | Z7 | umgesetzt, wird getestet |
-| **G** | **Abschluss:** Fehler beheben, Browser-Tests, Lizenzliste prüfen, Version 1.0 | Z9, Z10 | offen |
+| **G** | **Abschluss:** Fehler beheben, Browser-Tests, Lizenzliste prüfen, Testmodus entfernen oder behalten, Version 1.0 | Z9, Z10 | offen |
 
 Reihenfolge: A → B → C → D, E nach Bedarf; F läuft parallel, sobald der Grafikstil entschieden ist.
 
@@ -55,7 +55,7 @@ Alles, was nicht von uns selbst stammt (Grafiken, Sounds, Schriften, Code-Biblio
 
 ## Testen
 
-Der Prototyp (`prototyp/index.html`) bleibt eingefroren zum Vergleich. Weiterentwickelt wird nur `spiel/`.
+Der frühere Prototyp ist entfernt (22.12.2026), es gibt nur noch `spiel/`. Der Testmodus (direkt in einer späteren Epoche starten) bleibt, bis alle Epochen durchgetestet sind; vor Version 1.0 wird entschieden, ob er drin bleibt.
 
 Beim Spielen notieren, am besten als GitHub-Issue (ein Punkt pro Issue):
 

@@ -21,4 +21,4 @@ Alle Grafiken (Platzhalter), Texte, Spieldaten und der Spielcode sind selbst ers
 
 ## Hinweis zum Prototyp
 
-`prototyp/index.html` lädt seine Schriften noch direkt von Google Fonts. Er ist eingefroren und gehört nicht zur Version 1.0; vor einer Veröffentlichung wird er aus der Seite entfernt oder ebenfalls umgestellt.
+Der frühere Prototyp, der Schriften noch von Google Fonts lud, ist seit dem 22.12.2026 entfernt. Das Spiel lädt nichts von fremden Servern.

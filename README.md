@@ -25,10 +25,9 @@ Alle fünf Epochen sind spielbar: Steinzeit, Mittelalter, Frühe Neuzeit, 19. Ja
 
 Online spielen: https://jostoll91-bit.github.io/Browsergame-Jagen-durch-die-Geschichte/
 
-- Neue Fassung: `…/spiel/`
-- Prototyp: `…/prototyp/` (oder lokal `prototyp/index.html` im Browser öffnen)
+Die Startseite leitet direkt zum Spiel unter `…/spiel/` weiter.
 
-### Entwickeln (neue Fassung)
+### Entwickeln
 
 Voraussetzung: Node.js 22.
 
@@ -39,7 +38,7 @@ npm run dev     # Spiel lokal mit automatischem Neuladen
 npm test        # Tests der Spiellogik
 npm run build   # Typprüfung und fertige Seite in spiel/dist
 npm run sim     # Bot-Jäger: misst Spieldauer und Einnahmen (siehe docs/balancing.md)
-``` Es wird kein Build und kein Server benötigt.
+```
 
 Auf dem Handy: Tippen statt Klicken, mit einem Finger ziehen verschiebt die Karte, zwei Finger zoomen; „Menü“ öffnet Lager, Revier, Forschung und Ziele.
 
@@ -58,11 +57,9 @@ Stil-Musterseite mit allen Grafiken: `spiel/muster.html` (online unter …/spiel
 ## Aufbau
 
 ```
-spiel/                Neue Fassung: Vite + TypeScript (siehe docs/projektplan.md)
-seite/index.html      Startseite für GitHub Pages (Auswahl Spiel / Prototyp)
+spiel/                Das Spiel: Vite + TypeScript (siehe docs/projektplan.md)
+seite/index.html      Startseite für GitHub Pages (leitet zum Spiel weiter)
 .github/workflows/    Automatischer Build und Veröffentlichung
-index.html            Weiterleitung zum Prototyp (nur solange Pages „Deploy from a branch“ nutzt)
-prototyp/index.html   Prototyp Steinzeit + Mittelalter (eingefroren)
 docs/konzept.md       Spielkonzept
 docs/projektplan.md   Projektplan
 ```

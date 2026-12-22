@@ -22,7 +22,7 @@ Browserspiel „Jagen durch die Geschichte“: isometrisches Jagd- und Wirtschaf
 
 ## Aktueller Code
 
-- `spiel/`: die Fassung, an der weiterentwickelt wird. Vite + TypeScript, ohne Engine.
+- `spiel/`: das Spiel. Vite + TypeScript, ohne Engine.
   - `src/data/*.json`: alle Balancing-Werte (Tiere, Waren, Epochen, Technologien, Transport, Lockrufe, Meilensteine). Epochen 1–5 sind vollständig.
   - `src/core/`: Spiellogik ohne DOM und ohne Canvas. Zugriff auf den Zustand über `G` (`core/game.ts`), Meldungen an die Oberfläche nur über `emit`/`log`.
   - `src/render/`: Darstellung mit Canvas 2D, keine Spiellogik hier. Farben und Stilwerte nur in `render/stil.ts`; Grafikänderungen erst auf der Stil-Musterseite (`muster.html`, `src/muster.ts`) prüfen.
@@ -35,10 +35,10 @@ Browserspiel „Jagen durch die Geschichte“: isometrisches Jagd- und Wirtschaf
   - `src/core/meister.ts`: Ziel der letzten Epoche (Trophäen, Abschussplan, Revierpacht; Werte in `epochen.json` unter `meister`).
   - `sim/`: Bot-Jäger für das Balancing (`npm run sim`), Ergebnisse und Vorgehen in `docs/balancing.md`. Nach Änderungen an Balancing-Werten nachmessen.
   - Spielarten in `src/data/modi.json` (schnell = Faktor 0,5 auf Epochensprung, Forschung, Abschussplan, Pacht). Kosten im Code immer über `techKosten`, `sprungKosten`, `pachtKosten`, `planAnzahl` (`core/game.ts`) lesen, nie direkt aus den Daten.
-  - Spielstand-Version `SAVE_V` in `core/data.ts` (aktuell 8); `core/state.ts` migriert ältere Stände (auch die des Prototyps), verwaltet 3 Speicherplätze und die Sicherungsdatei (Export/Import).
+  - Spielstand-Version `SAVE_V` in `core/data.ts` (aktuell 8); `core/state.ts` migriert ältere Stände (auch die des früheren Prototyps, der inzwischen entfernt ist), verwaltet 3 Speicherplätze und die Sicherungsdatei (Export/Import).
   - Mit `#debug` in der Adresse ist der Zustand als `window.__G` erreichbar – nur für automatische Browser-Tests.
   - Technik-Effekte wirken nur in ihrer Epoche; was in späteren Epochen selbstverständlich ist, steht in `epochen.json` unter `base` bzw. in den Grundwerten.
-- `prototyp/index.html`: eingefrorener Prototyp, nur noch zum Vergleich. Nicht mehr ändern.
+- Der frühere Prototyp (eine einzelne HTML-Datei) ist entfernt; er liegt nur noch in der Git-Geschichte. Die Startseite `seite/index.html` leitet zum Spiel weiter.
 - `.github/workflows/pages.yml`: testet, baut und veröffentlicht auf GitHub Pages.
 
 ## Projektziel

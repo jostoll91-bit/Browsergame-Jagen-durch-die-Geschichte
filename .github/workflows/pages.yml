@@ -1,5 +1,5 @@
 # Baut das Spiel bei jedem Push auf main, prüft es mit den Tests und veröffentlicht
-# Startseite, neues Spiel (/spiel/) und Prototyp (/prototyp/) auf GitHub Pages.
+# Startseite (leitet weiter) und Spiel (/spiel/) auf GitHub Pages.
 # Voraussetzung: Einstellungen → Pages → Source: „GitHub Actions“.
 name: GitHub Pages
 
@@ -38,7 +38,6 @@ jobs:
           mkdir -p ../_site
           cp ../seite/index.html ../_site/index.html
           cp -r dist ../_site/spiel
-          cp -r ../prototyp ../_site/prototyp
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

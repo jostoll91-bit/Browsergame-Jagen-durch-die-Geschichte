@@ -6,7 +6,7 @@ import { loadRuns, mergeRuns, newRunId, saveRuns } from './runs';
 
 export const SAVE_KEY = 'jagen_spielstand';
 export const BEST_KEY = 'jagen_bestzeiten';
-// Schlüssel des Prototyps (gleiche Domain auf GitHub Pages) – wird beim ersten Start übernommen
+// Schlüssel des früheren Prototyps (gleiche Domain auf GitHub Pages) – alte Stände werden beim ersten Start weiter übernommen
 export const PROTO_SAVE_KEY = 'jagd_save_v1';
 export const PROTO_BEST_KEY = 'jagd_best_v1';
 
