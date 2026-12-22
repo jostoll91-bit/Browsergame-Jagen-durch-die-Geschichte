@@ -241,16 +241,19 @@ function pille(x: number, y: number, w: number, h: number) {
 function anzeigen() {
   const s = G.s, h = s.h;
   c.font = '700 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'middle';
-  // Last über dem Kopf
-  const [hx, hy] = aufSchirm(h.x, h.y, 52), l = load(), k = cap(), txt = `${l}/${k}`;
-  const farbe = l >= k ? UI.lastVoll : l / k >= 0.75 ? UI.lastFast : UI.last;
-  const tw = c.measureText(txt).width, bw = tw + 30, bx = hx - bw / 2, by = hy - 22;
-  c.fillStyle = 'rgba(28,19,11,.85)'; pille(bx, by, bw, 20); c.fill();
-  c.strokeStyle = farbe; c.lineWidth = 1.5; c.stroke();
-  c.fillStyle = farbe; // kleiner Sack
-  c.beginPath(); c.moveTo(bx + 9, by + 4); c.lineTo(bx + 15, by + 4); c.lineTo(bx + 13.5, by + 7); c.quadraticCurveTo(bx + 19, by + 10, bx + 18, by + 15); c.lineTo(bx + 6, by + 15); c.quadraticCurveTo(bx + 5, by + 10, bx + 10.5, by + 7); c.closePath(); c.fill();
-  c.fillStyle = '#fff8e8'; c.fillText(txt, bx + 22, by + 10.5);
-  // Nachladen: Balken unter den Füßen
+  // Last über dem Kopf – nur wenn der Jäger etwas trägt
+  const l = load(), k = cap();
+  if (l > 0) {
+    const [hx, hy] = aufSchirm(h.x, h.y, 52), txt = `${l}/${k}`;
+    const farbe = l >= k ? UI.lastVoll : l / k >= 0.75 ? UI.lastFast : UI.last;
+    const tw = c.measureText(txt).width, bw = tw + 30, bx = hx - bw / 2, by = hy - 22;
+    c.fillStyle = 'rgba(28,19,11,.85)'; pille(bx, by, bw, 20); c.fill();
+    c.strokeStyle = farbe; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = farbe; // kleiner Sack
+    c.beginPath(); c.moveTo(bx + 9, by + 4); c.lineTo(bx + 15, by + 4); c.lineTo(bx + 13.5, by + 7); c.quadraticCurveTo(bx + 19, by + 10, bx + 18, by + 15); c.lineTo(bx + 6, by + 15); c.quadraticCurveTo(bx + 5, by + 10, bx + 10.5, by + 7); c.closePath(); c.fill();
+    c.fillStyle = '#fff8e8'; c.fillText(txt, bx + 22, by + 10.5);
+  }
+  // Nachladen: Balken unter den Füßen – nur nach einem Schuss
   if (h.cd > 0) {
     const [fx, fy] = aufSchirm(h.x, h.y), p = Math.max(0, Math.min(1, 1 - h.cd / reload()));
     c.fillStyle = 'rgba(28,19,11,.85)'; pille(fx - 20, fy + 8, 40, 7); c.fill();

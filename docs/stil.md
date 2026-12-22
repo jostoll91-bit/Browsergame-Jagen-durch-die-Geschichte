@@ -61,7 +61,7 @@ Alle Stilwerte stehen in `spiel/src/render/stil.ts`, nicht verstreut im Code. Ne
 - Symbole werden als kleine SVGs im Code gezeichnet (`spiel/src/ui/symbole.ts`): Muschel (Steinzeit), Münze, Buch, Sack, Pfeil.
 - Oberflächenfarben stehen in `UI` in `stil.ts` und werden beim Start als CSS-Variablen `--ui-…` gesetzt. Fortschritt hat je Vorgang eine Farbe: Zerlegen Rotbraun, Räuchern Rauchblau, Gerben Ocker, Pfeile Grün.
 - **Meldungen** erscheinen oben links, neueste oben, mit Symbol und Farbe je Art: ✓ Erfolg (gold), ! Warnung (rot), • Hinweis. Die neueste gleitet herein und leuchtet kurz auf, ältere werden kleiner und blasser.
-- **Auf der Karte:** über dem Jäger seine Last, unter ihm der Nachladebalken; über dem Lager/Hof eine Tafel mit den laufenden Arbeiten. Diese Anzeigen haben eine feste Bildschirmgröße, unabhängig vom Zoom.
+- **Auf der Karte:** über dem Jäger seine Last (nur wenn er etwas trägt), unter ihm der Nachladebalken (nur nach einem Schuss); über dem Lager/Hof eine Tafel mit den laufenden Arbeiten. Diese Anzeigen haben eine feste Bildschirmgröße, unabhängig vom Zoom.
 - Mengen im Lager sind farbig hinterlegt (vorhanden: orange). Unter grauen Knöpfen steht, was fehlt („Es fehlen 23 Pfennige“).
 
 ## Prüfen
