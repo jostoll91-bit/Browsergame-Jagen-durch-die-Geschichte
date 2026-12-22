@@ -26,7 +26,7 @@ Browserspiel „Jagen durch die Geschichte“: isometrisches Jagd- und Wirtschaf
   - `src/data/*.json`: alle Balancing-Werte (Tiere, Waren, Epochen, Technologien, Transport, Lockrufe, Meilensteine). Epochen 1–5 sind vollständig.
   - `src/core/`: Spiellogik ohne DOM und ohne Canvas. Zugriff auf den Zustand über `G` (`core/game.ts`), Meldungen an die Oberfläche nur über `emit`/`log`.
   - `src/render/`: Darstellung mit Canvas 2D, keine Spiellogik hier. Farben und Stilwerte nur in `render/stil.ts`; Grafikänderungen erst auf der Stil-Musterseite (`muster.html`, `src/muster.ts`) prüfen.
-  - `src/ui/`: Kopfzeile, Seitenleiste, Dialoge, Eingabe.
+  - `src/ui/`: Kopfzeile, Seitenleiste, Dialoge, Eingabe. Symbole als SVG in `src/ui/symbole.ts`; Oberflächenfarben in `UI` (`render/stil.ts`), als CSS-Variablen `--ui-…` verfügbar.
   - `tests/`: Vitest. Neue Spielmechaniken bekommen einen Test.
   - `src/core/revier.ts`: Aufträge, Ansitze, Lockrufe, Kirrungen.
   - `src/core/tutorial.ts` + `src/ui/tutorial.ts`: geführter erster Tag (Logik bzw. Texte/Schritte). `state.tut` = aktueller Schritt, -1 = aus.

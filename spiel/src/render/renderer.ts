@@ -1,5 +1,5 @@
 // Zeichnet ein Bild: Gelände, Spuren, Objekte (nach Tiefe sortiert), Licht und Wetter.
-import { G, bloodLife, dayStart, has, range, scentMul, season, sunset } from '../core/game';
+import { G, bloodLife, cap, dayStart, has, load, range, reload, scentMul, season, sunset } from '../core/game';
 import { ACKER, BRUECKE, CAMP, FURT, GLEIS, GRAS, H, SAND, STRASSE, W, WALD, WASSER, WEG, WIESE, T, houses, ix, shade, trees } from '../core/map';
 import type { Animal } from '../core/types';
 import { TH, TW, cam, iso, onScreen, view } from './camera';
@@ -8,7 +8,7 @@ import {
   drawAnimal, drawCamp, drawCarcass, drawDog, drawGarden, drawHofHouses, drawHunter, drawKirrung, drawStand, drawTrap, drawTree,
   drawVillageHouse, drawYard, el, ln, poly, setContext, updateSun,
 } from './sprites';
-import { PAL, hash } from './stil';
+import { PAL, UI, hash } from './stil';
 
 let c!: CanvasRenderingContext2D;
 export function initRenderer(ctx: CanvasRenderingContext2D) { c = ctx; setContext(ctx); }
@@ -224,4 +224,54 @@ export function render(now: number) {
     }
   }
   if (sea === 3) { c.fillStyle = 'rgba(255,255,255,.8)'; for (const f of flakes) el(f.x * view.w, f.y * view.h, 1.6, 1.6); }
+  anzeigen();
+}
+
+/** Bildschirmposition eines Kartenpunkts (nach dem Zurücksetzen der Kamera-Transformation). */
+function aufSchirm(x: number, y: number, hoch = 0): [number, number] {
+  const [a, b] = iso(x, y);
+  return [(a - cam.x) * view.zoom + view.w / 2, (b - hoch - cam.y) * view.zoom + view.h / 2];
+}
+function pille(x: number, y: number, w: number, h: number) {
+  const r = h / 2;
+  c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+}
+
+/** Last und Nachladen am Jäger, laufende Arbeiten am Lager – in fester Bildschirmgröße, damit sie auch am Handy lesbar sind. */
+function anzeigen() {
+  const s = G.s, h = s.h;
+  c.font = '700 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'middle';
+  // Last über dem Kopf
+  const [hx, hy] = aufSchirm(h.x, h.y, 52), l = load(), k = cap(), txt = `${l}/${k}`;
+  const farbe = l >= k ? UI.lastVoll : l / k >= 0.75 ? UI.lastFast : UI.last;
+  const tw = c.measureText(txt).width, bw = tw + 30, bx = hx - bw / 2, by = hy - 22;
+  c.fillStyle = 'rgba(28,19,11,.85)'; pille(bx, by, bw, 20); c.fill();
+  c.strokeStyle = farbe; c.lineWidth = 1.5; c.stroke();
+  c.fillStyle = farbe; // kleiner Sack
+  c.beginPath(); c.moveTo(bx + 9, by + 4); c.lineTo(bx + 15, by + 4); c.lineTo(bx + 13.5, by + 7); c.quadraticCurveTo(bx + 19, by + 10, bx + 18, by + 15); c.lineTo(bx + 6, by + 15); c.quadraticCurveTo(bx + 5, by + 10, bx + 10.5, by + 7); c.closePath(); c.fill();
+  c.fillStyle = '#fff8e8'; c.fillText(txt, bx + 22, by + 10.5);
+  // Nachladen: Balken unter den Füßen
+  if (h.cd > 0) {
+    const [fx, fy] = aufSchirm(h.x, h.y), p = Math.max(0, Math.min(1, 1 - h.cd / reload()));
+    c.fillStyle = 'rgba(28,19,11,.85)'; pille(fx - 20, fy + 8, 40, 7); c.fill();
+    c.fillStyle = UI.nachladen; pille(fx - 19, fy + 9, 38 * p, 5); if (p > 0.1) c.fill();
+  }
+  // Laufende Arbeiten am Lager/Hof
+  const zeilen: [string, string, number][] = [];
+  if (s.queue.length) zeilen.push(['Zerlegen', UI.zerlegen, s.queue[0].p]);
+  for (const r of s.smoke) zeilen.push(['Räuchern', UI.rauch, r.p]);
+  for (const r of s.tan) zeilen.push(['Gerben', UI.gerben, r.p]);
+  for (const r of s.craft) zeilen.push(['Pfeile', UI.schnitzen, r.p]);
+  if (!zeilen.length) return;
+  const [cx, cy] = aufSchirm(CAMP.x, CAMP.y, 96), W0 = 132, H0 = 8 + zeilen.length * 17;
+  const x0 = cx - W0 / 2, y0 = cy - H0;
+  c.fillStyle = 'rgba(28,19,11,.85)'; c.beginPath(); c.roundRect(x0, y0, W0, H0, 7); c.fill();
+  c.font = '600 12px "Alegreya Sans", sans-serif';
+  zeilen.forEach(([n, f, p], i) => {
+    const y = y0 + 6 + i * 17;
+    c.fillStyle = f; c.beginPath(); c.arc(x0 + 10, y + 6, 4, 0, 7); c.fill();
+    c.fillStyle = '#f3e7cc'; c.fillText(n, x0 + 18, y + 6.5);
+    c.fillStyle = 'rgba(255,255,255,.18)'; pille(x0 + 72, y + 2, 52, 8); c.fill();
+    c.fillStyle = f; pille(x0 + 72, y + 2, Math.max(8, 52 * Math.min(1, p)), 8); c.fill();
+  });
 }

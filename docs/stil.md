@@ -56,7 +56,13 @@ Alle Stilwerte stehen in `spiel/src/render/stil.ts`, nicht verstreut im Code. Ne
 
 - Holz und Pergament: dunkelbraune Leisten, cremefarbenes Papier. Die Schrift ist Alegreya Sans, Überschriften in Alegreya SC.
 - Knöpfe haben eine Mindestgröße von 40 px Höhe zum Tippen. Wichtige Knöpfe sind dunkelbraun mit heller Schrift.
-- Meldungen erscheinen als dunkle, halbtransparente Leisten oben links.
+- Grundschrift 17 px am PC (Handy 14–15 px). Kopfzeile am PC größer, Spielname 28 px.
+- **Geld, Wissen, Pfeile und Last** stehen als farbige Felder mit Symbol in der Kopfzeile (Gold, Hellblau, Sand, Grün; Last wird bei ¾ orange und voll rot). Auf dem Handy nur Symbol und Zahl.
+- Symbole werden als kleine SVGs im Code gezeichnet (`spiel/src/ui/symbole.ts`): Muschel (Steinzeit), Münze, Buch, Sack, Pfeil.
+- Oberflächenfarben stehen in `UI` in `stil.ts` und werden beim Start als CSS-Variablen `--ui-…` gesetzt. Fortschritt hat je Vorgang eine Farbe: Zerlegen Rotbraun, Räuchern Rauchblau, Gerben Ocker, Pfeile Grün.
+- **Meldungen** erscheinen oben links, neueste oben, mit Symbol und Farbe je Art: ✓ Erfolg (gold), ! Warnung (rot), • Hinweis. Die neueste gleitet herein und leuchtet kurz auf, ältere werden kleiner und blasser.
+- **Auf der Karte:** über dem Jäger seine Last, unter ihm der Nachladebalken; über dem Lager/Hof eine Tafel mit den laufenden Arbeiten. Diese Anzeigen haben eine feste Bildschirmgröße, unabhängig vom Zoom.
+- Mengen im Lager sind farbig hinterlegt (vorhanden: orange). Unter grauen Knöpfen steht, was fehlt („Es fehlen 23 Pfennige“).
 
 ## Prüfen
 

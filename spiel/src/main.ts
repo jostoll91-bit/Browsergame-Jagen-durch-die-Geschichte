@@ -18,6 +18,10 @@ import { bindInput, updateCamera } from './ui/input';
 import { showEvent, showWelcome, ui } from './ui/overlay';
 import { updateTutorial } from './ui/tutorial';
 import { drawMinimap } from './render/minimap';
+import { UI } from './render/stil';
+
+// Oberflächenfarben aus stil.ts als CSS-Variablen bereitstellen
+for (const [k, v] of Object.entries(UI)) document.documentElement.style.setProperty('--ui-' + k, v);
 import { panelState, renderPanel, updateHud } from './ui/panel';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -33,7 +37,8 @@ const logs: { text: string; kind?: string }[] = [];
 on(e => {
   if (e.type === 'log') {
     logs.unshift(e); if (logs.length > 5) logs.pop();
-    $('log').innerHTML = logs.map(l => `<div class="${l.kind || ''}">${l.text}</div>`).join('');
+    // Neueste Meldung oben, mit Farbe und Symbol je Art (g = Erfolg, w = Warnung, sonst Hinweis); ältere werden blasser.
+    $('log').innerHTML = logs.map((l, i) => `<div class="${l.kind || 'i'}${i === 0 ? ' neu' : ''}">${l.text}</div>`).join('');
   } else if (e.type === 'center') centerOn(G.s.h.x, G.s.h.y);
   else if (e.type === 'sfx') { playSfx(e.id, e.sp, e.x, e.y); return; }
   else showEvent(e);

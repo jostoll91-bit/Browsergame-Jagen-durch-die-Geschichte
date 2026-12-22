@@ -33,6 +33,25 @@ export const STIL = {
   schatten: 0.22,        // Grunddeckkraft der Schatten
 };
 
+/** Farben der Oberfläche (Kopfzeile, Lager, Anzeigen am Jäger und am Lager).
+ *  Werden beim Start als CSS-Variablen gesetzt (--ui-…), damit Karte und Seitenleiste dieselben Farben nutzen. */
+export const UI = {
+  geld: '#f0c35a',       // Muscheln/Pfennige/…: Gold
+  wissen: '#8ec5e8',     // Wissen: Hellblau
+  last: '#9fcf6a',       // Last mit Platz: Grün
+  lastFast: '#e8a54a',   // Last fast voll
+  lastVoll: '#e0603a',   // Last voll
+  pfeile: '#d9c7a0',
+  zerlegen: '#c0603a',   // Fortschritt Zerlegen: Rotbraun
+  rauch: '#8fa9ba',      // Räuchern: Rauchblau
+  gerben: '#d4a03c',     // Gerben: Ocker
+  schnitzen: '#7fae52',  // Pfeile schnitzen: Grün
+  nachladen: '#f3e7cc',  // Nachladebalken am Jäger
+  gut: '#e8a54a',        // Meldung: Erfolg
+  warn: '#e0603a',       // Meldung: Warnung/Gefahr
+  info: '#a8957a',       // Meldung: neutral
+};
+
 /** Zusätzliche Vergrößerung kleiner Arten, damit man sie am Handy unterscheiden kann. */
 export const KLEIN: Record<string, number> = {
   fuchs: 1.25, marder: 1.3, waschbaer: 1.3, marderhund: 1.3, hase: 1.25, taube: 1.35, biber: 1.2, fasan: 1.15,
