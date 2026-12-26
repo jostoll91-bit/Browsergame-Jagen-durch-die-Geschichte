@@ -27,15 +27,18 @@ Browserspiel „Jagen durch die Geschichte“: isometrisches Jagd- und Wirtschaf
   - `src/core/`: Spiellogik ohne DOM und ohne Canvas. Zugriff auf den Zustand über `G` (`core/game.ts`), Meldungen an die Oberfläche nur über `emit`/`log`.
   - `src/render/`: Darstellung mit Canvas 2D, keine Spiellogik hier. Farben und Stilwerte nur in `render/stil.ts`; Grafikänderungen erst auf der Stil-Musterseite (`muster.html`, `src/muster.ts`) prüfen.
   - `src/ui/`: Kopfzeile, Seitenleiste, Dialoge, Eingabe. Symbole als SVG in `src/ui/symbole.ts`; Oberflächenfarben in `UI` (`render/stil.ts`), als CSS-Variablen `--ui-…` verfügbar.
-  - `tests/`: Vitest. Neue Spielmechaniken bekommen einen Test.
+  - `tests/`: Vitest. Neue Spielmechaniken bekommen einen Test. `tests/browser.mjs` (`npm run build && npm run test:browser`, braucht Chrome) prüft fünf Bildschirmgrößen auf Überläufe, Pause, Zurück-Taste und den geführten ersten Tag – nach Änderungen an der Oberfläche laufen lassen.
   - `src/core/revier.ts`: Aufträge, Ansitze, Lockrufe, Kirrungen.
   - `src/core/tutorial.ts` + `src/ui/tutorial.ts`: geführter erster Tag (Logik bzw. Texte/Schritte). `state.tut` = aktueller Schritt, -1 = aus.
   - `src/core/runs.ts`: lokale Bestenliste (Durchläufe mit Name, Tage bis „Heute“/Meisterjäger), Schlüssel `jagen_bestenliste`.
   - `src/ui/sound.ts`: alle Geräusche per Web Audio erzeugt. Die Spiellogik meldet Geräusche nur mit `sfx(id)` (Ereignis `sfx`), nie direkt.
+  - `src/core/ziel.ts`: Stand des nächsten Ziels (Epochensprung bzw. Meisterjäger) für Forschung, Ziele, Zielkarte und Tagesübersicht.
+  - `src/core/rat.ts` + `src/ui/ratkarte.ts`: höchstens ein Rat und die leise Zielkarte; Regeln in `docs/konzept.md` (Abschnitt Entscheidungen, „Rat und Zielkarte“). Neue Ratschläge brauchen einen Test in `tests/rat.test.ts`.
+  - Handymenü: `panelVerdeckt()` (`ui/panel.ts`) hält das Spiel an, solange das Menü die Karte verdeckt – Bedingung identisch mit der Media-Query in `style.css`.
   - `src/core/meister.ts`: Ziel der letzten Epoche (Trophäen, Abschussplan, Revierpacht; Werte in `epochen.json` unter `meister`).
   - `sim/`: Bot-Jäger für das Balancing (`npm run sim`), Ergebnisse und Vorgehen in `docs/balancing.md`. Nach Änderungen an Balancing-Werten nachmessen.
   - Spielarten in `src/data/modi.json` (schnell = Faktor 0,5 auf Epochensprung, Forschung, Abschussplan, Pacht). Kosten im Code immer über `techKosten`, `sprungKosten`, `pachtKosten`, `planAnzahl` (`core/game.ts`) lesen, nie direkt aus den Daten.
-  - Spielstand-Version `SAVE_V` in `core/data.ts` (aktuell 8); `core/state.ts` migriert ältere Stände (auch die des früheren Prototyps, der inzwischen entfernt ist), verwaltet 3 Speicherplätze und die Sicherungsdatei (Export/Import).
+  - Spielstand-Version `SAVE_V` in `core/data.ts` (aktuell 9); `core/state.ts` migriert ältere Stände (auch die des früheren Prototyps, der inzwischen entfernt ist), verwaltet 3 Speicherplätze und die Sicherungsdatei (Export/Import).
   - Mit `#debug` in der Adresse ist der Zustand als `window.__G` erreichbar – nur für automatische Browser-Tests.
   - Technik-Effekte wirken nur in ihrer Epoche; was in späteren Epochen selbstverständlich ist, steht in `epochen.json` unter `base` bzw. in den Grundwerten.
 - Der frühere Prototyp (eine einzelne HTML-Datei) ist entfernt; er liegt nur noch in der Git-Geschichte. Die Startseite `seite/index.html` leitet zum Spiel weiter.
@@ -55,7 +58,8 @@ Version 1.0 ist erreicht, wenn die Kriterien Z1–Z10 in `docs/projektplan.md` e
 
 ## Arbeitsweise
 
-- Kleine, spielbare Schritte; nach jeder Änderung müssen `npm test` und `npm run build` (in `spiel/`) durchlaufen und das Spiel im Browser starten – am PC und in Handy-Breite (390 px).
+- Kleine, spielbare Schritte; nach jeder Änderung müssen `npm test` und `npm run build` (in `spiel/`) durchlaufen und das Spiel im Browser starten – am PC und in Handy-Breite (390 px); bei Oberflächenänderungen zusätzlich `npm run test:browser`.
+- Bedienung folgt den fünf Regeln in `docs/konzept.md` (Abschnitt Entscheidungen, „Bedienung“).
 - Balancing-Werte gehören in Daten (später JSON), nicht verstreut in den Code.
 - Wenn sich Mechaniken oder Entscheidungen ändern: `docs/konzept.md` und `docs/projektplan.md` mitpflegen.
 - Speicherstände tragen eine Versionsnummer; alte Stände müssen weiter laden oder sauber verworfen werden.

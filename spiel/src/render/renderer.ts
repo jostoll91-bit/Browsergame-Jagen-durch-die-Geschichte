@@ -1,5 +1,6 @@
 // Zeichnet ein Bild: Gelände, Spuren, Objekte (nach Tiefe sortiert), Licht und Wetter.
-import { G, bloodLife, cap, dayStart, has, load, range, reload, scentMul, season, sunset } from '../core/game';
+import { G, bloodLife, cap, dayStart, has, load, range, reload, scentMul, season, spoilCarcass, sunset } from '../core/game';
+import { SP } from '../core/data';
 import { ACKER, BRUECKE, CAMP, FURT, GLEIS, GRAS, H, SAND, STRASSE, W, WALD, WASSER, WEG, WIESE, T, houses, ix, shade, trees } from '../core/map';
 import type { Animal } from '../core/types';
 import { TH, TW, cam, iso, onScreen, view } from './camera';
@@ -237,8 +238,45 @@ function pille(x: number, y: number, w: number, h: number) {
   c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
 }
 
+/** Kleines Schild mit Text in fester Bildschirmgröße; farbe = Rand und Punkt. */
+function schild(x: number, y: number, text: string, farbe: string, p?: number) {
+  c.font = '700 12px "Alegreya Sans", sans-serif'; c.textBaseline = 'middle';
+  const tw = c.measureText(text).width, w = tw + 22 + (p !== undefined ? 34 : 0), x0 = x - w / 2, y0 = y - 20;
+  c.fillStyle = 'rgba(28,19,11,.88)'; pille(x0, y0, w, 18); c.fill();
+  c.strokeStyle = farbe; c.lineWidth = 1.5; c.stroke();
+  c.fillStyle = farbe; c.beginPath(); c.arc(x0 + 9, y0 + 9, 3.5, 0, 7); c.fill();
+  c.fillStyle = '#fff8e8'; c.fillText(text, x0 + 16, y0 + 9.5);
+  if (p !== undefined) {
+    c.fillStyle = 'rgba(255,255,255,.2)'; pille(x0 + w - 32, y0 + 6, 26, 6); c.fill();
+    c.fillStyle = farbe; pille(x0 + w - 32, y0 + 6, Math.max(6, 26 * p), 6); c.fill();
+  }
+}
+
+/** Schilder auf der Karte: Fänge in Fallen (immer), liegende Beute und Ansitz-Nummern (nur bei normalem Zoom, damit die Karte ruhig bleibt). */
+function schilder() {
+  const s = G.s, sc = spoilCarcass();
+  for (const t of s.traps) {
+    if (!t.c) continue;
+    const rest = Math.max(0, sc - t.c.age), [x, y] = aufSchirm(t.x, t.y, 22);
+    schild(x, y, `Fang: ${SP[t.c.sp].n} · ${rest >= 60 ? Math.round(rest / 60) + ' h' : Math.round(rest) + ' min'}`, rest < 120 ? UI.warn : UI.gut);
+  }
+  if (view.zoom < 0.8) return;
+  for (const o of s.carc) {
+    const p = Math.max(0, 1 - o.age / sc), [x, y] = aufSchirm(o.x, o.y, 18);
+    schild(x, y, SP[o.sp].n, p < 0.25 ? UI.warn : UI.last, p);
+  }
+  s.stands.forEach((st, i) => {
+    const [x, y] = aufSchirm(st.x, st.y, 64);
+    c.fillStyle = 'rgba(28,19,11,.88)'; c.beginPath(); c.arc(x, y, 10, 0, 7); c.fill();
+    c.strokeStyle = UI.geld; c.lineWidth = 1.5; c.stroke();
+    c.fillStyle = '#fff8e8'; c.font = '700 12px "Alegreya Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(String(i + 1), x, y + 0.5); c.textAlign = 'left';
+  });
+}
+
 /** Last und Nachladen am Jäger, laufende Arbeiten am Lager – in fester Bildschirmgröße, damit sie auch am Handy lesbar sind. */
 function anzeigen() {
+  schilder();
   const s = G.s, h = s.h;
   c.font = '700 13px "Alegreya Sans", sans-serif'; c.textBaseline = 'middle';
   // Last über dem Kopf – nur wenn der Jäger etwas trägt

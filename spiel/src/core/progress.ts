@@ -1,6 +1,6 @@
 // Fortschritt und Wirtschaft: Meilensteine, Handel, Verarbeitung starten, Forschung.
 import { MS, TECH } from './data';
-import { E, G, has, log, price, sfx, smokeSlots, techKosten } from './game';
+import { E, G, has, kennwertVergleich, kennwerte, log, price, sfx, smokeSlots, techKosten } from './game';
 import { loadBests, saveBests } from './state';
 import type { GoodId } from './types';
 import { recordRun } from './runs';
@@ -81,8 +81,10 @@ export function research(id: string) {
   const s = G.s, t = TECH[s.ep].find(x => x.id === id);
   if (!t || !canResearch(id)) return;
   const k = techKosten(t);
+  const vor = kennwerte();
   s.mu -= k.m; s.wi -= k.w; s.tech[id] = 1;
-  log(`Erforscht: ${t.n}.`, 'g');
+  const diff = kennwertVergleich(vor, kennwerte());
+  log(`Erforscht: ${t.n}.${diff.length ? ' ' + diff.join(', ') + '.' : ''}`, 'g');
   if (id === 'hund') {
     ensureDog();
     milestone('hund');

@@ -202,6 +202,10 @@ Danach: Gerberei, Bestzeit-Wertung, zweite Epoche (Pfeil & Bogen) mit Verwandlun
 | Projektziel | Version 1.0 mit messbaren Kriterien Z1–Z10, siehe [projektplan.md](projektplan.md) |
 | Bestenliste | Nur lokal im Browser, ohne Server; Name beim Spielstart, Ranglisten nach Spieltagen bis „Heute“ und bis Meisterjäger; Testmodus zählt nicht; als Datei exportier- und importierbar |
 | Ton | Wird im Browser erzeugt (Web Audio), keine Audiodateien; abschaltbar, Lautstärke einstellbar |
+| Bedienung | Nach fünf Regeln (übernommen aus „Hof & Halm“, 26.12.2026): nur zeigen, was gerade zählt; jeder Hinweis nennt das Ding beim Namen (was, warum, Preis, Nutzen); Preise stehen immer da, was fehlt kommt dazu; eine Meldung kommt einmal; Folgen sind vorher und nachher sichtbar |
+| Rat und Zielkarte | Höchstens ein Rat auf dem Spielfeld (Räuchern, Liefern, Munition, Schlüssel-Forschung, Gerben), mit Knopf, der die Sache ausführt; „So lassen“ = zwei Spieltage Ruhe; kein Rat beim Pirschen und auf der Nachsuche. Die Zielkarte meldet sich nur zu Beginn jeder Epoche und wenn Epochensprung bzw. Revierpacht gerade möglich werden. Kein selbstlaufender Betrieb: Jagen bleibt Handarbeit |
+| Handymenü | Unter 600 px Breite und bei Handys quer deckt das Menü die Karte ganz ab; **das Spiel ruht dann**, damit kein Wolf unbemerkt angreift. Zurück-Taste schließt nur das Menü |
+| Neue Knöpfe | Hund, Ansitz und Locken werden beim ersten Erscheinen einmal in einem Satz erklärt. Reiter werden nicht versteckt (geführter erster Tag reicht) |
 | Veröffentlichung | Kein Ziel – muss aber jederzeit möglich sein: nur Fremdelemente mit passender Lizenz, Liste in [lizenzen.md](lizenzen.md), keine Abrufe von fremden Servern |
 
 ## 12. Offene Fragen

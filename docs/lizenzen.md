@@ -18,6 +18,7 @@ Alle Grafiken (Platzhalter), Texte, Spieldaten und der Spielcode sind selbst ers
 | Vite | MIT |
 | TypeScript | Apache-2.0 |
 | Vitest | MIT |
+| Playwright Core (Browsertest, nutzt ein installiertes Chrome) | Apache-2.0 |
 
 ## Hinweis zum Prototyp
 

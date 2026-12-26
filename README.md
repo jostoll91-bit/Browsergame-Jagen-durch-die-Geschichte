@@ -38,6 +38,7 @@ npm run dev     # Spiel lokal mit automatischem Neuladen
 npm test        # Tests der Spiellogik
 npm run build   # Typprüfung und fertige Seite in spiel/dist
 npm run sim     # Bot-Jäger: misst Spieldauer und Einnahmen (siehe docs/balancing.md)
+npm run test:browser  # nach dem Build: fünf Bildschirmgrößen, Pause, Zurück-Taste, erster Tag (braucht Chrome)
 ```
 
 Auf dem Handy: Tippen statt Klicken, mit einem Finger ziehen verschiebt die Karte, zwei Finger zoomen; „Menü“ öffnet Lager, Revier, Forschung und Ziele.

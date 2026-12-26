@@ -120,3 +120,19 @@ export const spoilCarcass = () => (season() === 3 ? 40 : 20) * 60;
 export const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 export const hhmm = (m: number) => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0');
 export function newWind() { G.s.wind = { a: R() * Math.PI * 2, s: 0.25 + R() * 0.75 }; }
+
+/** Wichtige Kennwerte des Jägers – vor und nach einer Forschung verglichen, damit die Wirkung sichtbar wird. */
+export function kennwerte(): [string, number, string][] {
+  const pct = (x: number) => Math.round(x * 100);
+  return [
+    ['Reichweite', range(), ' Felder'], ['Trefferchance', pct(hitBonus()), ' %'], ['Sofort tödlich', pct(killChance()), ' %'],
+    ['Traglast', cap(), ''], ['Nachladen', reload(), ' s'], ['Fallen', maxTraps(), ''], ['Räucherplätze', smokeSlots(), ''],
+    ['Räuchern', smokeDur() / 60, ' h'], ['Ansitze', maxStands(), ''], ['Aufträge', maxContracts(), ''],
+    ['Zerlegen', pct(cutMul()), ' % der Zeit'], ['Witterung', pct(scentMul()), ' % der Distanz'], ['Blutspuren', bloodLife() / 60, ' h sichtbar'],
+  ];
+}
+/** Unterschiede zwischen zwei Kennwert-Listen als Text, z. B. „Reichweite 5 → 6 Felder“. */
+export function kennwertVergleich(vor: [string, number, string][], nach: [string, number, string][]) {
+  const f = (x: number) => (Math.round(x * 10) / 10).toLocaleString('de-DE');
+  return nach.filter((k, i) => Math.abs(k[1] - vor[i][1]) > 1e-6).map(k => { const v = vor.find(x => x[0] === k[0])!; return `${k[0]} ${f(v[1])} → ${f(k[1])}${k[2]}`; });
+}

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { G, spoilFresh, sprungKosten } from '../src/core/game';
 import { TECH } from '../src/core/data';
-import { RAT_PAUSE, rat, ratWeglegen, zielKarte, zielWeglegen } from '../src/core/rat';
+import { RAT_PAUSE, neueKnoepfe, rat, ratWeglegen, zielKarte, zielWeglegen } from '../src/core/rat';
+import { research } from '../src/core/progress';
+import { endDay } from '../src/core/day';
 import { zielStand } from '../src/core/ziel';
 import { migrate } from '../src/core/state';
 import { setup } from './helpers';
@@ -87,5 +89,29 @@ describe('Zielkarte', () => {
     expect(s.zielEp).toBe(3);
     expect(s.gesehen).toEqual({ hund: 1, ansitz: 1, locken: 1 });
     expect(s.ratWeg).toEqual({});
+  });
+});
+
+describe('Folgen sichtbar', () => {
+  it('nach einer Forschung steht die Änderung in der Meldung', () => {
+    const events = setup({ tut: -1, mu: 999, wi: 99 });
+    const t = TECH[1].find(x => x.id === 'schleuder')!;
+    research(t.id);
+    const msg = events.map(e => JSON.stringify(e)).find(e => e.includes('Erforscht'))!;
+    expect(msg).toMatch(/Reichweite 3,5 → 4,5 Felder/);
+  });
+  it('die Tagesübersicht nennt, was über Nacht fertig wurde, und das Ziel', () => {
+    const events = setup({ tut: -1 });
+    G.s.smoke = [{ n: 3, p: 0.9 }];
+    G.s.tm = 1200; endDay();
+    const e = events.find(x => (x as { type: string }).type === 'dayEnd') as { fertig: string[]; ziel: string };
+    expect(e.fertig).toContain('3 Räucherfleisch');
+    expect(e.ziel).toMatch(/^Epochensprung: Mittelalter: /);
+  });
+  it('neue Knöpfe werden genau einmal erklärt', () => {
+    const events = setup({ tut: -1, ep: 2 });
+    G.s.dog = { x: 0, y: 0, st: 'follow', fx: 1, hurt: 0 };
+    neueKnoepfe(); neueKnoepfe();
+    expect(events.filter(e => JSON.stringify(e).includes('Hund schnallen')).length).toBe(1);
   });
 });

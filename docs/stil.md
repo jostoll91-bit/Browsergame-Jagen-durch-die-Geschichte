@@ -62,6 +62,9 @@ Alle Stilwerte stehen in `spiel/src/render/stil.ts`, nicht verstreut im Code. Ne
 - Oberflächenfarben stehen in `UI` in `stil.ts` und werden beim Start als CSS-Variablen `--ui-…` gesetzt. Fortschritt hat je Vorgang eine Farbe: Zerlegen Rotbraun, Räuchern Rauchblau, Gerben Ocker, Pfeile Grün.
 - **Meldungen** erscheinen oben links, neueste oben, mit Symbol und Farbe je Art: ✓ Erfolg (gold), ! Warnung (rot), • Hinweis. Die neueste gleitet herein und leuchtet kurz auf, ältere werden kleiner und blasser.
 - **Auf der Karte:** über dem Jäger seine Last (nur wenn er etwas trägt), unter ihm der Nachladebalken (nur nach einem Schuss); über dem Lager/Hof eine Tafel mit den laufenden Arbeiten. Diese Anzeigen haben eine feste Bildschirmgröße, unabhängig vom Zoom.
+- **Schilder auf der Karte** (feste Bildschirmgröße): Fang in einer Falle mit Restzeit bis zum Verderb, immer sichtbar (rot unter 2 Stunden); liegende Beute mit Frische-Balken und Ansitz-Nummern nur ab normalem Zoom, damit die Karte ruhig bleibt.
+- **Rat und Zielkarte** stehen als dunkle Karte mit goldenem Rand unten links über der Werkzeugleiste, nie mehr als eine. Auf dem Handy eingeklappt als eine Zeile, ein Tipp klappt auf.
+- **Handymenü:** unter 600 px und quer auf voller Fläche unter der Kopfzeile, Reiter unten. Lange Erklärungen und Erledigtes stehen hinter einklappbaren Zeilen („Mehr dazu“, „Erforscht“).
 - Mengen im Lager sind farbig hinterlegt (vorhanden: orange). Unter grauen Knöpfen steht, was fehlt („Es fehlen 23 Pfennige“).
 
 ## Prüfen

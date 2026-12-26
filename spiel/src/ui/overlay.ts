@@ -41,7 +41,8 @@ export function showEvent(e: GameEvent) {
       <ul><li>Erlegt: ${e.k}</li><li>Eingenommen: ${e.s} ${curN()}</li><li>Verdorben: ${e.v} Fleisch</li>
       ${e.upkeep ? `<li>${G.s.ep >= 5 ? 'Treibstoff' : 'Futter'} für ${tr.n}: ${e.upkeep} ${curN()}</li>` : ''}</ul>
       ${e.newContract ? `<p><b>Neuer Auftrag:</b> ${e.newContract}</p>` : ''}
-      <p>Über Nacht wurde weiter verarbeitet.${e.note ? '<br><b>' + e.note + '</b>' : ''}</p>
+      <p>${e.fertig.length ? `<b>Über Nacht fertig:</b> ${e.fertig.join(', ')}.` : 'Über Nacht wurde weiter verarbeitet.'}${e.note ? '<br><b>' + e.note + '</b>' : ''}</p>
+      ${e.ziel ? `<p class="mute">${e.ziel}</p>` : ''}
       <button class="btn" data-a="close">Tag ${e.next} beginnen</button>`);
   } else if (e.type === 'epochStart') {
     const intro = EP[e.ep].intro;

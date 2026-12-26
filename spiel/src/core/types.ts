@@ -99,7 +99,7 @@ export interface Shot {
 // Ereignisse, die die Spiellogik an die Oberfläche meldet
 export type GameEvent =
   | { type: 'log'; text: string; kind?: '' | 'w' | 'g' }
-  | { type: 'dayEnd'; day: number; next: number; k: number; s: number; v: number; injury: string; upkeep: number; note: string; newContract: string }
+  | { type: 'dayEnd'; day: number; next: number; k: number; s: number; v: number; injury: string; upkeep: number; note: string; newContract: string; fertig: string[]; ziel: string }
   | { type: 'epochStart'; ep: number }
   | { type: 'master'; day: number }
   | { type: 'center' }

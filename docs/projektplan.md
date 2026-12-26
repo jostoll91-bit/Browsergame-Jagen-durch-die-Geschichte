@@ -21,6 +21,8 @@ Das Projekt ist fertig, wenn alle Punkte erfüllt sind. Eine Veröffentlichung g
 | Z9 | Stabil. | Alle Tests grün; keine offenen Fehler-Issues der Stufe „hoch“; läuft in aktuellem Chrome, Firefox und Safari. |
 | Z10 | Rechtlich sauber. | Jedes Fremdelement steht mit Lizenz in [lizenzen.md](lizenzen.md); keine Inhalte, die eine Veröffentlichung verhindern würden. |
 
+**Z1 ist erfüllt:** vollständiger Durchlauf bis zum Ende am 26.12.2026.
+
 Z2 ist nach der ersten Simulation bestätigt: guter Spieler etwa 58, schwächerer etwa 72 Spieltage bis zum Meisterjäger (Details in [balancing.md](balancing.md)).
 
 ## Fahrplan
@@ -29,6 +31,7 @@ Z2 ist nach der ersten Simulation bestätigt: guter Spieler etwa 58, schwächere
 |---|---|---|---|
 | 0–2 | Konzept, Prototyp, neues Projekt `spiel/` mit Tests und automatischer Veröffentlichung | – | erledigt |
 | 2b | Aufträge mit Geldbonus, Ansitzleiter/Hochsitz, Lockrufe | – | erledigt |
+| 5–6e | Bedienung nach „Hof & Halm“: Lager/Forschung aufgeräumt, Preise und Bestand überall, Ziel-Balken, Ziele mit Unterreitern, Handy-Vollbildmenü mit Pause und Zurück-Taste, ein Rat und eine leise Zielkarte, Schilder auf der Karte (Fänge, Beute, Ansitze), Wirkung von Forschung sichtbar, Tagesübersicht mit „über Nacht fertig“, Browsertest `npm run test:browser` | Z4, Z5, Z9 | umgesetzt, wird getestet |
 | 5–6d | Anzeige (Issue #5): größere Schrift, farbige Felder mit Symbolen für Geld/Wissen/Pfeile/Last, deutlichere Meldungen, Last und Nachladen am Jäger, Arbeitstafel am Lager, farbige Fortschrittsbalken mit Restzeit, Mengen hervorgehoben, „Es fehlen …“ unter grauen Knöpfen | Z4, Z5 | umgesetzt, wird getestet |
 | 5–6c | Feinschliff nach Test 1: Issues #3 (Epochenname), #4 (Tasten um WASD), #6 (Gerben über Nacht), #7 (Locken stärker, mit Richtung); Jahreszeiten 2 bzw. 3 Tage je Spielart | Z2, Z3, Z4 | umgesetzt, wird getestet |
 | 5–6b | Wolf und Bär schon in der Steinzeit (Wölfe nur an Winterabenden mutig, Schamane statt Bader) | Z1, Z2 | umgesetzt, wird getestet |

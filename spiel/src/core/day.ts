@@ -11,6 +11,7 @@ import { updateDog } from './dog';
 import { ensureDog, keysDone, milestone } from './progress';
 import { kirrungHour, morningContracts } from './revier';
 import { recordRun } from './runs';
+import { zielStand } from './ziel';
 import { newState, saveState } from './state';
 import type { Carried, GoodId, ModusId, QueueItem, SpeciesId } from './types';
 
@@ -114,7 +115,15 @@ export function endDay() {
   const rest = 1440 - s.tm;
   s.day++;
   const night = rest + dayStart();
+  // Was über Nacht fertig wird, für die Tagesübersicht
+  const vor = { q: s.queue.length, rauch: s.inv.rauch, leder: s.inv.leder, pfeile: s.arrows };
   for (let k = 0; k < night; k += 30) advance(Math.min(30, night - k));
+  const ammo = E().ammo, fertig = [
+    ...(vor.q > s.queue.length ? [`${vor.q - s.queue.length} Stück Wild zerlegt`] : []),
+    ...(s.inv.rauch > vor.rauch ? [`${s.inv.rauch - vor.rauch} Räucherfleisch`] : []),
+    ...(s.inv.leder > vor.leder ? [`${s.inv.leder - vor.leder} Leder`] : []),
+    ...(ammo && s.arrows > vor.pfeile ? [`${s.arrows - vor.pfeile} ${ammo.n}`] : []),
+  ];
   s.tm = dayStart(); newWind(); s.dusk = 0; s.warnW = 0;
   for (const a of [...s.an]) {
     a.st = SP[a.sp].pred ? 'roam' : 'graze'; a.warned = 0; a.food = 0;
@@ -133,7 +142,9 @@ export function endDay() {
   recordRun();
   if (G.store) saveState(G.store, s);
   emit({ type: 'center' });
-  emit({ type: 'dayEnd', day: d0, next: s.day, k: sum.k, s: sum.s, v: sum.v, injury, upkeep, note, newContract });
+  const z = zielStand();
+  const ziel = z ? `${z.titel}: ${z.moeglich ? 'jetzt möglich!' : z.fehlt || z.kurz}` : '';
+  emit({ type: 'dayEnd', day: d0, next: s.day, k: sum.k, s: sum.s, v: sum.v, injury, upkeep, note, newContract, fertig, ziel });
 }
 
 export const canJump = () => !!E().next && keysDone() && G.s.mu >= sprungKosten();

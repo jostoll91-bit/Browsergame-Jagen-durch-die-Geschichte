@@ -3,9 +3,9 @@
 // „So lassen“ legt ihn für längere Zeit weg. Die Zielkarte meldet sich nur, wenn der nächste Schritt gerade möglich
 // geworden ist, und einmal zu Beginn jeder Epoche.
 import { GOODS, TECH } from './data';
-import { E, G, abs, curN, has, price, smokeDur, smokeSlots, spoilFresh, techKosten } from './game';
+import { E, G, abs, curN, has, log, maxStands, price, smokeDur, smokeSlots, spoilFresh, standKind, techKosten } from './game';
 import { arrowsPerCraft, canResearch } from './progress';
-import { contractValue, have } from './revier';
+import { callsNow, contractValue, have } from './revier';
 import { zielStand } from './ziel';
 
 export interface Rat {
@@ -96,4 +96,17 @@ export function zielWeglegen() {
   const s = G.s, z = zielStand();
   s.zielEp = s.ep;
   if (z) s.zielWeg = z.schritt;
+}
+
+/** Neue Knöpfe in der Werkzeugleiste beim ersten Erscheinen einmal mit einem Satz erklären. */
+export function neueKnoepfe() {
+  const s = G.s;
+  if (s.tut >= 0) return;
+  s.gesehen ||= {};
+  const neu: [string, boolean, string][] = [
+    ['hund', !!s.dog, 'Neu: „Hund schnallen“ (Taste E) – der Hund sucht verletztes Wild und folgt der Blutspur.'],
+    ['ansitz', maxStands() > 0, `Neu: „${standKind() === 'hochsitz' ? 'Hochsitz' : 'Ansitz'}“ (Taste G) – baut am aktuellen Ort einen Ansitz; oben sieht dich das Wild kaum und du schießt weiter.`],
+    ['locken', callsNow().length > 0, 'Neu: „Locken“ (Taste R) – ruft passendes Wild herbei; danach still stehen und auf den Wind achten.'],
+  ];
+  for (const [k, da, text] of neu) if (da && !s.gesehen[k]) { s.gesehen[k] = 1; log(text, 'g'); }
 }
