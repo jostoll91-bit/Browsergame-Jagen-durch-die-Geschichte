@@ -85,6 +85,9 @@ export interface GameState {
   runId: string; name: string; // Durchlauf für die Bestenliste
   plan: number[]; pacht: number; // Meisterjäger: Abschussplan (Zähler je Posten) und Revierpacht
   modus: ModusId; // Spielart: schnelles oder langes Spiel
+  ratWeg: Record<string, number>; // weggelegte Ratschläge: Kennung → bis (abs. Spielminute)
+  zielWeg: string; zielEp: number; // Zielkarte: zuletzt weggelegter Schritt, Epoche der Einführungskarte
+  gesehen: Record<string, number>; // schon erklärte Knöpfe (hund, ansitz, locken)
   warnW?: number; dusk?: number; injury?: string;
 }
 

@@ -20,6 +20,7 @@ export function newState(): GameState {
     tech: {}, ms: {}, killed: {}, herds: {}, wind: { a: 0, s: 0.5 }, trapClock: 0, earned: 0,
     today: { k: 0, s: 0, v: 0 }, help: 1, done: 0, warn: 0, test: 0, tut: 0,
     runId: newRunId(), name: 'Jäger', plan: [], pacht: 0, modus: 'lang',
+    ratWeg: {}, zielWeg: '', zielEp: 0, gesehen: {},
   };
 }
 
@@ -38,6 +39,7 @@ export function migrate(raw: unknown): GameState | null {
   if (s.v === 5) { s.v = 6; } // Version 6: Durchlauf-Kennung und Name für die Bestenliste (werden unten ergänzt)
   if (s.v === 6) { s.v = 7; } // Version 7: Abschussplan und Revierpacht für den Meisterjäger (werden unten ergänzt)
   if (s.v === 7) { s.v = 8; s.modus = 'lang'; } // Version 8: Spielart; bisherige Spiele sind lange Spiele
+  if (s.v === 8) { s.v = 9; s.zielEp = s.ep; s.gesehen = { hund: 1, ansitz: 1, locken: 1 }; } // Version 9: Rat, Zielkarte, erklärte Knöpfe – wer schon spielt, kennt die Knöpfe
   for (const k in fresh) if (s[k] === undefined) s[k] = fresh[k];
   for (const k in fresh.inv) if (s.inv[k] === undefined) s.inv[k] = fresh.inv[k];
   return s as GameState;

@@ -23,6 +23,7 @@ import { UI } from './render/stil';
 // Oberflächenfarben aus stil.ts als CSS-Variablen bereitstellen
 for (const [k, v] of Object.entries(UI)) document.documentElement.style.setProperty('--ui-' + k, v);
 import { panelState, panelVerdeckt, renderPanel, updateHud } from './ui/panel';
+import { zeigeRat } from './ui/ratkarte';
 
 const $ = (id: string) => document.getElementById(id)!;
 // Für automatische Tests: mit #debug in der Adresse ist der Spielzustand von außen lesbar
@@ -91,6 +92,7 @@ const mini = $('mini') as HTMLCanvasElement;
 setInterval(() => {
   updateHud();
   updateTutorial();
+  zeigeRat();
   if (!$('miniwrap').classList.contains('off')) drawMinimap(mini);
   const now = Date.now();
   ambience(now);

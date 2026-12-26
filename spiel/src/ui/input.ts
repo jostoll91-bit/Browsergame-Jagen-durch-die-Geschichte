@@ -21,6 +21,8 @@ import { cleanName, recordRun } from '../core/runs';
 import { pachten } from '../core/meister';
 import { playSfx, setSound, setWind, sound, unlockAudio } from './sound';
 import { openPanel, panelMobil, panelState, renderPanel, updateHud, type Tab } from './panel';
+import { ratWeglegen, zielWeglegen } from '../core/rat';
+import { ratAufklappen, zeigeRat } from './ratkarte';
 
 const $ = (id: string) => document.getElementById(id)!;
 export const keys: Record<string, boolean> = {};
@@ -95,6 +97,11 @@ export function action(k: string, v?: string, w?: string) {
   switch (k) {
     case 'tab': panelState.tab = v as Tab; $('pbody').scrollTop = 0; break;
     case 'sub': panelState.sub = v as typeof panelState.sub; break;
+    case 'ratweg': ratWeglegen(v!); break;
+    case 'ratauf': ratAufklappen(); break;
+    case 'zielweg': zielWeglegen(); break;
+    case 'zielklick': if (panelMobil() && !document.getElementById('rat')!.classList.contains('auf')) ratAufklappen(); else zielWeglegen(); break;
+    case 'zielgo': zielWeglegen(); panelState.tab = 'forschung'; openPanel(true); break;
     case 'showstand': { const p = s.stands[+v!]; if (p) { centerOn(p.x, p.y); camState.lastPan = performance.now(); } break; }
     case 'tr': s.tr = v as TransportId; break;
     case 'deliver': deliver(+v!); break;
@@ -193,6 +200,8 @@ export function bindInput(cv: HTMLCanvasElement) {
     action(k, v, w);
     // Knöpfe, deren Wirkung auf der Karte weitergeht, schließen auf dem Handy das Menü
     if (b.classList.contains('karte') && panelMobil()) openPanel(false);
+    if (b.classList.contains('oeffnet') && panelMobil()) openPanel(true);
+    if (b.closest('#rat')) zeigeRat();
   });
   // Mehrere Finger: zwei Finger = Zoomen und Verschieben, ein Finger/Maus = Ziehen oder Tippen
   const pts = new Map<number, { x: number; y: number }>();

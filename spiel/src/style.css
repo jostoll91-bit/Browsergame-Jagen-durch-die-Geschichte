@@ -161,6 +161,11 @@ label.modus:has(input:checked){border-color:var(--acc)}
   #panelClose{display:block;flex:0 0 46px;border:0;background:none;font-size:20px;color:var(--mute)}
   #pbody{overflow:auto}
   #tabs button{font-size:15px}
+  #rat{left:8px;right:128px;width:auto;bottom:60px;padding:6px 10px}
+  #rat:not(.auf) .rt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #rat:not(.auf) .rb{display:none}
+  #rat .rk b{font-size:12px}
+  #rat .rt{font-size:14px}
   #ov{z-index:30}
 }
 /* Handy hochkant und quer: das offene Menü deckt die Karte ganz ab (Kopfzeile bleibt), Reiter unten. Das Spiel ruht dann (panelVerdeckt). */
@@ -172,6 +177,15 @@ label.modus:has(input:checked){border-color:var(--acc)}
   #tabs button[aria-selected=true]{border-color:var(--acc)}
   body.verdeckt #tut{top:auto;bottom:calc(58px + env(safe-area-inset-bottom))}
 }
+/* Rat und Zielkarte: eine Karte unten links über der Werkzeugleiste */
+#rat{position:absolute;left:12px;bottom:76px;width:min(430px,calc(100% - 24px));background:#1c130bf0;color:var(--hud);border-radius:10px;border:2px solid #e8a54a;padding:10px 12px;box-shadow:0 4px 16px #0008;z-index:6;animation:logIn .4s ease-out}
+#rat .rk{cursor:pointer}
+#rat .rk b{display:block;color:#e8a54a;font-size:14px;text-transform:uppercase;letter-spacing:.06em}
+#rat .rk.zielk b{text-transform:none;letter-spacing:0;font-size:17px}
+#rat .rt{display:block;font-size:16px;line-height:1.35;margin-top:2px}
+#rat .rb{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+#rat .sm{background:#e8a54a;color:#1c130b;border-color:#1c130b}
+#rat .sm.leise{background:none;color:var(--hud);border-color:#ffffff44}
 /* Einklappbare Abschnitte, Ziel-Balken, Unterreiter */
 details{margin:6px 0}
 summary{cursor:pointer;font-weight:700;color:var(--mute);font-size:15px;padding:4px 0}
