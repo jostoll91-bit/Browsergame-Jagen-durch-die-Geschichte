@@ -22,7 +22,7 @@ import { UI } from './render/stil';
 
 // Oberflächenfarben aus stil.ts als CSS-Variablen bereitstellen
 for (const [k, v] of Object.entries(UI)) document.documentElement.style.setProperty('--ui-' + k, v);
-import { panelState, renderPanel, updateHud } from './ui/panel';
+import { panelState, panelVerdeckt, renderPanel, updateHud } from './ui/panel';
 
 const $ = (id: string) => document.getElementById(id)!;
 // Für automatische Tests: mit #debug in der Adresse ist der Spielzustand von außen lesbar
@@ -52,9 +52,11 @@ function resize() {
   const r = $('stage').getBoundingClientRect();
   view.w = Math.max(1, r.width); view.h = Math.max(1, r.height); view.dpr = Math.min(2, devicePixelRatio || 1);
   cv.width = view.w * view.dpr; cv.height = view.h * view.dpr; cv.style.width = view.w + 'px'; cv.style.height = view.h + 'px';
+  // Höhe der Kopfzeile für das Vollbild-Menü auf dem Handy
+  document.documentElement.style.setProperty('--hudh', $('hud').getBoundingClientRect().height + 'px');
 }
 const ro = new ResizeObserver(resize);
-ro.observe($('stage'));
+ro.observe($('stage')); ro.observe($('hud'));
 resize();
 
 const loaded = G.store && loadState(G.store);
@@ -71,7 +73,10 @@ let last = performance.now();
 function frame(now: number) {
   const rdt = Math.min(0.05, (now - last) / 1000);
   last = now;
-  const dt = ui.paused ? 0 : rdt * G.s.speed;
+  // Pause bei offenem Dialog oder wenn das Handymenü die Karte ganz verdeckt
+  const verdeckt = panelVerdeckt();
+  document.body.classList.toggle('verdeckt', verdeckt);
+  const dt = ui.paused || verdeckt ? 0 : rdt * G.s.speed;
   if (dt > 0) tick(dt);
   updateEffects(dt, rdt, now);
   updateCamera(rdt, now);

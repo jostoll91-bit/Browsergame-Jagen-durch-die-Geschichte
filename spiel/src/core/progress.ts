@@ -86,7 +86,7 @@ export function research(id: string) {
   if (id === 'hund') {
     ensureDog();
     milestone('hund');
-    log('Ein junger Jagdhund folgt dir jetzt. Mit H schickst du ihn auf die Wundfährte.');
+    log('Ein junger Jagdhund folgt dir jetzt. Mit „Hund schnallen“ (Taste E) schickst du ihn auf die Wundfährte.');
   }
 }
 export const keysDone = () => TECH[G.s.ep].filter(t => t.key).every(t => G.s.tech[t.id]);

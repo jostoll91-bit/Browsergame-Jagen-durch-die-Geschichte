@@ -20,7 +20,7 @@ import { minimapToCam } from '../render/minimap';
 import { cleanName, recordRun } from '../core/runs';
 import { pachten } from '../core/meister';
 import { playSfx, setSound, setWind, sound, unlockAudio } from './sound';
-import { openPanel, panelState, renderPanel, updateHud, type Tab } from './panel';
+import { openPanel, panelMobil, panelState, renderPanel, updateHud, type Tab } from './panel';
 
 const $ = (id: string) => document.getElementById(id)!;
 export const keys: Record<string, boolean> = {};
@@ -93,7 +93,9 @@ function tooltip(p: Pick): string {
 export function action(k: string, v?: string, w?: string) {
   const s = G.s;
   switch (k) {
-    case 'tab': panelState.tab = v as Tab; break;
+    case 'tab': panelState.tab = v as Tab; $('pbody').scrollTop = 0; break;
+    case 'sub': panelState.sub = v as typeof panelState.sub; break;
+    case 'showstand': { const p = s.stands[+v!]; if (p) { centerOn(p.x, p.y); camState.lastPan = performance.now(); } break; }
     case 'tr': s.tr = v as TransportId; break;
     case 'deliver': deliver(+v!); break;
     case 'pacht': pachten(); break;
@@ -189,6 +191,8 @@ export function bindInput(cv: HTMLCanvasElement) {
     if (!b) return;
     const [k, v, w] = (b.dataset.a || '').split(':');
     action(k, v, w);
+    // Knöpfe, deren Wirkung auf der Karte weitergeht, schließen auf dem Handy das Menü
+    if (b.classList.contains('karte') && panelMobil()) openPanel(false);
   });
   // Mehrere Finger: zwei Finger = Zoomen und Verschieben, ein Finger/Maus = Ziehen oder Tippen
   const pts = new Map<number, { x: number; y: number }>();
@@ -242,7 +246,9 @@ export function bindInput(cv: HTMLCanvasElement) {
         showTip(p, px, py);
         clearTimeout(tipTimer); tipTimer = window.setTimeout(() => { $('tip').style.display = 'none'; hover.animal = null; }, 1800);
       }
-      click(px, py);
+      // Mittlere Breiten: Karte und Menü sind beide sichtbar – ein Tipp auf die Karte schließt nur das Menü
+      if ($('panel').classList.contains('open') && panelMobil()) openPanel(false);
+      else click(px, py);
     }
     if (!pts.size) down = null;
   };
@@ -275,6 +281,11 @@ export function bindInput(cv: HTMLCanvasElement) {
     const el = e.target as HTMLInputElement;
     if (el.id === 'volume') { setSound(true, +el.value / 100); unlockAudio(); }
   });
+  // Auf- und zugeklappte Abschnitte merken (die Seitenleiste wird jede Sekunde neu gezeichnet)
+  $('pbody').addEventListener('toggle', e => {
+    const d = e.target as HTMLDetailsElement, k = d.dataset?.k;
+    if (k) { if (d.open) panelState.open.add(k); else panelState.open.delete(k); }
+  }, true);
   $('pbody').addEventListener('change', e => { if ((e.target as HTMLElement).id === 'volume') playSfx('coin'); });
   ($('importFile') as HTMLInputElement).addEventListener('change', e => {
     const inp = e.target as HTMLInputElement, f = inp.files?.[0];
